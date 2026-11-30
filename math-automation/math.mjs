@@ -782,6 +782,7 @@ function stageTitle(mode) {
 
 function renderQuizStage(mode) {
   closePracticeEditor(mode);
+  $('practice-browse').hidden = !isPracticePanel(mode);
   $('teacher-section').hidden = mode !== 'teacher';
   $('resource-stage').hidden = mode === 'teacher';
   $('quiz-heading').textContent = stageTitle(mode);
@@ -1118,7 +1119,7 @@ function selectedStagePick(slot, mode = activeQuizMode()) {
 }
 
 function renderStagePreview() {
-  if (isPracticePanel(activeQuizMode()) && !practiceBookSlot) return;
+  if (isPracticePanel(activeQuizMode()) && $('stage-reader').hidden) return;
   const title = [$('stage-unit').value, $('stage-section').value].filter(Boolean).join(' · ');
   renderPageStack('stage-preview', $('stage-book').value, title, selectedStageQuestions(), false, activeQuizMode());
 }
@@ -1988,7 +1989,8 @@ function renderPageStack(prefix, bookName, title, questions, grouped = false, mo
   ).flat();
   const activeCourse = currentCourse();
   const course = activeCourse?.preview_course_id ?? activeCourse?.id;
-  const key = JSON.stringify([course,bookName,title,pages,mode ?? null,state.composer]);
+  const interactive = state.composer && (!isPracticePanel(mode) || practiceBookSlot !== null);
+  const key = JSON.stringify([course,bookName,title,pages,mode ?? null,interactive]);
   if (state.pagePreviews.get(prefix)?.key === key) return;
   resetPageStack(prefix);
   const scroller = $(prefix + '-scroll');
@@ -2000,7 +2002,7 @@ function renderPageStack(prefix, bookName, title, questions, grouped = false, mo
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       const { page, book } = entry.target.dataset;
-      const items = (grouped || mode) && state.composer ? questions.filter(q => q.page === Number(page)
+      const items = (grouped || mode) && interactive ? questions.filter(q => q.page === Number(page)
         && q.preview_book === book && (!grouped || q.section === entry.target.dataset.section)) : [];
       void loadCatalogPage(entry.target, course, book, page, urls, items, mode);
     }
@@ -2228,6 +2230,7 @@ let practiceBookSlot = null;
 function isPracticePanel(mode) {
   return mode === 'practice' && currentCourse()?.id === 'oh-pending';
 }
+$('practice-browse').onclick = () => openPracticeBook(null);
 function openPracticeBook(slot) {
   closePracticeEditor();
   practiceBookSlot = slot;
@@ -2309,8 +2312,8 @@ function openPracticeEditor(slot,saved) {
   type.onchange=()=>{toggle();practiceDrafts.set(key,value());};toggle();
   form.oninput=()=>practiceDrafts.set(key,value());
   const actions=element('div',undefined,'practice-actions');
-  const submit=element('button','문항 저장','button primary'),back=element('button','교재 보기');
-  back.type='button';back.onclick=()=>openPracticeBook(slot);
+  const submit=element('button','문항 저장','button primary'),back=element('button','문제집 보기');
+  back.type='button';back.onclick=()=>openPracticeBook(null);
   message.setAttribute('role','status');actions.append(submit,back);form.append(actions,message);
   host.replaceChildren(form);host.hidden=false;$('stage-reader').hidden=true;
   prompt.focus();
