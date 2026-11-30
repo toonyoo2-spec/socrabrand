@@ -354,8 +354,21 @@
      - 우선순위 문장 구성 > 단어 선택 > 문법 사용 > 철자 > 표현 다양성 > 문장 부호, 최대 3개
      - 3934에 키워드가 없는 문장은 태그 없이, 기존 리포트는 이전 표시 규칙 유지 */
   var KW_PRI = ["문장 구성", "단어 선택", "문법 사용", "철자", "표현 다양성", "문장 부호"];
+  /* 리대시 키워드 이름이 조금 달라도(띄어쓰기·괄호·다른 말) 리포트 태그 6개 중 하나로 맞춘다 (11/30)
+     예: '표현 확장 (다양성)' → 표현 다양성, '문장부호' → 문장 부호, '어휘 선택' → 단어 선택 */
+  function kwName(k) {
+    var s = String(k || "").replace(/[\s()（）\[\]·_\-]/g, "");
+    if (!s) return "";
+    if (/다양|확장/.test(s)) return "표현 다양성";
+    if (/부호|구두점|문장끝|마침표|쉼표|물음표/.test(s)) return "문장 부호";
+    if (/철자|스펠|spell/i.test(s)) return "철자";
+    if (/구성|구조|어순/.test(s)) return "문장 구성";
+    if (/단어|어휘/.test(s)) return "단어 선택";
+    if (/문법|시제|grammar/i.test(s)) return "문법 사용";
+    return "";
+  }
   function sentenceKeywords(note, line) {
-    if (Array.isArray(note.keywords)) return { grow: note.keywords, good: [] };
+    if (Array.isArray(note.keywords)) return { grow: note.keywords.map(kwName).filter(Boolean), good: [] };
     return kwLine(line[0], line[2] || line[3]);
   }
   function kwTags(note, line) {

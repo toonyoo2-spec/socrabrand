@@ -207,7 +207,11 @@
     var ids = list.map(function (x) { return x.id; }), nSel = ids.filter(function (id) { return picked[id]; }).length;
     $("selAll").checked = !!ids.length && nSel === ids.length; $("selAll").indeterminate = nSel > 0 && nSel < ids.length;
     var allSel = Object.keys(picked).length;
-    $("bulkBar").hidden = !allSel; $("bulkN").textContent = allSel + "명 고름";
+    /* 아래 막대는 늘 보여 준다. 아무도 안 골랐으면 흐리게 두고 무엇을 하면 되는지 적는다 (KWAN 11/30) */
+    $("bulkBar").classList.toggle("empty", !allSel); $("bulkN").textContent = allSel ? allSel + "명 고름" : "왼쪽 네모를 체크하면 여러 명을 한 번에 처리해요";
+    document.querySelectorAll("#bulkBar [data-bulk]").forEach(function (b) { b.disabled = !allSel; });
+    var nDone = reports.filter(function (x) { return x.reviewed_at && x.status === "ready"; }).length;
+    $("expDone").disabled = !nDone || exporting; $("expDone").textContent = nDone ? "검수 완료 " + nDone + "명 HTML 내보내기" : "검수 완료 학생 HTML 내보내기";
     $("listCount").textContent = (view.ch ? CHN[view.ch] + " · " : "") + list.length + "명 보는 중";
     syncStrip();
   }
@@ -217,7 +221,7 @@
     var x = byId(current.id) || current, c = changeOf(x); s.hidden = false;
     $("rvChg").innerHTML = '<i class="c-' + c.k + '"></i>' + esc(CHN[c.k]) + " · " + esc(c.note);
     var rb = $("reviewBtn"); rb.hidden = x.status !== "ready";
-    rb.setAttribute("aria-pressed", String(!!x.reviewed_at)); rb.textContent = x.reviewed_at ? "검수 완료 ✓" : "검수 완료로 표시";
+    rb.setAttribute("aria-pressed", String(!!x.reviewed_at)); rb.querySelector("span").textContent = x.reviewed_at ? "검수 완료됨" : "검수 완료로 표시";
     rb.title = x.reviewed_at ? (x.reviewed_by_name || "") + " " + fmt(x.reviewed_at) + " · 누르면 검수 전으로 돌려요" : "단축키 E";
     var L = shown(), i = L.map(function (y) { return y.id; }).indexOf(x.id);
     $("nextBtn").hidden = !L.length || (i >= 0 && i === L.length - 1);
@@ -253,7 +257,31 @@
     if (k === "clear") { picked = {}; renderList(); return; }
     if (k === "rv1" || k === "rv0") { setReview(ids, k === "rv1"); picked = {}; renderList(); return; }
     if (k === "exp") { runExport(ids); return; }
+    if (k === "ref") { refreshReports(ids).then(function (n) { if (n) { picked = {}; renderList(); } }); return; }
     if (k === "del") { delReports(ids, ids.length + "명의 리포트를 지울까요?\n달린 의견도 함께 지워져요.").then(function () { picked = {}; renderList(); }); }
+  });
+  /* 리대시 최신으로 다시 만들기 (11/30): 리대시가 바뀌었을 때 누른다. 검수 표시와 의견은 그대로 남는다. 샘플도 포함 (KWAN 11/30) */
+  async function refreshReports(ids) {
+    var ok = ids.map(byId).filter(Boolean);
+    if (!ok.length) return 0;
+    if (!confirm(ok.length + "명 리포트를 리대시 최신 데이터로 다시 만들까요?\n1~2분 동안 ‘만드는 중’으로 보여요. 검수 표시와 의견은 그대로 남아요.")) return 0;
+    var n = 0;
+    try {
+      for (var i = 0; i < ok.length; i += 8) {
+        n += (await api("rpc/gv_reports_refresh", { method: "POST", body: { rids: ok.slice(i, i + 8).map(function (x) { return x.id; }) } })) || 0;
+        if (i + 8 < ok.length) await new Promise(function (r) { setTimeout(r, 1500); }); /* 리대시에 한꺼번에 몰리지 않게 8명씩 */
+      }
+      reports = await api(LIST) || []; renderList();
+      if (current) { var cur = byId(current.id); if (cur && cur.status !== "ready") { current = cur; showWait(cur); } }
+      pollTimer();
+      toast(n + "명 리포트를 다시 만들고 있어요. 보통 1~2분 걸려요.");
+    } catch (err) { if (!expired(err)) toast("다시 만들지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
+    return n;
+  }
+  $("refreshOne").addEventListener("click", function () { if (current) refreshReports([current.id]); });
+  $("deleteOne").addEventListener("click", function () {
+    if (!current) return; var x = byId(current.id); if (!x) return;
+    delReports([x.id], (x.name || x.student_id) + " (" + x.student_id + ") 리포트를 지울까요?\n달린 의견도 함께 지워져요.");
   });
   /* 학생별 HTML 내보내기: export.js는 누를 때만 불러온다 */
   var exporting = false;
@@ -297,8 +325,8 @@
       var n = await api("rpc/gv_reports_delete", { method: "POST", body: { ids: ids } });
       if (current && ids.indexOf(current.id) >= 0) { current = null; showEmptyCenter(); }
       reports = await api(LIST) || []; renderList();
-      say("ok", (n || 0) + "명 리포트를 지웠어요.");
-    } catch (err) { if (!expired(err)) say("err", "지우지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
+      toast((n || 0) + "명 리포트를 지웠어요.");
+    } catch (err) { if (!expired(err)) toast("지우지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
   }
   function filterList() { /* 찾기는 위 찾기 칸(view.q)으로 옮겼다. 만들기 칸은 목록을 거르지 않는다 */ }
   function flashItem(id) {

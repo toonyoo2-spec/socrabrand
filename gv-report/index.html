@@ -1025,7 +1025,8 @@ body:has(.vb)::before{background:#E9F4EE}
 }
 .mg-top{display:grid;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
 .mg-prog{display:grid;gap:8px}
-.mg-prog > div:first-child{display:flex;align-items:baseline;gap:6px}
+.mg-prog > div:first-child{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mg-prog .mg-exp{margin-left:auto;align-self:center;min-height:34px;padding:0 12px}
 .mg-prog b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--green-ink);line-height:1}
 .mg-prog span{font-size:13.5px;font-weight:700;color:var(--sub)}
 .mg-bar{height:6px;border-radius:99px;background:var(--ground);overflow:hidden}
@@ -1136,6 +1137,33 @@ body:has(.vb)::before{background:#E9F4EE}
 .rv-fb b{font-variant-numeric:tabular-nums;margin-left:2px}
 @media (min-width:1180px){#reportWrap .rv-strip{margin:0 0 12px}}
 .pv .rv-strip{display:none!important}
+.rv-acts{flex:1 1 100%!important;margin-left:0!important;flex-wrap:wrap;justify-content:flex-start;row-gap:6px;gap:4px}
+.rv-acts>button{padding:0 9px!important}
+.rv-acts .rv-next{margin-left:auto}
+.rv-acts svg{width:14px;height:14px;flex:none}
+.rv-acts [hidden]{display:none!important}
+.rv-btn,.rv-sub,.rv-next{display:inline-flex;align-items:center;gap:5px}
+.rv-sub{min-height:32px;border:0;border-radius:999px;padding:0 11px;font:800 12.5px var(--font);cursor:pointer;white-space:nowrap;background:var(--ground);color:var(--ink)}
+.rv-sub:hover,.rv-next:hover{background:#E8EEEA}
+.rv-sub.danger{color:#C2410C}
+.rv-sub.danger:hover{background:#FFF1E8}
+.rv-sub b{font-variant-numeric:tabular-nums}
+.mbulk button{display:inline-flex;align-items:center;gap:4px}
+.mbulk svg{width:13px;height:13px}
+.mbulk{flex-wrap:wrap;row-gap:6px}
+.mbulk > b{flex:1 1 auto}
+.mbulk.empty{background:var(--ground);color:var(--sub)}
+.mbulk.empty b{font-weight:700}
+.mbulk.empty button{background:var(--paper);color:var(--faint);cursor:default}
+.mbulk.empty button.ghost{display:none}
+.rv-more{position:relative}
+.rv-more>summary{list-style:none;min-height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--ground);font:800 15px var(--font);cursor:pointer;color:var(--ink)}
+.rv-more>summary::-webkit-details-marker{display:none}
+.rv-more>div{position:absolute;right:0;top:38px;z-index:30;display:grid;gap:2px;min-width:200px;padding:6px;border-radius:12px;background:var(--paper);box-shadow:0 16px 40px -12px rgba(20,23,26,.35)}
+.rv-more>div button{text-align:left;min-height:36px;border:0;border-radius:8px;background:none;padding:0 10px;font:700 13px var(--font);color:var(--ink);cursor:pointer;white-space:nowrap}
+.rv-more>div button:hover{background:var(--ground)}
+.rv-more>div button.danger{color:#C2410C}
+.rv-more>div button:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -1177,7 +1205,7 @@ body:has(.vb)::before{background:#E9F4EE}
       <button type="button" class="side-x" data-close="listPanel" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="mg-top">
-      <div class="mg-prog"><div><b id="rvDone">0</b><span id="rvTotal">/ 0명 검수 완료</span></div><div class="mg-bar" aria-hidden="true"><u id="rvBar"></u></div></div>
+      <div class="mg-prog"><div><b id="rvDone">0</b><span id="rvTotal">/ 0명 검수 완료</span><button type="button" class="mg-exp" id="expDone">검수 완료 학생 HTML 내보내기</button></div><div class="mg-bar" aria-hidden="true"><u id="rvBar"></u></div></div>
       <div class="mg-find"><input id="findId" type="search" autocomplete="off" placeholder="이름이나 학생 ID로 찾기  ( / )" aria-label="이름이나 학생 ID로 찾기"><button type="button" class="mg-add" id="addToggle" aria-expanded="false" aria-controls="addForm">+ 학생 추가</button></div>
       <form class="add-form" id="addForm" novalidate hidden>
         <label for="addId">새 학생 리포트 만들기</label>
@@ -1189,8 +1217,6 @@ body:has(.vb)::before{background:#E9F4EE}
         <div class="mg-rv" role="group" aria-label="검수 상태로 보기"><button type="button" data-rv="all" aria-pressed="true">전체 <i></i></button><button type="button" data-rv="todo" aria-pressed="false">검수 전 <i></i></button><button type="button" data-rv="done" aria-pressed="false">검수 완료 <i></i></button></div>
         <details class="mg-menu"><summary>보기 설정</summary><div>
           <label class="mg-opt"><input type="checkbox" id="optGroup" checked> 변화 구분으로 묶기</label>
-          <button type="button" class="mg-exp" id="expDone">검수 완료 학생 HTML 내보내기</button>
-          <p class="mg-exp-help">학생마다 로그인 없이 열리는 HTML 파일과, 학생 ID ↔ 파일 이름 목록(manifest.csv)을 zip으로 내려받아요. 여러 명만 고르려면 왼쪽 네모를 체크하고 아래 막대에서 ‘HTML 내보내기’를 눌러 주세요.</p>
           <details class="mg-help"><summary>나누는 기준 보기</summary>
             <p>처음 두 달과 최근 두 달을 비교해요. 단어·문장 숫자는 처음 풀었을 때 힌트 없이 맞힌 비율이 몇 %p 바뀌었는지예요.</p>
             <dl>
@@ -1215,14 +1241,14 @@ body:has(.vb)::before{background:#E9F4EE}
       <p class="rlist-label" id="allLabel" hidden>전체 학생</p>
       <ul class="rlist" id="rlist" aria-labelledby="listTitle"></ul>
     </div>
-    <div class="mbulk" id="bulkBar" hidden><b id="bulkN">0명 고름</b><span><button type="button" data-bulk="rv1">검수 완료</button><button type="button" data-bulk="rv0">검수 취소</button><button type="button" data-bulk="exp">HTML 내보내기</button><button type="button" data-bulk="del" class="danger">삭제</button><button type="button" data-bulk="clear" class="ghost">해제</button></span></div>
+    <div class="mbulk" id="bulkBar"><b id="bulkN">0명 고름</b><span><button type="button" data-bulk="rv1"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 8.2l2 2 3.6-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>검수 완료</button><button type="button" data-bulk="rv0">검수 취소</button><button type="button" data-bulk="ref"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>다시 만들기</button><button type="button" data-bulk="exp">HTML 내보내기</button><button type="button" data-bulk="del" class="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>삭제</button><button type="button" data-bulk="clear" class="ghost">해제</button></span></div>
     <p class="mkeys">단축키 · <kbd>J</kbd><kbd>K</kbd> 다음·이전 학생 · <kbd>E</kbd> 검수 표시 · <kbd>/</kbd> 찾기</p>
   </aside>
 
   <div class="center">
     <div class="dev-bar" role="group" aria-label="미리보기 기기"><button type="button" data-dev="iphone" aria-pressed="true">아이폰 17</button><button type="button" data-dev="galaxy" aria-pressed="false">갤럭시 S26</button></div>
     <div class="frame-label"><span><b id="barTitle">GV 라이팅 리포트</b></span><span class="bar-actions"><button type="button" class="bar-btn only-narrow" data-open="listPanel">학생 목록</button><button type="button" class="bar-btn" id="parentBtn">학부모 보기</button><button type="button" class="bar-btn" id="logoutBtn">로그아웃</button></span></div>
-    <div class="rv-strip" id="rvStrip" hidden><span class="rv-chg" id="rvChg"></span><span class="rv-acts"><button type="button" class="rv-btn" id="reviewBtn" aria-pressed="false">검수 완료로 표시</button><button type="button" class="rv-fb" data-open="fbPanel">의견 <b id="stripFb">0</b></button><button type="button" class="rv-next" id="nextBtn">다음 학생 →</button></span></div>
+    <div class="rv-strip" id="rvStrip" hidden><span class="rv-chg" id="rvChg"></span><span class="rv-acts"><button type="button" class="rv-btn" id="reviewBtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 8.2l2 2 3.6-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>검수 완료로 표시</span></button><button type="button" class="rv-sub" data-open="fbPanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>의견 <b id="stripFb">0</b></span></button><button type="button" class="rv-sub" id="refreshOne" title="리대시 최신 데이터로 다시 만들어요. 리대시가 바뀌었을 때 눌러 주세요"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>다시 만들기</span></button><button type="button" class="rv-sub danger" id="deleteOne"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>삭제</span></button><button type="button" class="rv-next" id="nextBtn"><span>다음</span> →</button></span></div>
     <button type="button" class="pv-exit" id="pvExit" hidden>검토 화면으로</button>
     <div id="report"></div>
   </div>
@@ -1249,7 +1275,7 @@ body:has(.vb)::before{background:#E9F4EE}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="curriculum.js?v=1127n"></script>
-<script src="render.js?v=1127-redash3934"></script>
-<script src="app.js?v=1130y"></script>
+<script src="render.js?v=1130k"></script>
+<script src="app.js?v=1130zz"></script>
 </body>
 </html>
