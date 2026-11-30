@@ -113,7 +113,7 @@
     check: "레벨이 내려갔거나 최근 푼 문제가 적어 비교하기 어려워요. 리포트 내용을 한 번 더 봐 주세요."
   };
   var CHN = {}; CH.forEach(function (c) { CHN[c[0]] = c[1]; });
-  var view = { rv: "all", ch: "", q: "", sort: "chg", grp: true }, sel = {};
+  var view = { rv: "all", ch: "", q: "", sort: "chg", grp: true }, picked = {};
   try { var sv = JSON.parse(localStorage.getItem("gv_view") || "{}"); ["rv", "ch", "sort"].forEach(function (k) { if (sv[k] != null) view[k] = sv[k]; }); if (sv.grp === false) view.grp = false; } catch (e) {}
   function saveView() { try { localStorage.setItem("gv_view", JSON.stringify({ rv: view.rv, ch: view.ch, sort: view.sort, grp: view.grp })); } catch (e) {} }
   function nv(v) { return v == null || v === "" ? null : Number(v); }
@@ -148,8 +148,8 @@
   var TICK_ON = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><path d="M6.8 11.3l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function item(x) {
     var c = changeOf(x), on = current && current.id === x.id, rv = !!x.reviewed_at, nm = x.name || x.student_id;
-    return '<li class="mrow' + (on ? " on" : "") + (sel[x.id] ? " picked" : "") + '" data-row="' + esc(x.id) + '">' +
-      '<label class="mr-sel"><input type="checkbox" data-sel="' + esc(x.id) + '"' + (sel[x.id] ? " checked" : "") + ' aria-label="' + esc(nm + " 고르기") + '"></label>' +
+    return '<li class="mrow' + (on ? " on" : "") + (picked[x.id] ? " picked" : "") + '" data-row="' + esc(x.id) + '">' +
+      '<label class="mr-picked"><input type="checkbox" data-picked="' + esc(x.id) + '"' + (picked[x.id] ? " checked" : "") + ' aria-label="' + esc(nm + " 고르기") + '"></label>' +
       '<button type="button" class="mr-main" data-rid="' + esc(x.id) + '"' + (on ? ' aria-current="true"' : "") + ">" +
         '<b><span class="nm">' + esc(nm) + "</span>" + (x.name ? '<span class="id">' + esc(x.student_id) + "</span>" : "") + "</b>" +
         (x.status !== "ready"
@@ -184,7 +184,7 @@
   function renderList() {
     /* 샘플·새 시안·학생 ID로 만든 리포트를 나누지 않고 하나로 관리한다 (KWAN 11/27) */
     sampleBox.innerHTML = "";
-    Object.keys(sel).forEach(function (id) { if (!byId(id)) delete sel[id]; });
+    Object.keys(picked).forEach(function (id) { if (!byId(id)) delete picked[id]; });
     var done = reports.filter(function (x) { return x.reviewed_at; }).length, total = reports.length;
     $("rvDone").textContent = done; $("rvTotal").textContent = "/ " + total + "명 검수 완료";
     var rvN = { all: total, todo: total - done, done: done };
@@ -204,9 +204,9 @@
     });
     else html = list.map(item).join("");
     rlist.innerHTML = html || '<li class="list-empty">' + (total ? "조건에 맞는 학생이 없어요." : "아직 학생이 없어요. ‘+ 학생 추가’로 만들어 보세요.") + "</li>";
-    var ids = list.map(function (x) { return x.id; }), nSel = ids.filter(function (id) { return sel[id]; }).length;
+    var ids = list.map(function (x) { return x.id; }), nSel = ids.filter(function (id) { return picked[id]; }).length;
     $("selAll").checked = !!ids.length && nSel === ids.length; $("selAll").indeterminate = nSel > 0 && nSel < ids.length;
-    var allSel = Object.keys(sel).length;
+    var allSel = Object.keys(picked).length;
     $("bulkBar").hidden = !allSel; $("bulkN").textContent = allSel + "명 고름";
     $("listCount").textContent = (view.ch ? CHN[view.ch] + " · " : "") + list.length + "명 보는 중";
     syncStrip();
@@ -244,16 +244,16 @@
   $("chChips").addEventListener("click", function (e) { var b = e.target.closest("[data-ch]"); if (!b) return; var k = b.getAttribute("data-ch"); view.ch = view.ch === k ? "" : k; saveView(); renderList(); });
   $("mHead").addEventListener("click", function (e) { var b = e.target.closest("[data-sort]"); if (!b) return; var k = b.getAttribute("data-sort"); view.sort = view.sort === k ? "chg" : k; saveView(); renderList(); });
   $("optGroup").addEventListener("change", function () { view.grp = this.checked; saveView(); renderList(); });
-  $("selAll").addEventListener("change", function () { var on = this.checked; shown().forEach(function (x) { if (on) sel[x.id] = 1; else delete sel[x.id]; }); renderList(); });
+  $("selAll").addEventListener("change", function () { var on = this.checked; shown().forEach(function (x) { if (on) picked[x.id] = 1; else delete picked[x.id]; }); renderList(); });
   $("addToggle").addEventListener("click", function () { var f = $("addForm"), open = f.hidden; f.hidden = !open; this.setAttribute("aria-expanded", String(open)); this.textContent = open ? "닫기" : "+ 학생 추가"; if (open) addId.focus(); });
-  $("listPanel").addEventListener("change", function (e) { var c = e.target.closest("[data-sel]"); if (!c) return; var id = c.getAttribute("data-sel"); if (c.checked) sel[id] = 1; else delete sel[id]; renderList(); });
+  $("listPanel").addEventListener("change", function (e) { var c = e.target.closest("[data-picked]"); if (!c) return; var id = c.getAttribute("data-picked"); if (c.checked) picked[id] = 1; else delete picked[id]; renderList(); });
   $("listPanel").addEventListener("click", function (e) { var b = e.target.closest("[data-rvt]"); if (!b) return; e.stopPropagation(); var x = byId(b.getAttribute("data-rvt")); if (x) setReview([x.id], !x.reviewed_at); }, true);
   $("bulkBar").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-bulk]"); if (!b) return; var k = b.getAttribute("data-bulk"), ids = Object.keys(sel);
-    if (k === "clear") { sel = {}; renderList(); return; }
-    if (k === "rv1" || k === "rv0") { setReview(ids, k === "rv1"); sel = {}; renderList(); return; }
+    var b = e.target.closest("[data-bulk]"); if (!b) return; var k = b.getAttribute("data-bulk"), ids = Object.keys(picked);
+    if (k === "clear") { picked = {}; renderList(); return; }
+    if (k === "rv1" || k === "rv0") { setReview(ids, k === "rv1"); picked = {}; renderList(); return; }
     if (k === "exp") { runExport(ids); return; }
-    if (k === "del") { delReports(ids, ids.length + "명의 리포트를 지울까요?\n달린 의견도 함께 지워져요.").then(function () { sel = {}; renderList(); }); }
+    if (k === "del") { delReports(ids, ids.length + "명의 리포트를 지울까요?\n달린 의견도 함께 지워져요.").then(function () { picked = {}; renderList(); }); }
   });
   /* 학생별 HTML 내보내기: export.js는 누를 때만 불러온다 */
   var exporting = false;
@@ -368,13 +368,14 @@
   }
   $("listPanel").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rid]"); if (!b) return;
+    if (opening) return; /* 여러 번 눌러도 처음 누른 학생 리포트가 다 열릴 때까지 다른 클릭은 무시한다 (KWAN 11/30) */
     openReport(b.getAttribute("data-rid"), true);
     if (!wide.matches) closeSide("listPanel");
   });
 
   /* ---------- 가운데: 리포트 ---------- */
   /* 2026-11-24 B안으로 확정. A안 의견(talk-)은 B안의 같은 부분(b-)으로 보여 준다 */
-  var lastData = null;
+  var lastData = null, opening = null;
   function drawReport() { $("report").innerHTML = window.renderReport(current.student_id, lastData); setupReport(); }
   async function openReport(id, push) {
     var meta = byId(id); if (!meta) return;
@@ -386,9 +387,10 @@
     document.title = nm + " · GV 라이팅 리포트";
     filterSec = null;
     if (meta.status !== "ready") { showWait(meta); loadFb(); return; }
-    var rows;
+    var rows; opening = id;
     try { rows = await api("gv_reports?select=id,data&id=eq." + encodeURIComponent(id)); }
-    catch (err) { if (expired(err)) return; toast("리포트를 불러오지 못했어요. 다시 눌러 주세요."); return; }
+    catch (err) { opening = null; if (expired(err)) return; toast("리포트를 불러오지 못했어요. 다시 눌러 주세요."); return; }
+    opening = null;
     if (!current || current.id !== id) return; /* 그 사이 다른 학생을 눌렀으면 무시 */
     var d = rows && rows[0] && rows[0].data;
     if (!d) { showWait(meta); loadFb(); return; }
