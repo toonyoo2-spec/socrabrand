@@ -491,7 +491,9 @@ function renderStaffProgress() {
     courseCell.className = 'course-cell';
     const actions = element('div', undefined, 'course-actions');
     courseCell.append(actions);
-    actions.append(open);
+    open.setAttribute('aria-pressed',String(practiceEditorSlot === slot));
+  open.setAttribute('aria-controls','practice-editor');
+  methods.append(open);
     const download = element('button','퀴즈앤','quiz-download');
     download.type='button';
     download.setAttribute('aria-label',className(row.course)+' '+row.lesson.lesson+'강 퀴즈앤 엑셀 받기');
@@ -789,7 +791,7 @@ function renderQuizStage(mode) {
   if (mode === 'teacher') return;
   const previous = state.resourceViews.get(mode);
   $('stage-copy').textContent = resourceStages[mode].copy + (state.composer ? ' 교재에서 문제를 눌러 자리를 고르거나, 원하는 칸으로 끌어 놓으세요.' : '');
-  if (isPracticePanel(mode)) $('stage-copy').textContent = '문항을 고를 자리를 선택하거나 직접 출제하세요.';
+  if (isPracticePanel(mode)) $('stage-copy').textContent = '빈출 문제와 고난도 문제를 한 문항씩 준비해 주세요.';
   $('stage-status').textContent = '';
   options($('stage-book'), values(stageCatalog(), 'book'), previous?.book);
   setStageUnit(previous?.unit ?? currentLesson().unit, previous?.section);
@@ -1121,7 +1123,8 @@ function selectedStagePick(slot, mode = activeQuizMode()) {
 function renderStagePreview() {
   if (isPracticePanel(activeQuizMode()) && $('stage-reader').hidden) return;
   const title = [$('stage-unit').value, $('stage-section').value].filter(Boolean).join(' · ');
-  renderPageStack('stage-preview', $('stage-book').value, title, selectedStageQuestions(), false, activeQuizMode());
+  const heading = isPracticePanel(activeQuizMode()) && practiceBookSlot ? resourceStages.practice.slots[practiceBookSlot-1]+' · '+title : title;
+  renderPageStack('stage-preview', $('stage-book').value, heading, selectedStageQuestions(), false, activeQuizMode());
 }
 
 async function withSaving(work, statusId) {
@@ -2227,6 +2230,7 @@ function practiceKey(slot) {
 }
 
 let practiceBookSlot = null;
+let practiceEditorSlot = null;
 function isPracticePanel(mode) {
   return mode === 'practice' && currentCourse()?.id === 'oh-pending';
 }
@@ -2242,6 +2246,7 @@ function openPracticeBook(slot) {
 }
 function closePracticeEditor(mode = activeQuizMode()) {
   practiceBookSlot = null;
+  practiceEditorSlot = null;
   const editor = $('practice-editor');
   editor.replaceChildren();
   editor.hidden = true;
@@ -2250,23 +2255,36 @@ function closePracticeEditor(mode = activeQuizMode()) {
 }
 
 function practiceControl(bookControl,slot,saved) {
-  const panel = element('div',undefined,'stage-pick');
-  panel.append(bookControl);
+  const panel = element('section',undefined,'practice-card');
+  const active = practiceBookSlot === slot || practiceEditorSlot === slot;
+  panel.dataset.active = String(active);
+  const title = resourceStages.practice.slots[slot-1];
+  panel.setAttribute('aria-label', title);
+  const heading = element('div',undefined,'practice-card-heading');
+  heading.append(bookControl);
+  panel.append(heading);
+  const methods = element('div',undefined,'practice-methods');
+  panel.append(methods);
   const select=bookControl.querySelector('select');
   if (select) {
+    select.setAttribute('aria-label',title);
     select.hidden = practiceBookSlot !== slot;
     if (select.hidden && select.value) panel.append(element('p',select.selectedOptions[0].textContent));
   }
-  const choose=element('button','문항 선택');
+  const choose=element('button','교재에서 고르기');
+  choose.setAttribute('aria-pressed',String(practiceBookSlot === slot));
+  choose.setAttribute('aria-controls','stage-reader');
   choose.type='button';choose.onclick=()=>openPracticeBook(slot);
-  panel.append(choose);
+  methods.append(choose);
   if(saved) panel.append(element('p',[saved.source,saved.prompt].filter(Boolean).join(' · ')));
   if(!state.composer) return panel;
   const actions = element('div',undefined,'practice-actions');
-  const open = element('button',saved?'직접 출제 수정':'직접 출제');
+  const open = element('button',saved?'작성한 문제 수정':practiceDrafts.has(practiceKey(slot))?'이어서 작성':'직접 작성하기');
   open.type='button';
   open.onclick=()=>openPracticeEditor(slot,saved);
-  actions.append(open);
+  open.setAttribute('aria-pressed',String(practiceEditorSlot === slot));
+  open.setAttribute('aria-controls','practice-editor');
+  methods.append(open);
   if(state.stagePicks.get('practice').has(slot)){
     const remove=element('button','삭제','delete-question');
     remove.type='button';remove.setAttribute('aria-label',slot+'번 문항 삭제');
@@ -2274,25 +2292,26 @@ function practiceControl(bookControl,slot,saved) {
       const yes=element('button','삭제 확인','delete-question'),no=element('button','취소');
       yes.type=no.type='button';
       yes.onclick=()=>{void savePick(slot,'',bookControl.querySelector('select'),'practice');};
-      no.onclick=()=>actions.replaceChildren(open,remove);
+      no.onclick=()=>{actions.replaceChildren(remove);remove.focus();};
       actions.replaceChildren(element('span',slot+'번을 삭제할까요?'),yes,no);
       yes.focus();
     };
     actions.append(remove);
   }
-  panel.append(actions);
+  heading.append(actions);
   return panel;
 }
 
 function openPracticeEditor(slot,saved) {
   closePracticeEditor();
+  practiceEditorSlot = slot;
   renderStagePicks();
   const key=practiceKey(slot), draft=practiceDrafts.get(key) ?? saved ?? {};
   const host=$('practice-editor'),form=element('form'),message=element('p');
   const field=(group,name,input,value)=>{
     const label=element('label',name);input.value=value??'';label.append(input);group.append(label);return input;
   };
-  form.append(element('h3','실력탄탄 '+slot+'번 직접 출제'));
+  form.append(element('h3',resourceStages.practice.slots[slot-1]+' 직접 작성'));
   const type=element('select');
   options(type,[['choice','5지선다'],['short','단답형']],draft.kind);
   field(form,'문제 유형',type,draft.kind??'choice');

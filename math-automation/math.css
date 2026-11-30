@@ -455,3 +455,15 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 .practice-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .practice-actions .delete-question { color:#963723; }
 @media(max-width:600px){.practice-fields { grid-template-columns:1fr; }}
+
+.practice-card { display:grid; gap:10px; min-width:0; padding:14px; background:white; border:1px solid var(--border); border-radius:10px; }
+.practice-card[data-active="true"] { border-color:var(--green-deep); box-shadow:inset 3px 0 var(--green-deep); }
+.practice-card-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.practice-card-heading h4,.practice-card p { margin:0; }
+.practice-card p { color:var(--muted); font-size:.88rem; overflow-wrap:anywhere; }
+.practice-methods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.practice-methods button { min-height:44px; padding:6px; font-size:.86rem; }
+.practice-methods button[aria-pressed="true"] { color:white; background:var(--green-deep); border-color:var(--green-deep); }
+#stage-picks .practice-card label { padding:0; border:0; background:none; }
+.practice-card-heading label { flex:1 1 auto; min-width:0; font-weight:700; }
+.practice-card-heading .delete-question { padding:3px 6px; background:transparent; border:0; }
