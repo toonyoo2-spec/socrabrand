@@ -252,7 +252,33 @@
     var b = e.target.closest("[data-bulk]"); if (!b) return; var k = b.getAttribute("data-bulk"), ids = Object.keys(sel);
     if (k === "clear") { sel = {}; renderList(); return; }
     if (k === "rv1" || k === "rv0") { setReview(ids, k === "rv1"); sel = {}; renderList(); return; }
+    if (k === "exp") { runExport(ids); return; }
     if (k === "del") { delReports(ids, ids.length + "명의 리포트를 지울까요?\n달린 의견도 함께 지워져요.").then(function () { sel = {}; renderList(); }); }
+  });
+  /* 학생별 HTML 내보내기: export.js는 누를 때만 불러온다 */
+  var exporting = false;
+  function loadExport() {
+    if (window.gvExport) return Promise.resolve();
+    return new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "export.js?v=1130x"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  }
+  async function runExport(ids) {
+    if (exporting) return;
+    var xs = ids.map(byId).filter(Boolean), ready = xs.filter(function (x) { return x.status === "ready"; });
+    if (!ready.length) { toast("완성된 리포트만 내보낼 수 있어요."); return; }
+    var todo = ready.filter(function (x) { return !x.reviewed_at; }).length;
+    if (todo && !confirm("검수 전 학생 " + todo + "명이 섞여 있어요. 그래도 " + ready.length + "명을 내보낼까요?")) return;
+    exporting = true; var btn = $("expDone"); btn.disabled = true;
+    try {
+      await loadExport();
+      var r = await window.gvExport({ api: api, reports: reports, ids: ready.map(function (x) { return x.id; }), changeOf: changeOf, CHN: CHN, onStep: function (t) { toast(t); } });
+      toast(r.made + "명 HTML을 zip으로 내려받았어요." + (r.skipped.length ? " 빠진 학생: " + r.skipped.join(", ") : ""));
+    } catch (err) { if (!expired(err)) toast((err && err.msg) || "내보내지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
+    finally { exporting = false; btn.disabled = false; }
+  }
+  $("expDone").addEventListener("click", function () {
+    var ids = reports.filter(function (x) { return x.reviewed_at && x.status === "ready"; }).map(function (x) { return x.id; });
+    if (!ids.length) { toast("검수 완료한 학생이 아직 없어요."); return; }
+    runExport(ids);
   });
   /* 단축키: J/K 다음·이전 학생, E 검수 표시, / 찾기. 글을 쓰는 중에는 동작하지 않는다 */
   document.addEventListener("keydown", function (e) {

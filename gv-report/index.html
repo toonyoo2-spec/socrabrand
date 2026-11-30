@@ -1046,6 +1046,9 @@ body:has(.vb)::before{background:#E9F4EE}
 .mg-menu > summary::-webkit-details-marker{display:none}
 .mg-menu > summary:hover,.mg-menu[open] > summary{background:var(--ground);color:var(--ink)}
 .mg-menu > div{position:absolute;right:0;top:40px;z-index:6;width:300px;display:grid;gap:10px;background:var(--paper);border-radius:14px;box-shadow:0 16px 40px -12px rgba(20,23,26,.35);padding:14px}
+.mg-exp{min-height:38px;border:0;border-radius:10px;background:var(--green-ink);color:#fff;font:800 13px var(--font);cursor:pointer}
+.mg-exp:disabled{opacity:.6;cursor:default}
+.mg-exp-help{margin:-4px 0 0;font:600 12px/1.55 var(--font);color:var(--sub)}
 .mg-opt{display:flex;align-items:center;gap:8px;font:700 13px var(--font);cursor:pointer}
 .mg-ch{display:flex;flex-wrap:wrap;gap:6px}
 .mg-ch button{display:inline-flex;align-items:center;gap:6px;min-height:30px;border:1px solid var(--line);border-radius:999px;padding:0 10px;background:var(--paper);font:700 12.5px var(--font);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -1186,6 +1189,8 @@ body:has(.vb)::before{background:#E9F4EE}
         <div class="mg-rv" role="group" aria-label="검수 상태로 보기"><button type="button" data-rv="all" aria-pressed="true">전체 <i></i></button><button type="button" data-rv="todo" aria-pressed="false">검수 전 <i></i></button><button type="button" data-rv="done" aria-pressed="false">검수 완료 <i></i></button></div>
         <details class="mg-menu"><summary>보기 설정</summary><div>
           <label class="mg-opt"><input type="checkbox" id="optGroup" checked> 변화 구분으로 묶기</label>
+          <button type="button" class="mg-exp" id="expDone">검수 완료 학생 HTML 내보내기</button>
+          <p class="mg-exp-help">학생마다 로그인 없이 열리는 HTML 파일과, 학생 ID ↔ 파일 이름 목록(manifest.csv)을 zip으로 내려받아요. 여러 명만 고르려면 왼쪽 네모를 체크하고 아래 막대에서 ‘HTML 내보내기’를 눌러 주세요.</p>
           <details class="mg-help"><summary>나누는 기준 보기</summary>
             <p>처음 두 달과 최근 두 달을 비교해요. 단어·문장 숫자는 처음 풀었을 때 힌트 없이 맞힌 비율이 몇 %p 바뀌었는지예요.</p>
             <dl>
@@ -1210,7 +1215,7 @@ body:has(.vb)::before{background:#E9F4EE}
       <p class="rlist-label" id="allLabel" hidden>전체 학생</p>
       <ul class="rlist" id="rlist" aria-labelledby="listTitle"></ul>
     </div>
-    <div class="mbulk" id="bulkBar" hidden><b id="bulkN">0명 고름</b><span><button type="button" data-bulk="rv1">검수 완료</button><button type="button" data-bulk="rv0">검수 취소</button><button type="button" data-bulk="del" class="danger">삭제</button><button type="button" data-bulk="clear" class="ghost">해제</button></span></div>
+    <div class="mbulk" id="bulkBar" hidden><b id="bulkN">0명 고름</b><span><button type="button" data-bulk="rv1">검수 완료</button><button type="button" data-bulk="rv0">검수 취소</button><button type="button" data-bulk="exp">HTML 내보내기</button><button type="button" data-bulk="del" class="danger">삭제</button><button type="button" data-bulk="clear" class="ghost">해제</button></span></div>
     <p class="mkeys">단축키 · <kbd>J</kbd><kbd>K</kbd> 다음·이전 학생 · <kbd>E</kbd> 검수 표시 · <kbd>/</kbd> 찾기</p>
   </aside>
 
@@ -1245,6 +1250,6 @@ body:has(.vb)::before{background:#E9F4EE}
 
 <script src="curriculum.js?v=1127n"></script>
 <script src="render.js?v=1127-redash3934"></script>
-<script src="app.js?v=1130mg"></script>
+<script src="app.js?v=1130x"></script>
 </body>
 </html>
