@@ -89,122 +89,127 @@ form.add button,.btn{font:inherit;font-size:.85rem;font-weight:600;border:0;bord
 #topic-table td.last{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;color:var(--text-secondary,#596b60)}
 details.addwrap{margin-top:10px}details.addwrap summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--accent,#006b40);padding:6px 0}
 td select{font:inherit;font-size:.78rem;border:1px solid var(--border-color,#dce3dc);border-radius:4px;padding:1px 4px;background:#fff;color:inherit}
-/* 한눈에 v3 (11/30) */
+/* 한눈에 v4 (11/30) */
 [hidden]{display:none!important}
-.alert{background:#fff6e5;border:1px solid #f0d39a;border-radius:10px;padding:10px 14px;font-size:.85rem;margin-bottom:16px;color:#5c4300}.alert b{margin-right:6px}
-.bk{color:#b23a1d!important}.hot{color:#8a5a00!important}
-.lnk{font:inherit;font-size:.8rem;background:none;border:0;padding:0;color:var(--accent,#006b40);cursor:pointer;text-decoration:none;white-space:nowrap}
-.lnk:hover{text-decoration:underline}
-.btn.sm{padding:6px 12px;font-size:.8rem}
+#app{font-variant-numeric:tabular-nums}
+.bk{color:#b42318!important}.hot{color:#9a6700!important}
+.tb{font:inherit;font-size:.78rem;font-weight:500;background:none;border:0;padding:3px 6px;border-radius:5px;color:#5b6660;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tb:hover{background:#eef1ee;color:#1f2a24}
+.pb{font:inherit;font-size:.78rem;font-weight:600;background:#fff;border:1px solid #cfd8d2;padding:3px 10px;border-radius:6px;color:#1f2a24;cursor:pointer;white-space:nowrap}
+.pb:hover{border-color:var(--accent,#006b40);color:var(--accent,#006b40)}
+.btn.sm{padding:5px 12px;font-size:.78rem}
 .btn:disabled{opacity:.5;cursor:default}
-.sumbar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
-.sb{display:flex;align-items:baseline;gap:8px;background:var(--surface,#fff);border:1px solid var(--border-color,#dce3dc);border-radius:12px;padding:12px 18px;text-decoration:none;color:var(--text-secondary,#596b60);min-width:130px}
-.sb b{font-size:1.7rem;font-weight:800;color:var(--text-primary,#23372b);letter-spacing:-.02em;line-height:1}
-.sb span{font-size:.85rem;font-weight:600}
-.sb.on{border-color:var(--accent,#006b40)}.sb.on b{color:var(--accent,#006b40)}
-.sb.warn{border-color:#e9b7a9;background:#fff6f3}.sb.warn b{color:#b23a1d}
-.sb:hover{box-shadow:0 1px 6px rgba(0,0,0,.06)}
-.sumbar .sync{margin-left:auto;align-self:center;font-size:.78rem;color:var(--muted)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-.colm,.cols-s{display:flex;flex-direction:column;gap:16px;min-width:0}
-.box{background:var(--surface,#fff);border:1px solid var(--border-color,#dce3dc);border-radius:12px;padding:16px 18px;scroll-margin-top:12px}
-.box.wide{margin-top:16px}
-.bh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.bh h2{margin:0;font-size:1.02rem}
-.bh .hint{font-size:.78rem;color:var(--muted)}
-.bh .lnk{margin-left:auto}
-.cnt{font-size:.72rem;font-weight:700;background:var(--surface-2,#eff3ef);border-radius:10px;padding:1px 8px;color:var(--text-secondary,#596b60)}
-.cnt.bkc{background:#ffe9e4;color:#b23a1d}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
-/* 고를 것 */
-.grp{border:1px solid var(--grid);border-radius:10px;padding:4px 14px 12px;margin-top:10px}
-.grp.sent{background:var(--surface-2,#eff3ef);padding-bottom:4px}
-.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 0 4px}
-.gh b{font-size:.92rem}.gh .due{font-size:.76rem;color:var(--muted)}
-.arow{padding:10px 0;border-top:1px solid var(--grid)}
-.arow:first-of-type{border-top:0}
-.aq{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
-.aq .q{font-size:.86rem;font-weight:600;color:var(--text-secondary,#596b60)}
+kbd{display:inline-block;font:600 .66rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid #d6ddd8;border-bottom-width:2px;border-radius:4px;padding:2px 4px;color:#6b766f;background:#fff;margin-right:6px;vertical-align:1px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);border:1px solid var(--border-color,#dce3dc);border-radius:10px;background:var(--surface,#fff);margin-bottom:14px;overflow:hidden}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-left:1px solid var(--grid);text-decoration:none;color:inherit;min-width:0}
+.kpi:first-child{border-left:0}
+.kpi span{font-size:.74rem;font-weight:600;color:#6b766f;letter-spacing:.01em}
+.kpi b{font-size:1.55rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:#9aa59e}
+.kpi.on b{color:#1f2a24}.kpi.warn b{color:#b42318}
+a.kpi:hover{background:#f7f9f7}
+.kpi.meta2{align-items:flex-end;justify-content:center;text-align:right}
+.kpi.meta2 span{font-size:.86rem;color:#1f2a24}.kpi.meta2 small{font-size:.72rem;color:#8a948e}
+.alert{border:1px solid #f1c27d;background:#fffaf0;border-radius:8px;padding:8px 12px;font-size:.82rem;margin-bottom:14px;color:#6b4e00}
+.alert.soft{border-color:var(--border-color,#dce3dc);background:#fafbfa;color:#5b6660}
+.alert b{margin-right:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.colm,.cols-s{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--surface,#fff);border:1px solid var(--border-color,#dce3dc);border-radius:10px;padding:14px 16px;scroll-margin-top:12px}
+.box.wide{margin-top:14px}
+.bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bh h2{margin:0;font-size:.95rem;font-weight:700}
+.bh .c{font-size:.72rem;font-weight:700;color:#5b6660;background:#eef1ee;border-radius:9px;padding:1px 7px}
+.bh .c.red{background:#fde8e6;color:#b42318}
+.bh .sub{font-size:.74rem;color:#8a948e;margin-left:4px}
+.bh .tb:last-child{margin-left:auto}
+.empty{color:#9aa59e;font-size:.82rem;padding:8px 0}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+/* 결정 */
+.grp{border-top:1px solid var(--grid);padding-top:4px;margin-top:6px}
+.grp:first-of-type{border-top:0;margin-top:0}
+.gh{display:flex;align-items:baseline;gap:10px;padding:8px 0 2px}
+.gh b{font-size:.86rem}.gh .due{font-size:.74rem;color:#8a948e}.gh .n{margin-left:auto;font-size:.72rem;color:#8a948e}
+.grp.done .gh b{color:#8a948e}
+.arow{padding:9px 10px;margin:0 -10px;border-radius:8px}
+.arow.kr:focus,.it.kr:focus{outline:none;background:#f3f7f4;box-shadow:inset 2px 0 0 var(--accent,#006b40)}
+.aq{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.aq .q{font-size:.84rem;font-weight:600;color:#1f2a24}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:inherit;font-size:.85rem;text-align:left;line-height:1.35;border:1px solid var(--border-color,#dce3dc);background:#fff;border-radius:8px;padding:7px 11px;cursor:pointer;color:inherit;max-width:100%}
-.seg button:hover{border-color:var(--accent,#006b40)}
-.seg button[aria-checked=true]{background:var(--accent,#006b40);border-color:var(--accent,#006b40);color:#fff}
-.seg button i{font-style:normal;font-size:.68rem;font-weight:700;margin-left:6px;padding:0 5px;border-radius:4px;background:#e3f3ea;color:#00683e}
-.seg button[aria-checked=true] i{background:rgba(255,255,255,.22);color:#fff}
-.seg .note-t{border-style:dashed;color:var(--text-secondary,#596b60)}
-.seg .note-t[aria-expanded=true]{border-style:solid;border-color:var(--accent,#006b40);color:var(--accent,#006b40)}
-.arow input.note,.gf input,.quick input,.quick select,.reqbox input{font:inherit;font-size:.86rem;border:1px solid var(--border-color,#dce3dc);border-radius:8px;padding:7px 10px;background:#fff;color:inherit;min-width:0}
-.arow input.note{width:100%;margin-top:8px}
-.adetail{margin-top:8px;font-size:.8rem;color:var(--text-secondary,#596b60);background:var(--surface-2,#eff3ef);border-radius:8px;padding:8px 10px}
-.adetail p{margin:2px 0}
-.arow.done{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
-.arow.done .aq{margin:0}
-.picked{font-size:.85rem;font-weight:600;color:#00683e}
-.picked .kn{font-weight:400;color:var(--text-secondary,#596b60);margin-left:6px}
-.picked .lnk{margin-left:10px}
-.gf{display:flex;gap:8px;margin-top:10px}.gf input{flex:1}
-.grp .msg{display:block;margin-top:4px}.grp .msg:empty{display:none}
-/* 할 일 목록 */
+.seg button{font:inherit;font-size:.82rem;text-align:left;line-height:1.35;border:1px solid #d6ddd8;background:#fff;border-radius:7px;padding:6px 10px;cursor:pointer;color:#1f2a24;max-width:100%}
+.seg button:hover{border-color:#9fb3a7}
+.seg button[aria-checked=true]{background:#eaf4ee;border-color:var(--accent,#006b40);box-shadow:inset 0 0 0 1px var(--accent,#006b40)}
+.seg button i{font-style:normal;font-size:.66rem;font-weight:700;margin-left:6px;color:var(--accent,#006b40)}
+.seg button kbd{margin-right:6px}
+.seg .note-t{border-style:dashed;color:#6b766f}
+.seg .note-t[aria-expanded=true]{border-style:solid;border-color:#9fb3a7;color:#1f2a24}
+.arow input.note,.gf input,.quick input,.quick select,.actin input{font:inherit;font-size:.82rem;border:1px solid #d6ddd8;border-radius:7px;padding:6px 9px;background:#fff;color:inherit;min-width:0}
+.arow input.note{width:100%;margin-top:6px}
+.adetail{margin-top:6px;font-size:.78rem;color:#5b6660;border-left:2px solid #dce3dc;padding:2px 0 2px 10px}
+.adetail p{margin:2px 0}.adetail a{color:var(--accent,#006b40)}
+.arow.sent{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:6px 10px}
+.arow.sent .q{font-size:.82rem;color:#5b6660}
+.ans{font-size:.82rem;font-weight:600;color:#1f2a24}.ans em{font-style:normal;font-weight:400;color:#6b766f;margin-left:8px}
+.gf{display:flex;gap:8px;margin:8px 0 6px}.gf input{flex:1}
+/* 항목 */
 .its{list-style:none}
-.it{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--grid)}
-.its .it:first-child{border-top:0}
-.it .dot{margin:7px 0 0 6px}
-.ck{width:18px;height:18px;border-radius:50%;border:2px solid #9fb0a5;background:#fff;cursor:pointer;margin-top:2px;padding:0}
-.ck:hover{border-color:var(--accent,#006b40);background:#e3f3ea}
-.ck.sync{border-style:dotted;cursor:default;display:inline-block}
-.it.fin .it1{text-decoration:line-through;opacity:.5}.it.fin .ck{background:var(--accent,#006b40);border-color:var(--accent,#006b40)}
-.it1{font-size:.92rem;font-weight:600;line-height:1.4}.it1 a{color:inherit;text-decoration:none}.it1 a:hover{text-decoration:underline}
-.it2{font-size:.8rem;color:var(--text-secondary,#596b60);margin-top:2px}
-.pj{color:var(--c);font-weight:700;margin-right:6px}
-.rq{color:#2a5bb8}
-.ir{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.dd{font-size:.76rem;font-weight:700;color:var(--muted);white-space:nowrap}
-.it.late{background:linear-gradient(90deg,#fff6f3,transparent 60%)}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.acts button{font:inherit;font-size:.78rem;font-weight:600;border:1px solid var(--border-color,#dce3dc);background:#fff;border-radius:16px;padding:4px 11px;cursor:pointer;color:var(--text-primary,#23372b)}
-.acts button:first-child{border-color:var(--accent,#006b40);color:var(--accent,#006b40)}
-.acts button:hover{background:#e3f3ea;border-color:var(--accent,#006b40)}
-.actin{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}.actin input{font:inherit;font-size:.84rem;border:1px solid var(--border-color,#dce3dc);border-radius:8px;padding:6px 9px;min-width:0}.actin .nb{flex:1;min-width:160px}
-.pend{margin-top:6px;font-size:.78rem;color:#2a5bb8}.pend span{display:block}
-.held{margin-top:10px}.held summary{font-size:.8rem;color:var(--muted);cursor:pointer}
-.quick{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-color,#dce3dc)}
-.quick input[name=t]{flex:1}
-.og+.og{margin-top:10px}.ogh{font-size:.82rem;font-weight:700;color:var(--text-secondary,#596b60);display:flex;gap:6px;align-items:center}
-/* 이번 주 */
+.it{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 10px;margin:0 -10px;border-radius:8px}
+.its .it+.it{border-top:1px solid var(--grid);border-radius:0}
+.it .dot{margin:7px 0 0 5px}
+.it.late{background:linear-gradient(90deg,#fff5f4,transparent 45%)}
+.ck{width:16px;height:16px;border-radius:50%;border:1.5px solid #9aa59e;background:#fff;cursor:pointer;margin-top:3px;padding:0}
+.ck:hover{border-color:var(--accent,#006b40);background:#eaf4ee}
+.it1{font-size:.88rem;font-weight:600;line-height:1.4;color:#1f2a24}.it1 a{color:inherit;text-decoration:none}.it1 a:hover{text-decoration:underline}
+.it2{display:flex;flex-wrap:wrap;gap:0 10px;font-size:.76rem;color:#6b766f;margin-top:2px}
+.it2 .pj{font-weight:600;color:#4b5650}
+.dd{font-size:.74rem;font-weight:600;color:#8a948e;white-space:nowrap;padding-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:6px;align-items:center}
+.actin{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}.actin .nb{flex:1;min-width:160px}
+.pend{margin-top:6px}.pq{display:flex;gap:8px;align-items:center;font-size:.76rem;color:#1d4fa8;background:#eef4ff;border-radius:6px;padding:3px 4px 3px 8px;width:fit-content;max-width:100%}
+.pq small{color:#6b7ea8}
+.quick{display:flex;gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid var(--grid)}.quick input[name=t]{flex:1}
+.og+.og{margin-top:6px}
+.ogh{font-size:.74rem;font-weight:700;color:#6b766f;padding:6px 0 0;display:flex;gap:6px}.ogh span{color:#9aa59e}
+.held{margin-top:8px}.held summary{font-size:.78rem;color:#6b766f;cursor:pointer}
+/* 일정 */
 .agenda{list-style:none}
-.ag{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--grid);font-size:.84rem}
+.ag{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--grid);font-size:.8rem}
 .agenda .ag:first-child{border-top:0}
-.agd{font-size:.76rem;font-weight:700;color:var(--muted);padding-top:1px}
+.agd{font-size:.74rem;font-weight:600;color:#8a948e;padding-top:1px}
 .ag.now .agd{color:var(--accent,#006b40)}
-.ag.empty-d{padding:4px 0}.ag .none{color:#c6cec8}
-.agi{display:flex;align-items:baseline;gap:6px;color:inherit;text-decoration:none;line-height:1.35;padding:1px 0}
-.agi .dot{transform:translateY(-1px)}
-.agi em{font-style:normal;font-size:.72rem;color:var(--muted);margin-left:auto;padding-left:6px;white-space:nowrap}
-.agi.done{opacity:.5}
-a.agi:hover{color:var(--accent,#006b40)}
-.nxw summary{font-size:.8rem;color:var(--accent,#006b40);cursor:pointer;margin-top:8px}
-.exs{padding:7px 0;border-top:1px solid var(--grid);font-size:.84rem}.exs:first-of-type{border-top:0}
-.exs small{display:block;color:var(--text-secondary,#596b60);font-size:.76rem;margin-top:2px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.84rem}
-.kv dt{color:var(--muted)}.kv dd{font-weight:600;text-align:right}
-/* 프로젝트 */
-.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 24px}
-.pr{display:grid;grid-template-columns:10px auto auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--grid);font-size:.84rem}
-.pr .pn{color:inherit;font-weight:700;font-size:.86rem}
-.pr .pl{color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pst{font:inherit;font-size:.76rem;border:1px solid var(--border-color,#dce3dc);border-radius:6px;padding:1px 4px;background:#fff;color:inherit}
-.pst.ok{border-color:var(--accent,#006b40)}
+.ag.nil{padding:3px 0}
+.agi{display:flex;align-items:center;gap:6px;color:#1f2a24;text-decoration:none;line-height:1.4;padding:1px 0;min-width:0}
+.agi .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.agi em{font-style:normal;font-size:.7rem;color:#9aa59e;margin-left:auto;padding-left:6px;white-space:nowrap}
+.agi.done{opacity:.45}
+a.agi[href]:hover .t{text-decoration:underline}
+.nxw summary{font-size:.76rem;color:#6b766f;cursor:pointer;margin-top:6px}
+.exs{padding:7px 0;border-top:1px solid var(--grid);font-size:.82rem}.exs:first-of-type{border-top:0}
+.exs b{font-weight:600}.exs small{display:block;color:#6b766f;font-size:.74rem;margin-top:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.82rem}
+.kv dt{color:#8a948e}.kv dd{font-weight:600;text-align:right}.kv small{color:#00683e;font-weight:600}
+/* 프로젝트 표 */
+.tablewrap.flat{border:0;margin-top:0}
+.ptab td,.ptab th{padding:7px 8px}
+.ptab td.l{min-width:0}.ptab td.last{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b6660}
+.ptab .pn{font-weight:600;color:#1f2a24;font-size:.84rem}
+.ptab .dot{margin-right:2px}
+.pst{font:inherit;font-size:.76rem;border:1px solid #d6ddd8;border-radius:6px;padding:2px 4px;background:#fff;color:inherit}
+.keys{font-size:.72rem;color:#9aa59e;margin-top:14px;text-align:right}
 /* 실험 카드 */
-.exc{background:var(--surface,#fff);border:1px solid var(--border-color,#dce3dc);border-radius:12px;padding:14px 16px;margin-top:10px}
-.exh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.exh b{font-size:.94rem}
-.xs{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px;background:#eceeec;color:#3d4a42}
-.x-picked,.x-running{background:#e3f3ea;color:#00683e}.x-proposed{background:#eef4ff;color:#2a5bb8}
-.exhyp{font-size:.82rem;color:var(--text-secondary,#596b60);margin:6px 0}
-.exkv{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;font-size:.82rem;margin:6px 0}
-.exkv dt{color:var(--muted)}.miss{color:#c08a2a}
-.exa{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.exa .msg:empty{display:none}
-@media (max-width:900px){.cols{grid-template-columns:1fr}.cols-s{order:2}}
-@media (max-width:600px){.sumbar .sync{margin-left:0;width:100%}.sb{flex:1;min-width:0;padding:10px 12px;flex-direction:column;gap:2px}.sb b{font-size:1.4rem}.box{padding:14px}.quick{flex-wrap:wrap}.quick input[name=t]{flex-basis:100%}.gf{flex-direction:column}.plist{grid-template-columns:1fr}.pr{grid-template-columns:10px auto auto}.pr .pl{grid-column:2/-1}}
+.exc{background:var(--surface,#fff);border:1px solid var(--border-color,#dce3dc);border-radius:10px;padding:12px 14px;margin-top:8px}
+.exh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.exh b{font-size:.9rem}
+.xs{font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:9px;background:#eef1ee;color:#4b5650}
+.x-picked,.x-running{background:#e3f3ea;color:#00683e}.x-proposed{background:#eef4ff;color:#1d4fa8}
+.exhyp{font-size:.8rem;color:#5b6660;margin:6px 0}
+.exkv{display:grid;grid-template-columns:72px 1fr;gap:3px 10px;font-size:.8rem;margin:6px 0}
+.exkv dt{color:#8a948e}.miss{color:#b0b8b2}
+.exa{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:6px}.exa .msg:empty{display:none}
+/* 알림 띠 */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1f2a24;color:#fff;border-radius:8px;padding:9px 10px 9px 14px;font-size:.82rem;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18);transition:.18s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{font:inherit;font-weight:700;background:none;border:0;color:#8fe0b0;cursor:pointer;padding:2px 4px}
+@media (max-width:960px){.cols{grid-template-columns:1fr}.cols-s{order:2}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--grid)}.kpi.meta2{grid-column:1/-1;align-items:flex-start;text-align:left;border-left:0}.box{padding:12px}.quick{flex-wrap:wrap}.quick input[name=t]{flex-basis:100%}.gf{flex-direction:column}.keys{display:none}.seg kbd{display:none}.ptab td.last{max-width:160px}}
 @media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .v{font-size:1.3rem}.bar{grid-template-columns:92px 1fr 88px;font-size:.78rem}.tl li{grid-template-columns:48px 1fr}}
 </style>
 </head>
@@ -283,7 +288,7 @@ const humanMetric = s => { let t = String(s ?? ""); METRIC_KO.forEach(([a, b]) =
 function lineChart(card, series, { yFmt = v => fmt(v), yMax, height = 220 } = {}) {
   const W = 760, H = height, L = 44, R = 92, T = 12, B = 26;
   const xs = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort();
-  if (!xs.length) { card.insertAdjacentHTML("beforeend", `<p class="empty">아직 데이터가 없습니다.</p>`); return; }
+  if (!xs.length) { card.insertAdjacentHTML("beforeend", `<p class="empty">데이터 없음</p>`); return; }
   const top = yMax ?? (Math.max(...series.flatMap(s => s.pts.map(p => p[1]))) * 1.1 || 1);
   const X = i => L + (xs.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (xs.length - 1));
   const Y = v => T + (H - T - B) * (1 - v / top);
@@ -398,18 +403,18 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   };
   P.innerHTML = `
   <h2 style="margin-top:4px">주제별 성과</h2>
-  <p class="note">카드뉴스만 비교합니다(릴스 제외). 판정은 카드 전체 평균 도달 대비: 1.2배 이상 강함, 0.85배 이하 약함. 3편 미만은 보류. 오래된 글일수록 수집까지 기간이 길어 조금 유리합니다.</p>
+  <p class="note">카드뉴스만(릴스 제외) · 카드 평균 도달 대비 1.2배 이상 강함, 0.85배 이하 약함 · 3편 미만 보류 · 오래된 글은 누적 기간이 길어 다소 유리.</p>
   <div class="card" id="topic-bars"><h3>주제별 평균 도달</h3><p class="note" id="topic-avg"></p></div>
   <div class="tablewrap"><table id="topic-table"><thead><tr><th class="l">주제</th><th>판정</th><th>편수</th><th>평균 도달</th><th>평균 조회</th><th>저장률</th><th>평균 저장</th><th>평균 공유</th><th>비팔로워</th><th>팔로우</th><th style="text-align:left">최근 편</th></tr></thead><tbody></tbody></table></div>
   <h2>팔로워</h2>
-  <p class="note">인스타 프로필의 팔로워 수를 주 1회 적어 두면 추이가 쌓입니다. 같은 날짜를 다시 적으면 고쳐집니다.</p>
+  <p class="note">주 1회 입력. 같은 날짜는 덮어씀.</p>
   <div class="card" id="follow-card"><h3>팔로워 수</h3></div>
   <form class="add" id="follow-form"><label>날짜<input type="date" name="d" required></label><label>팔로워 수<input type="number" name="v" min="0" required></label><button type="submit">저장</button><span class="msg"></span></form>
   <h2>실험</h2>
-  <p class="note">실험마다 결과 지표·판정 기준·그다음을 먼저 정해 두고, 끝나면 결과를 한 줄로 남겨요.</p>
+  <p class="note">시작 전 결과 지표·판정 기준·후속 확정, 종료 시 결과 기록.</p>
   <div id="exp-list"></div>
   <h2>전체 흐름</h2>
-  <p class="note">게시물별 수치는 마지막 수집일 기준입니다.</p>
+  <p class="note">마지막 수집일 기준.</p>
   <div class="tiles">
     <div class="tile"><div class="k">최근 4주 게시물</div><div class="v">${r4.length}</div><div class="d">개</div></div>
     <div class="tile"><div class="k">평균 도달(조회한 사람)</div><div class="v">${fmt(avg(r4.map(r => r.m.reach)))}</div><div class="d">게시물당</div></div>
@@ -428,11 +433,11 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
         <th scope="col">비팔로워 평균</th><th scope="col">저장</th><th scope="col">저장률</th><th scope="col">공유</th>
         <th scope="col">댓글</th><th scope="col">좋아요</th><th scope="col">팔로우</th><th scope="col">프로필 방문</th>
       </tr></thead><tbody>
-        ${[...wk].reverse().map(w => `<tr><th scope="row"><time datetime="${w}">${calendarLabel(w)}</time>–${calendarLabel(shiftDate(w, 6))}</th>${totalCells(weeks[w])}</tr>`).join("") || '<tr><td class="l empty" colspan="12">아직 수집된 게시물이 없습니다.</td></tr>'}
+        ${[...wk].reverse().map(w => `<tr><th scope="row"><time datetime="${w}">${calendarLabel(w)}</time>–${calendarLabel(shiftDate(w, 6))}</th>${totalCells(weeks[w])}</tr>`).join("") || '<tr><td class="l empty" colspan="12">수집된 게시물 없음</td></tr>'}
       </tbody><tfoot><tr><th scope="row">전체 합계</th>${totalCells(rows)}</tr></tfoot></table>
     </div>
   </section>
-  <h2>게시물별</h2><p class="note">열 제목을 누르면 정렬됩니다.</p>
+  <h2>게시물별</h2><p class="note">열 제목 클릭 시 정렬.</p>
   <div class="tablewrap"><table><thead><tr>
     <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">주제</th><th data-k="views">조회</th><th data-k="reach">도달</th>
     <th data-k="nonfollower_pct">비팔로워%</th><th data-k="saves">저장</th><th data-k="saveRate">저장률</th><th data-k="shares">공유</th>
@@ -447,7 +452,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     const s = [...rows].sort((a, b) => { const x = val(a, key), y = val(b, key); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir; });
     tb.innerHTML = s.map(r => `<tr><td>${calendarLabel(r.posted_date)}</td><td class="l">${esc(r.title)}${r.m.type ? `<span class="tag">${{ carousel: "카드", photo: "사진", video: "영상", clips: "릴스", reel: "릴스" }[r.m.type] || esc(r.m.type)}</span>` : ""}</td><td>${bucketSelect(r)}</td>
       <td>${fmt(r.m.views)}</td><td>${fmt(r.m.reach)}</td><td>${fmt(r.m.nonfollower_pct, 1)}</td><td>${fmt(r.m.saves)}</td><td>${fmt(r.saveRate, 2)}%</td>
-      <td>${fmt(r.m.shares)}</td><td>${fmt(r.m.comments)}</td><td>${fmt(r.m.likes)}</td><td>${fmt(r.m.follows)}</td><td>${fmt(r.m.profile_visits)}</td></tr>`).join("") || `<tr><td colspan="13" class="l empty">아직 수집된 게시물이 없습니다.</td></tr>`;
+      <td>${fmt(r.m.shares)}</td><td>${fmt(r.m.comments)}</td><td>${fmt(r.m.likes)}</td><td>${fmt(r.m.follows)}</td><td>${fmt(r.m.profile_visits)}</td></tr>`).join("") || `<tr><td colspan="13" class="l empty">수집된 게시물 없음</td></tr>`;
   };
   tb.closest("table").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; draw(); });
   // 주제 지정: 고르면 바로 저장하고 주제별 표를 다시 그린다
@@ -456,7 +461,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     const r = rows.find(x => String(x.id) === sel.dataset.id); if (!r) return;
     const before = r.bucket; r.bucket = sel.value || null; sel.disabled = true;
     try { await w(`agency_content_log?id=eq.${r.id}`, "PATCH", { bucket: r.bucket }, "return=minimal"); drawTopics(); }
-    catch (err) { r.bucket = before; sel.value = before || ""; alert("저장하지 못했습니다: " + err.message); }
+    catch (err) { r.bucket = before; sel.value = before || ""; alert("저장 실패 · " + err.message); }
     finally { sel.disabled = false; }
   });
   draw();
@@ -480,14 +485,14 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     const bars = P.querySelector("#topic-bars");
     bars.querySelectorAll(".bar").forEach(b => b.remove());
     bars.insertAdjacentHTML("beforeend", list.map(x => `<div class="bar"><span>${esc(x.t)} <span class="muted" style="color:var(--muted)">${x.n}</span></span><span class="t"><i class="${x.verdict === "강함" ? "hi" : x.verdict === "약함" ? "lo" : ""}" style="width:${(x.reach || 0) / max * 100}%"></i></span><span>${fmt(x.reach)} · ${x.ratio ? fmt(x.ratio, 1) + "배" : "—"}</span></div>`).join(""));
-    P.querySelector("#topic-table tbody").innerHTML = list.map(x => `<tr><td class="l">${esc(x.t)}</td><td><span class="verdict ${x.verdict}">${x.verdict}</span></td><td>${x.n}</td><td>${fmt(x.reach)}</td><td>${fmt(x.views)}</td><td>${fmt(x.saveRate, 2)}%</td><td>${fmt(x.saves, 1)}</td><td>${fmt(x.shares, 1)}</td><td>${fmt(x.nf, 1)}%</td><td>${fmt(x.follows)}</td><td class="last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="11" class="l empty">아직 주제가 지정된 게시물이 없습니다.</td></tr>`;
+    P.querySelector("#topic-table tbody").innerHTML = list.map(x => `<tr><td class="l">${esc(x.t)}</td><td><span class="verdict ${x.verdict}">${x.verdict}</span></td><td>${x.n}</td><td>${fmt(x.reach)}</td><td>${fmt(x.views)}</td><td>${fmt(x.saveRate, 2)}%</td><td>${fmt(x.saves, 1)}</td><td>${fmt(x.shares, 1)}</td><td>${fmt(x.nf, 1)}%</td><td>${fmt(x.follows)}</td><td class="last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="11" class="l empty">주제 지정 게시물 없음</td></tr>`;
   }
   drawTopics();
 
   /* 팔로워 */
   const fc = P.querySelector("#follow-card");
   const followerPts = () => metrics.filter(m => m.metric === "ig_followers").map(m => [m.period, +m.value]).sort((a, b) => a[0].localeCompare(b[0]));
-  const drawFollow = () => { fc.querySelectorAll("svg,.tip,.empty").forEach(n => n.remove()); const pts = followerPts(); if (!pts.length) { fc.insertAdjacentHTML("beforeend", `<p class="empty">아직 입력이 없습니다. 아래에 오늘 팔로워 수를 적어 주세요.</p>`); return; } lineChart(fc, [{ name: "팔로워", color: "var(--accent,#006b40)", pts }], { height: 200 }); };
+  const drawFollow = () => { fc.querySelectorAll("svg,.tip,.empty").forEach(n => n.remove()); const pts = followerPts(); if (!pts.length) { fc.insertAdjacentHTML("beforeend", `<p class="empty">입력 없음</p>`); return; } lineChart(fc, [{ name: "팔로워", color: "var(--accent,#006b40)", pts }], { height: 200 }); };
   drawFollow();
   const ff = P.querySelector("#follow-form");
   ff.d.value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -498,40 +503,40 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
       await w("agency_brand_metrics?on_conflict=metric,subject,period", "POST", row, "resolution=merge-duplicates,return=minimal");
       const i = metrics.findIndex(m => m.metric === "ig_followers" && m.period === row.period);
       if (i >= 0) metrics[i] = row; else metrics.push(row);
-      drawFollow(); msg.textContent = "저장했어요."; ff.v.value = "";
-    } catch (err) { msg.textContent = "저장하지 못했습니다: " + err.message; }
+      drawFollow(); msg.textContent = "저장됨"; ff.v.value = "";
+    } catch (err) { msg.textContent = "저장 실패 · " + err.message; }
   };
 
   /* 실험 (11/30 v3: 기준·상태를 여기서 바로) */
   const expBox = P.querySelector("#exp-list");
   let expF = "on";
-  const ST = { proposed: "제안", picked: "고름", running: "진행 중", done: "끝남", dropped: "뺌" };
+  const ST = { proposed: "제안", picked: "채택", running: "진행", done: "종료", dropped: "제외" };
   const LANE = { reels: "릴스", meme: "밈", animation: "애니", song: "노래", youtube: "유튜브", cardnews: "카드뉴스", ai_video: "AI 영상", collab: "참여형" };
   const drawExp = () => {
     const groupsF = { on: ["picked", "running"], pro: ["proposed"], end: ["done", "dropped"] };
     const list = experiments.filter(x => groupsF[expF].includes(x.status));
     const cnt = k => experiments.filter(x => groupsF[k].includes(x.status)).length;
-    expBox.innerHTML = `<div class="chips">${[["on", "진행"], ["pro", "제안"], ["end", "끝남"]].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === expF}">${n} <span style="opacity:.6">${cnt(k)}</span></button>`).join("")}</div>
+    expBox.innerHTML = `<div class="chips">${[["on", "진행"], ["pro", "제안"], ["end", "종료"]].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === expF}">${n} <span style="opacity:.6">${cnt(k)}</span></button>`).join("")}</div>
     ${list.map(x => `<div class="exc" data-id="${x.id}">
       <div class="exh"><b>${esc(x.title)}</b><span class="xs x-${esc(x.status)}">${ST[x.status] || esc(x.status)}</span>${x.lane ? `<span class="tag">${esc(LANE[x.lane] || x.lane)}</span>` : ""}</div>
       ${x.hypothesis ? `<p class="exhyp">${esc(x.hypothesis)}</p>` : ""}
-      <dl class="exkv"><dt>문제</dt><dd>${x.problem ? esc(x.problem) : `<span class="miss">비어 있음</span>`}</dd><dt>결과 지표</dt><dd>${x.primary_metric ? esc(humanMetric(x.primary_metric)) : `<span class="miss">비어 있음</span>`}</dd><dt>같이 볼 것</dt><dd>${x.watch_metrics ? esc(humanMetric(x.watch_metrics)) : `<span class="miss">비어 있음</span>`}</dd><dt>판정 기준</dt><dd>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="miss">비어 있음</span>`}</dd><dt>그다음</dt><dd>${x.next_plan ? esc(x.next_plan) : `<span class="miss">비어 있음</span>`}</dd>${x.verdict || x.learning ? `<dt>결과</dt><dd>${esc([x.verdict, x.learning].filter(Boolean).join(" · "))}</dd>` : ""}</dl>
-      <div class="exa">${x.status === "proposed" ? `<button type="button" class="btn sm" data-to="picked">고르기</button><button type="button" class="lnk" data-to="dropped">빼기</button>` : ""}${x.status === "picked" ? `<button type="button" class="btn sm" data-to="running">오늘 시작</button><button type="button" class="lnk" data-to="dropped">빼기</button>` : ""}${x.status === "running" ? `<button type="button" class="btn sm" data-act="end">끝내고 결과 쓰기</button>` : ""}${["done", "dropped"].includes(x.status) ? `<button type="button" class="lnk" data-to="proposed">다시 제안으로</button>` : ""}<button type="button" class="lnk" data-act="edit">기준 고치기</button><span class="msg"></span></div>
+      <dl class="exkv"><dt>문제</dt><dd>${x.problem ? esc(x.problem) : `<span class="miss">미정</span>`}</dd><dt>결과 지표</dt><dd>${x.primary_metric ? esc(humanMetric(x.primary_metric)) : `<span class="miss">미정</span>`}</dd><dt>보조 지표</dt><dd>${x.watch_metrics ? esc(humanMetric(x.watch_metrics)) : `<span class="miss">미정</span>`}</dd><dt>판정 기준</dt><dd>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="miss">미정</span>`}</dd><dt>후속</dt><dd>${x.next_plan ? esc(x.next_plan) : `<span class="miss">미정</span>`}</dd>${x.verdict || x.learning ? `<dt>결과</dt><dd>${esc([x.verdict, x.learning].filter(Boolean).join(" · "))}</dd>` : ""}</dl>
+      <div class="exa">${x.status === "proposed" ? `<button type="button" class="pb" data-to="picked">채택</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "picked" ? `<button type="button" class="pb" data-to="running">시작</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "running" ? `<button type="button" class="pb" data-act="end">종료 · 결과 입력</button>` : ""}${["done", "dropped"].includes(x.status) ? `<button type="button" class="tb" data-to="proposed">재검토</button>` : ""}<button type="button" class="tb" data-act="edit">기준 편집</button><span class="msg"></span></div>
       <form class="add exf" hidden>
-        <label class="wide">문제 (무엇이 안 되고 있나)<input name="problem" maxlength="300" value="${esc(x.problem || "")}"></label>
-        <label>결과 지표 (하나)<input name="primary_metric" maxlength="120" value="${esc(x.primary_metric || "")}" placeholder="예) 비팔로워 비율"></label>
-        <label>같이 볼 것<input name="watch_metrics" maxlength="200" value="${esc(x.watch_metrics || "")}" placeholder="예) 공유, 팔로우"></label>
-        <label class="wide">판정 기준 (성공·중단·언제)<input name="decision_rule" maxlength="300" value="${esc(x.decision_rule || "")}" placeholder="예) 성공 30% 이상 · 중단 10% 미만 · 7일 뒤"></label>
-        <label class="wide">그다음 (성공이면 / 실패면)<input name="next_plan" maxlength="300" value="${esc(x.next_plan || "")}"></label>
-        <label class="wide endonly" hidden>결과 한 줄<input name="verdict" maxlength="200" value="${esc(x.verdict || "")}" placeholder="예) 성공 — 비팔로워 34%"></label>
+        <label class="wide">문제<input name="problem" maxlength="300" value="${esc(x.problem || "")}"></label>
+        <label>결과 지표<input name="primary_metric" maxlength="120" value="${esc(x.primary_metric || "")}" placeholder="비팔로워 비율"></label>
+        <label>보조 지표<input name="watch_metrics" maxlength="200" value="${esc(x.watch_metrics || "")}" placeholder="공유, 팔로우"></label>
+        <label class="wide">판정 기준<input name="decision_rule" maxlength="300" value="${esc(x.decision_rule || "")}" placeholder="성공 30% 이상 · 중단 10% 미만 · 7일 후"></label>
+        <label class="wide">후속 (성공 시 / 실패 시)<input name="next_plan" maxlength="300" value="${esc(x.next_plan || "")}"></label>
+        <label class="wide endonly" hidden>결과<input name="verdict" maxlength="200" value="${esc(x.verdict || "")}" placeholder="성공 · 비팔로워 34%"></label>
         <label class="wide endonly" hidden>배운 것<input name="learning" maxlength="400" value="${esc(x.learning || "")}"></label>
         <button type="submit">저장</button>
       </form>
-    </div>`).join("") || `<p class="empty">여기에 해당하는 실험이 없어요.</p>`}`;
+    </div>`).join("") || `<p class="empty">해당 없음</p>`}`;
     expBox.querySelectorAll(".chips button").forEach(b => b.onclick = () => { expF = b.dataset.f; drawExp(); });
     expBox.querySelectorAll(".exc").forEach(card => {
       const id = +card.dataset.id, x = experiments.find(e => e.id === id), f = card.querySelector(".exf"), msg = card.querySelector(".msg");
-      const save = async body => { msg.textContent = "저장 중…"; try { const [s] = await w(`agency_experiments?id=eq.${id}`, "PATCH", { ...body, updated_at: new Date().toISOString() }); Object.assign(x, s || body); drawExp(); } catch (e) { msg.textContent = "저장하지 못했습니다: " + e.message; } };
+      const save = async body => { msg.textContent = "저장 중"; try { const [s] = await w(`agency_experiments?id=eq.${id}`, "PATCH", { ...body, updated_at: new Date().toISOString() }); Object.assign(x, s || body); drawExp(); } catch (e) { msg.textContent = "저장 실패 · " + e.message; } };
       card.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { const to = b.dataset.to, body = { status: to }; if (to === "picked") body.picked_at = daysAgo(0); if (to === "running") body.start_date = daysAgo(0); save(body); });
       card.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { f.hidden = !f.hidden; const end = b.dataset.act === "end"; f.querySelectorAll(".endonly").forEach(l => l.hidden = !end); f.dataset.end = end ? "1" : ""; });
       f.onsubmit = e => { e.preventDefault(); const body = {}; ["problem", "primary_metric", "watch_metrics", "decision_rule", "next_plan"].forEach(k => body[k] = f[k].value.trim() || null); if (f.dataset.end) { body.verdict = f.verdict.value.trim() || null; body.learning = f.learning.value.trim() || null; body.status = "done"; body.end_date = daysAgo(0); } save(body); };
@@ -540,7 +545,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   drawExp();
 }
 
-/* 한눈에 (11/30 v3: 오늘 할 일 중심 · 고를 것 묶음 · 내 할 일 · 요청) */
+/* 한눈에 v4 (11/30): 처리함 · 일정 · 지표 */
 const PROJ = Object.fromEntries(projects.map(p => [p.key, p]));
 const pname = k => PROJ[k]?.name || k || "기타";
 const KINDS = ["시작", "출시", "개선", "결정", "문제", "배운 것", "지표"];
@@ -551,75 +556,76 @@ const dow = s => DOW[new Date(s + "T00:00:00Z").getUTCDay()];
 const PCOL = { ig_card: "#2a78d6", blog: "#1baf7a", ig_reels: "#e87ba4", brand: "#eda100", agency: "#eb6834" };
 const pcol = k => PCOL[k] || "#8a978f";
 const TODAY = daysAgo(0);
-const dday = s => { if (!s) return ""; const n = Math.round((new Date(s) - new Date(TODAY)) / 864e5); return n === 0 ? "오늘" : n === 1 ? "내일" : n > 0 ? `D-${n}` : `${-n}일 지남`; };
-const dlabel = s => s ? `${calendarLabel(s)}(${dow(s)})` : "";
+const dday = s => { if (!s) return ""; const n = Math.round((new Date(s) - new Date(TODAY)) / 864e5); return n === 0 ? "오늘" : n === 1 ? "내일" : n > 0 ? `D-${n}` : `+${-n}일`; };
+const dlabel = s => s ? `${calendarLabel(s)} ${dow(s)}` : "";
+const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+/* 알림 띠 + 실행 취소 */
+const toast = (() => { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); let t; return (msg, undo) => { clearTimeout(t); el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button">실행 취소</button>` : ""}`; el.classList.add("on"); if (undo) el.querySelector("button").onclick = async () => { el.classList.remove("on"); try { await undo(); } catch (e) { toast("취소 실패 · " + e.message); } }; t = setTimeout(() => el.classList.remove("on"), 6000); }; })();
 {
   const P = app.querySelector("#p-home");
   const wkStart = weekOf(TODAY), wkEnd = shiftDate(wkStart, 6), prevStart = shiftDate(wkStart, -7);
-  const live = () => nowRows.filter(r => !r.done);
+  const own = r => String(r.key).startsWith("kwan:");
   const late = r => r.due_on && r.due_on < TODAY && !r.done;
   const byDue = (a, b) => (a.due_on || "9").localeCompare(b.due_on || "9");
-  const own = r => String(r.key).startsWith("kwan:");
-  const lastSync = nowRows.filter(r => !own(r)).map(r => r.synced_at).filter(Boolean).sort().at(-1);
-  const stale = lastSync && Date.now() - new Date(lastSync) > 36 * 3600e3;
-
-  /* 고를 것: 묶음별 한 판 */
-  const groups = {};
-  asks.forEach(a => (groups[a.grp || "기타"] ||= []).push(a));
-  const optLabel = (a, k) => (a.options || []).find(o => o.key === k)?.label || k;
-  const grpHtml = (g, list) => {
-    const open = list.filter(a => a.status === "열림");
-    const due = list.map(a => a.due_on).filter(Boolean).sort()[0];
-    const rows = list.map(a => {
-      const rec = (a.options || []).find(o => o.rec);
-      if (a.status !== "열림") return `<div class="arow done" data-id="${a.id}"><div class="aq"><span class="q">${esc(a.question)}</span></div><div class="picked">✓ ${esc(a.answer === "기타" ? "의견만" : a.answer + " " + optLabel(a, a.answer))}${a.kwan_note ? `<span class="kn">“${esc(a.kwan_note)}”</span>` : ""}<button type="button" class="lnk reopen">고치기</button></div></div>`;
-      return `<div class="arow" data-id="${a.id}">
-        <div class="aq"><span class="q">${esc(a.question)}</span>${(a.context || (a.options || []).some(o => o.detail || o.link)) ? `<button type="button" class="lnk more" aria-expanded="false">자세히</button>` : ""}</div>
-        <div class="seg" role="radiogroup" aria-label="${esc(a.question)}">${(a.options || []).map(o => `<button type="button" role="radio" data-k="${esc(o.key)}" aria-checked="${!!o.rec}">${esc(o.label)}${o.rec ? `<i>추천</i>` : ""}</button>`).join("")}<button type="button" class="note-t" aria-expanded="false">✎ 의견</button></div>
-        <input class="note" maxlength="300" placeholder="이 질문에 대한 내 의견 (선택지 대신 써도 돼요)" hidden>
-        <div class="adetail" hidden>${a.context ? `<p>${esc(a.context)}</p>` : ""}${(a.options || []).filter(o => o.detail || o.link).map(o => `<p><b>${esc(o.key)}</b> ${esc(o.detail || "")} ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Notion 보기</a>` : ""}</p>`).join("")}</div>
-      </div>`;
-    }).join("");
-    return `<div class="grp${open.length ? "" : " sent"}" data-g="${esc(g)}">
-      <div class="gh"><b>${esc(g)}</b>${due && open.length ? `<span class="due${due <= TODAY ? " hot" : ""}">${dlabel(due)}까지 · ${dday(due)}</span>` : ""}${open.length ? "" : `<span class="due">보냄 · 에이전트가 처리합니다</span>`}</div>
-      ${rows}
-      ${open.length ? `<div class="gf"><input class="gnote" maxlength="400" placeholder="이 묶음 전체 의견 (선택)"><button type="button" class="btn send">보내기 ${open.length}</button></div><span class="msg"></span>` : ""}
-    </div>`;
-  };
-
-  /* 내 할 일·남이 들고 있는 일 줄: 항목마다 바로 고를 수 있는 선택지 */
-  const ACTS = r => {
-    if (own(r)) return [["done", "끝냄"], ["date", "미루기"], ["drop", "지우기"]];
-    const blog = r.project === "blog", mineR = r.owner === "KWAN";
-    if (blog && mineR) return [["공개 승인", "공개 승인"], ["date", "날짜 미루기"], ["보류", "보류"], ["수정 요청", "수정 요청"]];
-    if (!blog && mineR) return [["올렸어요", "올렸어요"], ["date", "날짜 미루기"], ["보류", "이번엔 안 올림"], ["수정 요청", "수정 요청"]];
-    return [["재촉", late(r) ? "먼저 처리해 달라고 하기" : "재촉"], ["date", "날짜 미루기"], ["보류", "보류"], ["수정 요청", "수정 요청"]];
-  };
   const pendingOf = k => reqs.filter(q => String(q.target_key) === String(k) && q.status === "열림");
   const heldOf = r => reqs.some(q => String(q.target_key) === String(r.key) && q.action === "보류" && q.status !== "취소");
-  const itemLi = (r, { check = false } = {}) => {
-    const pend = pendingOf(r.key);
-    return `<li class="it${late(r) ? " late" : ""}" data-key="${esc(r.key)}">
-      ${check && own(r) ? `<button type="button" class="ck" aria-label="끝냄"></button>` : `<span class="dot" style="background:${pcol(r.project)}"></span>`}
-      <div class="ib"><div class="it1">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</div>
-      <div class="it2"><span class="pj" style="--c:${pcol(r.project)}">${esc(pname(r.project))}</span>${r.next_step ? esc(r.next_step) : ""}${r.blocker ? ` · <span class="bk">${esc(r.blocker)}</span>` : ""}</div>
-      ${pend.length ? `<div class="pend">${pend.map(q => `<span>⏳ ${esc(q.action === "날짜 변경" ? "날짜 " + calendarLabel(q.new_date) + "로" : q.action)}${q.body && q.action !== "날짜 변경" ? ` — ${esc(q.body)}` : ""} · 오늘 저녁 반영 <button type="button" class="lnk cancel" data-id="${q.id}">취소</button></span>`).join("")}</div>`
-        : `<div class="acts">${ACTS(r).map(([k, l]) => `<button type="button" data-a="${esc(k)}">${esc(l)}</button>`).join("")}</div>
-      <div class="actin" hidden><input type="date" class="nd" hidden><input class="nb" maxlength="500" hidden><button type="button" class="btn sm go">보내기</button><button type="button" class="lnk x">닫기</button></div>`}
+  const syncAt = nowRows.filter(r => !own(r)).map(r => r.synced_at).filter(Boolean).sort().at(-1);
+  const stale = syncAt && Date.now() - new Date(syncAt) > 36 * 3600e3;
+  const optLabel = (a, k) => (a.options || []).find(o => o.key === k)?.label || k;
+  const ACT_LABEL = { "날짜 변경": "일정 변경", "보류": "보류", "재촉": "독촉", "공개 승인": "공개 승인", "올렸어요": "업로드 완료", "수정 요청": "수정 요청" };
+  const ACTS = r => {
+    if (own(r)) return [["done", "완료"], ["date", "일정 변경"], ["drop", "삭제"]];
+    const blog = r.project === "blog";
+    if (r.owner === "KWAN") return blog ? [["공개 승인", "공개 승인"], ["date", "일정 변경"], ["수정 요청", "수정 요청"], ["보류", "보류"]] : [["올렸어요", "업로드 완료"], ["date", "일정 변경"], ["수정 요청", "수정 요청"], ["보류", "이번 회차 제외"]];
+    return [["재촉", "독촉"], ["date", "일정 변경"], ["수정 요청", "수정 요청"], ["보류", "보류"]];
+  };
+
+  const askRow = a => {
+    if (a.status !== "열림") return `<div class="arow sent" data-id="${a.id}"><span class="q">${esc(a.question)}</span><span class="ans">${esc(a.answer === "기타" ? "메모" : a.answer + " · " + optLabel(a, a.answer))}${a.kwan_note ? `<em>${esc(a.kwan_note)}</em>` : ""}</span><button type="button" class="tb reopen">변경</button></div>`;
+    const has = a.context || (a.options || []).some(o => o.detail || o.link);
+    return `<div class="arow kr" tabindex="0" data-id="${a.id}">
+      <div class="aq"><span class="q">${esc(a.question)}</span>${has ? `<button type="button" class="tb more" aria-expanded="false">상세</button>` : ""}</div>
+      <div class="seg" role="radiogroup" aria-label="${esc(a.question)}">${(a.options || []).map((o, i) => `<button type="button" role="radio" data-k="${esc(o.key)}" aria-checked="${!!o.rec}"><kbd>${i + 1}</kbd>${esc(o.label)}${o.rec ? `<i>추천</i>` : ""}</button>`).join("")}<button type="button" class="note-t" aria-expanded="false">메모</button></div>
+      <input class="note" maxlength="300" placeholder="메모 — 선택지 대신 지시만 남겨도 됨" hidden>
+      <div class="adetail" hidden>${a.context ? `<p>${esc(a.context)}</p>` : ""}${(a.options || []).filter(o => o.detail || o.link).map(o => `<p><b>${esc(o.key)}</b> ${esc(o.detail || "")}${o.link ? ` <a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Notion ↗</a>` : ""}</p>`).join("")}</div>
+    </div>`;
+  };
+  const grpHtml = (g, list) => {
+    const open = list.filter(a => a.status === "열림");
+    const due = open.map(a => a.due_on).filter(Boolean).sort()[0];
+    return `<div class="grp${open.length ? "" : " done"}" data-g="${esc(g)}">
+      <div class="gh"><b>${esc(g)}</b>${open.length ? `${due ? `<span class="due${due <= shiftDate(TODAY, 1) ? " hot" : ""}">마감 ${dlabel(due)} · ${dday(due)}</span>` : ""}<span class="n">${open.length}건</span>` : `<span class="due">제출됨 · 다음 실행에서 반영</span>`}</div>
+      ${list.map(askRow).join("")}
+      ${open.length ? `<div class="gf"><input class="gnote" maxlength="400" placeholder="묶음 메모 (선택)"><button type="button" class="btn send">제출 ${open.length}</button></div>` : ""}
+    </div>`;
+  };
+  const itemLi = (r, { mine = false } = {}) => {
+    const pend = pendingOf(r.key), acts = ACTS(r);
+    return `<li class="it kr${late(r) ? " late" : ""}" tabindex="0" data-key="${esc(r.key)}">
+      ${mine && own(r) ? `<button type="button" class="ck" aria-label="완료"></button>` : `<span class="dot" style="background:${pcol(r.project)}"></span>`}
+      <div class="ib">
+        <div class="it1">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</div>
+        <div class="it2"><span class="pj">${esc(pname(r.project))}</span>${r.next_step ? `<span>${esc(r.next_step)}</span>` : ""}${r.blocker ? `<span class="bk">${esc(r.blocker)}</span>` : ""}</div>
+        ${pend.length ? `<div class="pend">${pend.map(q => `<span class="pq">대기 · ${esc(q.action === "날짜 변경" ? "일정 " + calendarLabel(q.new_date) : ACT_LABEL[q.action] || q.action)}${q.body && !["날짜 변경", q.action].includes(q.body) ? ` — ${esc(q.body)}` : ""}<small>20:30 반영</small><button type="button" class="tb cancel" data-id="${q.id}">취소</button></span>`).join("")}</div>`
+          : `<div class="acts">${acts.map(([k, l], i) => `<button type="button" class="${i ? "tb" : "pb"}" data-a="${esc(k)}">${esc(l)}</button>`).join("")}</div>
+        <div class="actin" hidden><input type="date" class="nd" hidden><input class="nb" maxlength="500" hidden><button type="button" class="btn sm go">확인</button><button type="button" class="tb x">닫기</button></div>`}
       </div>
-      <div class="ir"><span class="dd${late(r) ? " bk" : r.due_on === TODAY ? " hot" : ""}">${r.due_on ? dday(r.due_on) : ""}</span></div>
+      <span class="dd${late(r) ? " bk" : r.due_on === TODAY ? " hot" : ""}" title="${r.due_on ? dlabel(r.due_on) : ""}">${r.due_on ? dday(r.due_on) : ""}</span>
     </li>`;
   };
 
   const draw = () => {
-    const L = live();
+    const L = nowRows.filter(r => !r.done);
     const held = L.filter(heldOf);
     const mine = L.filter(r => r.owner === "KWAN" && !heldOf(r)).sort(byDue);
-    const others = L.filter(r => r.owner !== "KWAN" && !heldOf(r)).sort(byDue);
+    const others = L.filter(r => r.owner !== "KWAN" && !heldOf(r)).sort((a, b) => (late(b) - late(a)) || byDue(a, b));
     const openAsks = asks.filter(a => a.status === "열림");
-    const lateOthers = others.filter(late);
-    const agendaDays = Array.from({ length: 14 }, (_, i) => shiftDate(wkStart, i)).filter(d => d >= TODAY);
-    const dayHtml = d => { const it = nowRows.filter(r => r.due_on === d); return `<li class="ag${d === TODAY ? " now" : ""}${d > wkEnd ? " nx" : ""}${it.length ? "" : " empty-d"}"><span class="agd">${d === TODAY ? "오늘" : `${calendarLabel(d)} ${dow(d)}`}</span><div>${it.map(r => `<a class="agi${r.done ? " done" : ""}" ${r.link ? `href="${esc(r.link)}" target="_blank" rel="noopener noreferrer"` : ""}><span class="dot" style="background:${pcol(r.project)}"></span>${r.done ? "✓ " : ""}${esc(r.title)}<em>${esc(r.done ? "완료" : r.owner === "KWAN" ? "나" : r.owner || "")}</em></a>`).join("") || `<span class="none">—</span>`}</div></li>`; };
+    const lateN = L.filter(r => late(r) && !heldOf(r)).length;
+    const weekN = L.filter(r => r.due_on >= TODAY && r.due_on <= wkEnd).length;
+    const groups = {}; asks.forEach(a => (groups[a.grp || "기타"] ||= []).push(a));
+    const gOrder = Object.entries(groups).sort((a, b) => (a[1].some(x => x.status === "열림") ? 0 : 1) - (b[1].some(x => x.status === "열림") ? 0 : 1));
+    const days = Array.from({ length: 14 }, (_, i) => shiftDate(wkStart, i)).filter(d => d >= TODAY);
+    const dayHtml = d => { const it = nowRows.filter(r => r.due_on === d); return `<li class="ag${d === TODAY ? " now" : ""}${it.length ? "" : " nil"}"><span class="agd">${d === TODAY ? "오늘" : dlabel(d)}</span><div>${it.map(r => `<a class="agi${r.done ? " done" : ""}"${r.link ? ` href="${esc(r.link)}" target="_blank" rel="noopener noreferrer"` : ""}><span class="dot" style="background:${pcol(r.project)}"></span><span class="t">${esc(r.title)}</span><em>${esc(r.done ? "완료" : r.owner === "KWAN" ? "나" : r.owner || "")}</em></a>`).join("")}</div></li>`; };
     const expRun = experiments.filter(x => ["picked", "running"].includes(x.status));
     const igRows = posts.map(p => ({ ...p, m: p.metrics || {} }));
     const lastWk = igRows.filter(r => r.posted_date >= prevStart && r.posted_date < wkStart);
@@ -628,100 +634,117 @@ const dlabel = s => s ? `${calendarLabel(s)}(${dow(s)})` : "";
     const fourWk = igRows.filter(r => r.posted_date >= daysAgo(27) && !["reel", "clips", "video"].includes(r.m.type));
     const byT = {}; fourWk.forEach(r => (byT[r.bucket || "미분류"] ||= []).push(r.m.reach));
     const bestT = Object.entries(byT).filter(([, v]) => v.length >= 2).map(([t, v]) => [t, avg(v)]).sort((a, b) => b[1] - a[1])[0];
+    const lm = lastMeasured ? String(lastMeasured).slice(0, 10) : null, gap = lm ? Math.round((new Date(TODAY) - new Date(lm)) / 864e5) : 99;
+    const lastPost = posts.map(p => p.posted_date).sort().at(-1);
+    const unposted = nowRows.filter(r => r.project === "ig_card" && r.done && r.due_on > (lastPost || "")).map(r => r.title.split(" ")[0]);
     const ownerGroups = ["Codex", "Claude", "시스템"].map(o => [o, others.filter(r => r.owner === o)]).filter(([, l]) => l.length);
 
     P.innerHTML = `
-    <div class="sumbar">
-      <a href="#h-ask" class="sb${openAsks.length ? " on" : ""}"><b>${openAsks.length}</b><span>고를 것</span></a>
-      <a href="#h-todo" class="sb${mine.length ? " on" : ""}"><b>${mine.length}</b><span>내 할 일</span></a>
-      <a href="#h-others" class="sb${lateOthers.length ? " warn" : ""}"><b>${lateOthers.length}</b><span>남이 들고 밀린 것</span></a>
-      <span class="sync${stale ? " bk" : ""}">${dlabel(TODAY)} · 진행 상태 ${lastSync ? md(lastSync) + " " + new Date(lastSync).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "—"} 갱신${stale ? " (오래됨)" : ""}</span>
+    <div class="kpis">
+      <a class="kpi${openAsks.length ? " on" : ""}" href="#h-ask"><span>결정 대기</span><b>${openAsks.length}</b></a>
+      <a class="kpi${mine.length ? " on" : ""}" href="#h-todo"><span>내 차례</span><b>${mine.length}</b></a>
+      <a class="kpi${lateN ? " warn" : ""}" href="#h-others"><span>지연</span><b>${lateN}</b></a>
+      <div class="kpi"><span>이번 주 마감</span><b>${weekN}</b></div>
+      <div class="kpi meta2"><span>${dlabel(TODAY)}</span><small class="${stale ? "bk" : ""}">진행 상태 ${syncAt ? md(syncAt) + " " + hm(syncAt) : "—"}${stale ? " · 갱신 지연" : ""}</small><small>인스타 수집 ${lm ? calendarLabel(lm) : "—"}</small></div>
     </div>
-    ${(() => { const lm = lastMeasured ? String(lastMeasured).slice(0, 10) : null; const gap = lm ? Math.round((new Date(TODAY) - new Date(lm)) / 864e5) : 99; const lastPost = posts.map(p => p.posted_date).sort().at(-1); const posted = nowRows.filter(r => r.project === "ig_card" && r.done && r.due_on > (lastPost || "")).map(r => r.title.split(" ")[0]); return gap >= 3 || posted.length ? `<div class="alert"><b>인스타 수치</b> ${gap >= 3 ? `${lm ? calendarLabel(lm) : "—"} 이후 ${gap}일째 멈춰 있어요. 갤럭시를 맥에 USB로 연결해야 수집돼요.` : `마지막 수집 ${calendarLabel(lm)}.`}${posted.length ? ` ${esc(posted.join("·"))} 게시물은 아직 수집 전이에요.` : ""}</div>` : ""; })()}
+    ${gap >= 3 ? `<div class="alert"><b>인스타 수집 중단</b> 마지막 ${lm ? calendarLabel(lm) : "—"} · ${gap}일 경과 · 갤럭시 USB 연결 필요</div>` : unposted.length ? `<div class="alert soft"><b>미수집</b> ${esc(unposted.join(", "))} · 다음 수집 때 반영</div>` : ""}
     <div class="cols">
       <div class="colm">
-        <section class="box" id="h-ask"><div class="bh"><h2>고를 것</h2><span class="hint">추천을 미리 골라 뒀어요. 바꿀 것만 누르고 보내세요.</span></div>
-          ${Object.keys(groups).length ? Object.entries(groups).sort((a, b) => (a[1].some(x => x.status === "열림") ? 0 : 1) - (b[1].some(x => x.status === "열림") ? 0 : 1)).map(([g, l]) => grpHtml(g, l)).join("") : `<p class="empty">지금 고를 것이 없어요.</p>`}
+        <section class="box" id="h-ask"><header class="bh"><h2>결정 대기</h2><span class="c">${openAsks.length}</span><span class="sub">추천 선택 상태 · 바꿀 것만 변경 후 제출</span></header>
+          ${gOrder.map(([g, l]) => grpHtml(g, l)).join("") || `<p class="empty">결정 대기 없음</p>`}
         </section>
-        <section class="box" id="h-todo"><div class="bh"><h2>내 할 일</h2><span class="hint">일마다 아래 버튼으로 바로 정해요. Notion 일은 단계가 바뀌면 저절로 빠져요.</span></div>
-          <ul class="its">${mine.map(r => itemLi(r, { check: true })).join("") || `<li class="empty">내 차례인 일이 없어요.</li>`}</ul>
-          <form class="quick" id="todo-form"><input name="t" maxlength="140" placeholder="+ 할 일 추가 (Enter)" required><input type="date" name="d" aria-label="마감"><select name="p" aria-label="프로젝트"><option value="">프로젝트</option>${projects.map(p => `<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</select><button class="btn sm">추가</button></form>
+        <section class="box" id="h-todo"><header class="bh"><h2>내 차례</h2><span class="c">${mine.length}</span></header>
+          <ul class="its">${mine.map(r => itemLi(r, { mine: true })).join("") || `<li class="empty">없음</li>`}</ul>
+          <form class="quick" id="todo-form"><input name="t" maxlength="140" placeholder="새 항목" required aria-label="새 항목"><input type="date" name="d" aria-label="마감"><select name="p" aria-label="프로젝트"><option value="">프로젝트</option>${projects.map(p => `<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</select><button class="btn sm">추가</button></form>
         </section>
-        <section class="box" id="h-others"><div class="bh"><h2>남이 들고 있는 일</h2><span class="hint">누른 선택은 그날 저녁 정리 작업이 Notion에 옮기고 담당에게 넘겨요.</span></div>
-          ${ownerGroups.map(([o, l]) => `<div class="og"><div class="ogh">${esc(o)} <span class="cnt">${l.length}</span>${l.filter(late).length ? `<span class="cnt bkc">${l.filter(late).length} 밀림</span>` : ""}</div><ul class="its">${l.map(r => itemLi(r)).join("")}</ul></div>`).join("") || `<p class="empty">다른 담당이 들고 있는 일이 없어요.</p>`}
-          ${held.length ? `<details class="held"><summary>보류한 일 ${held.length}</summary><ul class="its">${held.map(r => itemLi(r)).join("")}</ul></details>` : ""}
+        <section class="box" id="h-others"><header class="bh"><h2>타 담당</h2><span class="c">${others.length}</span>${others.filter(late).length ? `<span class="c red">지연 ${others.filter(late).length}</span>` : ""}<span class="sub">선택 사항은 20:30 정리 작업이 Notion에 반영</span></header>
+          ${ownerGroups.map(([o, l]) => `<div class="og"><div class="ogh">${esc(o)}<span>${l.length}</span></div><ul class="its">${l.map(r => itemLi(r)).join("")}</ul></div>`).join("") || `<p class="empty">없음</p>`}
+          ${held.length ? `<details class="held"><summary>보류 ${held.length}</summary><ul class="its">${held.map(r => itemLi(r)).join("")}</ul></details>` : ""}
         </section>
       </div>
       <aside class="cols-s">
-        <section class="box"><div class="bh"><h2>이번 주</h2></div>
-          <ul class="agenda">${agendaDays.filter(d => d <= wkEnd).map(dayHtml).join("")}</ul>
-          <details class="nxw"><summary>다음 주 보기</summary><ul class="agenda">${agendaDays.filter(d => d > wkEnd).map(dayHtml).join("")}</ul></details>
+        <section class="box"><header class="bh"><h2>일정</h2></header>
+          <ul class="agenda">${days.filter(d => d <= wkEnd).map(dayHtml).join("")}</ul>
+          <details class="nxw"><summary>다음 주</summary><ul class="agenda">${days.filter(d => d > wkEnd).map(dayHtml).join("")}</ul></details>
         </section>
-        <section class="box"><div class="bh"><h2>진행 중 실험</h2><a class="lnk" href="#insta" data-go="insta">전체</a></div>
-          ${expRun.map(x => `<div class="exs"><b>${esc(x.title)}</b><small>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="bk">판정 기준 없음</span>`}</small></div>`).join("") || `<p class="empty">진행 중 실험이 없어요.</p>`}
+        <section class="box"><header class="bh"><h2>실험</h2><span class="c">${expRun.length}</span><a class="tb go-tab" href="#insta" data-go="insta">전체</a></header>
+          ${expRun.map(x => `<div class="exs"><b>${esc(x.title)}</b><small>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="bk">판정 기준 미정</span>`}</small></div>`).join("") || `<p class="empty">진행 중 없음</p>`}
         </section>
-        <section class="box"><div class="bh"><h2>성과</h2><a class="lnk" href="#insta" data-go="insta">인스타</a></div>
-          <dl class="kv"><dt>지난주 게시</dt><dd>${lastWk.length}편 · 도달 ${fmt(sum(lastWk.map(r => r.m.reach)))}</dd>
-          <dt>팔로워</dt><dd>${folLast ? fmt(folLast.value) + (folPrev ? ` (${+folLast.value - +folPrev.value >= 0 ? "+" : ""}${fmt(+folLast.value - +folPrev.value)})` : "") : `<a class="lnk" href="#insta" data-go="insta">입력하기</a>`}</dd>
-          <dt>4주 강한 주제</dt><dd>${bestT ? `${esc(bestT[0])} · 평균 ${fmt(bestT[1])}` : "—"}</dd>
-          <dt>7일 기록</dt><dd>${logs.filter(l => l.happened_on >= daysAgo(6)).length}건</dd></dl>
+        <section class="box"><header class="bh"><h2>지표</h2><a class="tb go-tab" href="#insta" data-go="insta">인스타</a></header>
+          <dl class="kv"><dt>지난주 게시</dt><dd>${lastWk.length}편</dd><dt>지난주 도달</dt><dd>${fmt(sum(lastWk.map(r => r.m.reach)))}</dd>
+          <dt>팔로워</dt><dd>${folLast ? fmt(folLast.value) + (folPrev ? ` <small>${+folLast.value - +folPrev.value >= 0 ? "+" : ""}${fmt(+folLast.value - +folPrev.value)}</small>` : "") : `<a class="tb go-tab" href="#insta" data-go="insta">입력</a>`}</dd>
+          <dt>4주 상위 주제</dt><dd>${bestT ? esc(bestT[0]) : "—"}</dd><dt>7일 기록</dt><dd>${logs.filter(l => l.happened_on >= daysAgo(6)).length}건</dd></dl>
         </section>
       </aside>
     </div>
-    <section class="box wide"><div class="bh"><h2>프로젝트</h2><span class="hint">상태는 바로 바꿀 수 있어요. 이름을 누르면 기록으로 가요.</span></div>
-      <div class="plist">${projects.map(p => { const pl = logs.filter(l => l.project === p.key); const last = pl[0]; const nl = L.filter(r => r.project === p.key).length; return `<div class="pr"><span class="dot" style="background:${pcol(p.key)}"></span><button type="button" class="lnk pn" data-k="${esc(p.key)}">${esc(p.name)}</button><select class="pst" data-k="${esc(p.key)}" aria-label="${esc(p.name)} 상태">${["진행", "관찰", "보류", "종료"].map(s => `<option${s === p.status ? " selected" : ""}>${s}</option>`).join("")}</select><span class="pl">${nl ? `진행 ${nl} · ` : ""}${last ? `${calendarLabel(last.happened_on)} ${esc(last.title)}` : "기록 없음"}</span></div>`; }).join("")}</div>
+    <section class="box wide"><header class="bh"><h2>프로젝트</h2><span class="c">${projects.length}</span></header>
+      <div class="tablewrap flat"><table class="ptab"><thead><tr><th class="l">프로젝트</th><th class="l">상태</th><th>진행</th><th class="l">최근 기록</th><th>날짜</th></tr></thead><tbody>
+      ${projects.map(p => { const last = logs.find(l => l.project === p.key); const nl = L.filter(r => r.project === p.key).length; return `<tr><td class="l"><span class="dot" style="background:${pcol(p.key)}"></span><button type="button" class="tb pn" data-k="${esc(p.key)}">${esc(p.name)}</button></td><td class="l"><select class="pst" data-k="${esc(p.key)}" aria-label="${esc(p.name)} 상태">${["진행", "관찰", "보류", "종료"].map(s => `<option${s === p.status ? " selected" : ""}>${s}</option>`).join("")}</select></td><td>${nl || "—"}</td><td class="l last">${last ? esc(last.title) : "—"}</td><td>${last ? calendarLabel(last.happened_on) : "—"}</td></tr>`; }).join("")}
+      </tbody></table></div>
     </section>
-    <section class="box wide"><div class="bh"><h2>최근 기록</h2><button type="button" class="lnk" data-go="proj">전체 · 기록 추가</button></div>
-      <ul class="tl">${logs.slice(0, 6).map(l => `<li><time datetime="${l.happened_on}">${calendarLabel(l.happened_on)}</time><div>${kindTag(l.kind)}<span class="tag">${esc(pname(l.project))}</span> ${esc(l.title)}</div></li>`).join("") || `<li class="empty">아직 기록이 없어요.</li>`}</ul>
-    </section>`;
+    <section class="box wide"><header class="bh"><h2>최근 기록</h2><button type="button" class="tb go-tab" data-go="proj">전체</button></header>
+      <ul class="tl">${logs.slice(0, 6).map(l => `<li><time datetime="${l.happened_on}">${calendarLabel(l.happened_on)}</time><div>${kindTag(l.kind)}<span class="tag">${esc(pname(l.project))}</span> ${esc(l.title)}</div></li>`).join("") || `<li class="empty">없음</li>`}</ul>
+    </section>
+    <p class="keys">단축키 <kbd>j</kbd><kbd>k</kbd> 이동 · <kbd>1</kbd>–<kbd>3</kbd> 선택 · <kbd>e</kbd> 기본 동작 · <kbd>n</kbd> 새 항목</p>`;
     wire();
   };
+
+  const req = async (r, action, extra = {}) => {
+    const row = { target_key: r.key, project: r.project, target_title: r.title, action, body: extra.body || action, new_date: extra.new_date || null };
+    const [s] = await w("kwan_requests", "POST", row); const rec = { id: Date.now(), status: "열림", ...row, ...(s || {}) }; reqs.push(rec); draw();
+    toast(`${ACT_LABEL[action] || action} 요청 · ${r.title}`, async () => { await w(`kwan_requests?id=eq.${rec.id}`, "PATCH", { status: "취소", handled_note: "KWAN 취소", handled_at: new Date().toISOString() }); rec.status = "취소"; draw(); });
+  };
+  const setDone = async (key, v) => { await w(`kwan_now?key=eq.${encodeURIComponent(key)}`, "PATCH", { done: v, synced_at: new Date().toISOString() }); nowRows.find(r => String(r.key) === key).done = v; };
 
   const wire = () => {
     const todo = P.querySelector("#todo-form"); todo.d.value = TODAY;
     P.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); app.querySelector(`nav.tabs button[data-p="${a.dataset.go}"]`).click(); window.scrollTo(0, 0); });
     P.querySelectorAll(".pn").forEach(b => b.onclick = () => { app.querySelector('nav.tabs button[data-p="proj"]').click(); showProject(b.dataset.k); window.scrollTo(0, 0); });
-    P.querySelectorAll(".pst").forEach(s => s.onchange = async () => { try { await w(`kwan_projects?key=eq.${encodeURIComponent(s.dataset.k)}`, "PATCH", { status: s.value, updated_at: new Date().toISOString() }); PROJ[s.dataset.k].status = s.value; s.classList.add("ok"); } catch (e) { alert("저장하지 못했습니다: " + e.message); } });
-    // 고를 것
-    P.querySelectorAll(".arow:not(.done)").forEach(row => {
-      row.querySelectorAll(".seg [role=radio]").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-checked") === "true"; row.querySelectorAll("[role=radio]").forEach(x => x.setAttribute("aria-checked", "false")); b.setAttribute("aria-checked", String(!on)); });
+    P.querySelectorAll(".pst").forEach(s => s.onchange = async () => { const prev = PROJ[s.dataset.k].status; try { await w(`kwan_projects?key=eq.${encodeURIComponent(s.dataset.k)}`, "PATCH", { status: s.value, updated_at: new Date().toISOString() }); PROJ[s.dataset.k].status = s.value; toast(`${PROJ[s.dataset.k].name} · ${s.value}`, async () => { await w(`kwan_projects?key=eq.${encodeURIComponent(s.dataset.k)}`, "PATCH", { status: prev }); PROJ[s.dataset.k].status = prev; draw(); }); } catch (e) { toast("저장 실패 · " + e.message); } });
+    // 결정
+    P.querySelectorAll(".arow.kr").forEach(row => {
+      row.querySelectorAll("[role=radio]").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-checked") === "true"; row.querySelectorAll("[role=radio]").forEach(x => x.setAttribute("aria-checked", "false")); b.setAttribute("aria-checked", String(!on)); });
       const nt = row.querySelector(".note-t"), ni = row.querySelector(".note");
       nt.onclick = () => { const o = ni.hidden; ni.hidden = !o; nt.setAttribute("aria-expanded", String(o)); if (o) ni.focus(); };
-      const mb = row.querySelector(".more"); if (mb) mb.onclick = () => { const d = row.querySelector(".adetail"); d.hidden = !d.hidden; mb.setAttribute("aria-expanded", String(!d.hidden)); mb.textContent = d.hidden ? "자세히" : "접기"; };
+      const mb = row.querySelector(".more"); if (mb) mb.onclick = () => { const d = row.querySelector(".adetail"); d.hidden = !d.hidden; mb.setAttribute("aria-expanded", String(!d.hidden)); };
     });
     P.querySelectorAll(".grp .send").forEach(btn => btn.onclick = async () => {
-      const grp = btn.closest(".grp"), msg = grp.querySelector(".msg"), gnote = grp.querySelector(".gnote").value.trim();
-      const jobs = [...grp.querySelectorAll(".arow:not(.done)")].map(row => {
-        const id = +row.dataset.id, k = row.querySelector("[role=radio][aria-checked=true]")?.dataset.k, n = row.querySelector(".note").value.trim();
-        const note = [n, gnote && "전체: " + gnote].filter(Boolean).join(" / ") || null;
+      const grp = btn.closest(".grp"), gnote = grp.querySelector(".gnote").value.trim();
+      const jobs = [...grp.querySelectorAll(".arow.kr")].map(row => {
+        const k = row.querySelector("[role=radio][aria-checked=true]")?.dataset.k, n = row.querySelector(".note").value.trim();
         if (!k && !n && !gnote) return null;
-        return { id, body: { answer: k || "기타", kwan_note: note, status: "답함", answered_at: new Date().toISOString() } };
+        return { id: +row.dataset.id, body: { answer: k || "기타", kwan_note: [n, gnote && "묶음: " + gnote].filter(Boolean).join(" / ") || null, status: "답함", answered_at: new Date().toISOString() } };
       }).filter(Boolean);
-      if (!jobs.length) { msg.textContent = "고르거나 의견을 하나 이상 적어 주세요."; return; }
-      btn.disabled = true; msg.textContent = "보내는 중…";
-      try { for (const j of jobs) { const [s] = await w(`kwan_asks?id=eq.${j.id}`, "PATCH", j.body); Object.assign(asks.find(a => a.id === j.id), s || j.body); } draw(); }
-      catch (e) { btn.disabled = false; msg.textContent = "보내지 못했습니다: " + e.message; }
+      if (!jobs.length) { toast("선택 또는 메모 필요"); return; }
+      btn.disabled = true;
+      try {
+        for (const j of jobs) { const [s] = await w(`kwan_asks?id=eq.${j.id}`, "PATCH", j.body); Object.assign(asks.find(a => a.id === j.id), s || j.body); }
+        draw();
+        toast(`${grp.dataset.g} · ${jobs.length}건 제출`, async () => { for (const j of jobs) { await w(`kwan_asks?id=eq.${j.id}`, "PATCH", { answer: null, kwan_note: null, status: "열림", answered_at: null }); Object.assign(asks.find(a => a.id === j.id), { answer: null, kwan_note: null, status: "열림" }); } draw(); });
+      } catch (e) { btn.disabled = false; toast("제출 실패 · " + e.message); }
     });
-    P.querySelectorAll(".arow.done .reopen").forEach(b => b.onclick = async () => {
+    P.querySelectorAll(".arow.sent .reopen").forEach(b => b.onclick = async () => {
       const id = +b.closest(".arow").dataset.id;
-      try { const [s] = await w(`kwan_asks?id=eq.${id}`, "PATCH", { answer: null, kwan_note: null, status: "열림", answered_at: null }); Object.assign(asks.find(a => a.id === id), s || { answer: null, kwan_note: null, status: "열림" }); draw(); } catch (e) { alert("되돌리지 못했습니다: " + e.message); }
+      try { await w(`kwan_asks?id=eq.${id}`, "PATCH", { answer: null, kwan_note: null, status: "열림", answered_at: null }); Object.assign(asks.find(a => a.id === id), { answer: null, kwan_note: null, status: "열림" }); draw(); } catch (e) { toast("변경 실패 · " + e.message); }
     });
-    // 내 할 일
+    // 새 항목
     todo.onsubmit = async e => {
       e.preventDefault();
-      const row = { key: "kwan:" + Date.now(), project: todo.p.value || null, title: todo.t.value.trim(), due_on: todo.d.value || null, owner: "KWAN", stage: "직접 넣음", source: "KWAN 입력", done: false };
-      try { const [s] = await w("kwan_now", "POST", row); nowRows.push(s || row); draw(); P.querySelector("#todo-form input[name=t]").focus(); } catch (err) { alert("추가하지 못했습니다: " + err.message); }
+      const row = { key: "kwan:" + Date.now(), project: todo.p.value || null, title: todo.t.value.trim(), due_on: todo.d.value || null, owner: "KWAN", stage: "직접 입력", source: "KWAN 입력", done: false };
+      try { const [s] = await w("kwan_now", "POST", row); nowRows.push(s || row); draw(); P.querySelector("#todo-form input[name=t]").focus(); toast("추가됨 · " + row.title); } catch (err) { toast("추가 실패 · " + err.message); }
     };
-    const doneOwn = async key => { await w(`kwan_now?key=eq.${encodeURIComponent(key)}`, "PATCH", { done: true, synced_at: new Date().toISOString() }); nowRows.find(r => String(r.key) === key).done = true; };
-    P.querySelectorAll(".ck").forEach(b => b.onclick = async () => { const li = b.closest("li"); try { await doneOwn(li.dataset.key); li.classList.add("fin"); setTimeout(draw, 350); } catch (e) { alert("저장하지 못했습니다: " + e.message); } });
+    P.querySelectorAll(".ck").forEach(b => b.onclick = async () => { const key = b.closest("li").dataset.key; try { await setDone(key, true); draw(); toast("완료", async () => { await setDone(key, false); draw(); }); } catch (e) { toast("저장 실패 · " + e.message); } });
     // 항목 선택지
     P.querySelectorAll(".it .acts button").forEach(b => b.onclick = async () => {
       const li = b.closest("li"), r = nowRows.find(x => String(x.key) === li.dataset.key), a = b.dataset.a, box = li.querySelector(".actin"), nd = box.querySelector(".nd"), nb = box.querySelector(".nb");
-      if (own(r) && a === "done") { try { await doneOwn(r.key); draw(); } catch (e) { alert(e.message); } return; }
-      if (own(r) && a === "drop") { if (!confirm("이 할 일을 지울까요?")) return; try { await doneOwn(r.key); draw(); } catch (e) { alert(e.message); } return; }
-      const needDate = a === "date", needText = a === "수정 요청";
-      if (!needDate && !needText) { box.dataset.a = a; nd.hidden = true; nb.hidden = false; nb.placeholder = "덧붙일 말 (선택)"; box.hidden = false; nb.focus(); return; }
-      box.dataset.a = a; nd.hidden = !needDate; nb.hidden = !needText && !needDate; nb.placeholder = needDate ? "이유 (선택)" : "무엇을 고칠지"; if (needDate) nd.value = shiftDate(r.due_on && r.due_on > TODAY ? r.due_on : TODAY, 3); box.hidden = false; (needDate ? nd : nb).focus();
+      try {
+        if (own(r) && (a === "done" || a === "drop")) { await setDone(r.key, true); draw(); toast(a === "done" ? "완료" : "삭제됨", async () => { await setDone(r.key, false); draw(); }); return; }
+        if (["올렸어요", "재촉", "공개 승인"].includes(a)) { await req(r, a); return; }
+      } catch (e) { toast("실패 · " + e.message); return; }
+      box.dataset.a = a; nd.hidden = a !== "date"; nb.hidden = false;
+      nb.placeholder = a === "date" ? "사유 (선택)" : a === "수정 요청" ? "수정 내용" : "사유 (선택)";
+      if (a === "date") nd.value = shiftDate(r.due_on && r.due_on > TODAY ? r.due_on : TODAY, 3);
+      box.hidden = false; (a === "date" ? nd : nb).focus();
     });
     P.querySelectorAll(".it .actin").forEach(box => {
       const li = box.closest("li"), r = nowRows.find(x => String(x.key) === li.dataset.key), nd = box.querySelector(".nd"), nb = box.querySelector(".nb");
@@ -731,19 +754,29 @@ const dlabel = s => s ? `${calendarLabel(s)}(${dow(s)})` : "";
         if (a === "수정 요청" && !body) { nb.focus(); return; }
         if (a === "date" && !nd.value) { nd.focus(); return; }
         try {
-          if (own(r)) { if (a === "date") { await w(`kwan_now?key=eq.${encodeURIComponent(r.key)}`, "PATCH", { due_on: nd.value }); r.due_on = nd.value; } draw(); return; }
-          const row = { target_key: r.key, project: r.project, target_title: r.title, action: a === "date" ? "날짜 변경" : a, new_date: a === "date" ? nd.value : null, body: body || (a === "date" ? "" : a) };
-          const [s2] = await w("kwan_requests", "POST", row); reqs.push({ id: Date.now(), status: "열림", ...row, ...(s2 || {}) }); draw();
-        } catch (e) { alert("보내지 못했습니다: " + e.message); }
+          if (own(r)) { const prev = r.due_on; await w(`kwan_now?key=eq.${encodeURIComponent(r.key)}`, "PATCH", { due_on: nd.value }); r.due_on = nd.value; draw(); toast("일정 " + calendarLabel(nd.value), async () => { await w(`kwan_now?key=eq.${encodeURIComponent(r.key)}`, "PATCH", { due_on: prev }); r.due_on = prev; draw(); }); return; }
+          await req(r, a === "date" ? "날짜 변경" : a, { body: body || (a === "date" ? "" : a), new_date: a === "date" ? nd.value : null });
+        } catch (e) { toast("실패 · " + e.message); }
       };
       box.querySelector(".go").onclick = go;
-      [nd, nb].forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+      [nd, nb].forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } if (e.key === "Escape") box.hidden = true; });
     });
     P.querySelectorAll(".pend .cancel").forEach(b => b.onclick = async () => {
       const id = +b.dataset.id;
-      try { await w(`kwan_requests?id=eq.${id}`, "PATCH", { status: "취소", handled_note: "KWAN 취소", handled_at: new Date().toISOString() }); reqs.find(q => q.id === id).status = "취소"; draw(); } catch (e) { alert(e.message); }
+      try { await w(`kwan_requests?id=eq.${id}`, "PATCH", { status: "취소", handled_note: "KWAN 취소", handled_at: new Date().toISOString() }); reqs.find(q => q.id === id).status = "취소"; draw(); toast("요청 취소"); } catch (e) { toast("취소 실패 · " + e.message); }
     });
   };
+
+  // 단축키 (입력 중에는 무시)
+  document.addEventListener("keydown", e => {
+    if (!P.classList.contains("on") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const rows = [...P.querySelectorAll(".kr")], i = rows.indexOf(document.activeElement.closest?.(".kr"));
+    if (e.key === "j" || e.key === "k") { e.preventDefault(); const n = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "j" ? 1 : -1)))] || rows[0]; n?.focus(); n?.scrollIntoView({ block: "nearest" }); }
+    else if (e.key === "n") { e.preventDefault(); P.querySelector("#todo-form input[name=t]")?.focus(); }
+    else if (i >= 0 && /^[1-9]$/.test(e.key)) { rows[i].querySelectorAll("[role=radio]")[+e.key - 1]?.click(); }
+    else if (i >= 0 && e.key === "e") { e.preventDefault(); (rows[i].querySelector(".acts .pb") || rows[i].closest(".grp")?.querySelector(".send"))?.click(); }
+  });
   draw();
 }
 
@@ -755,13 +788,13 @@ let showProject = () => {};
   P.innerHTML = `
   <div class="chips" role="group" aria-label="프로젝트"></div>
   <div id="proj-head"></div>
-  <details class="addwrap"><summary>+ 기록 추가</summary>
+  <details class="addwrap"><summary>기록 추가</summary>
   <form class="add" id="log-form">
     <label>프로젝트<select name="project" required>${projects.map(p => `<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</select></label>
     <label>날짜<input type="date" name="d" required></label>
     <label>종류<select name="kind">${KINDS.map(k => `<option>${k}</option>`).join("")}</select></label>
-    <label class="wide">무엇이 바뀌었나<input name="title" maxlength="140" required placeholder="예) 목요일 나들이 칸을 실내 위주로 바꿈"></label>
-    <label class="wide">근거·결과(선택)<input name="detail" maxlength="400" placeholder="예) 도달 1,872 · 저장 46"></label>
+    <label class="wide">변경 내용<input name="title" maxlength="140" required placeholder="변경 내용"></label>
+    <label class="wide">근거·수치<input name="detail" maxlength="400" placeholder="근거·수치 (선택)"></label>
     <button type="submit">기록 추가</button><span class="msg"></span>
   </form></details>
   <ul class="tl" id="tl"></ul>`;
@@ -775,7 +808,7 @@ let showProject = () => {};
     if (p) f.project.value = p.key;
     const list = logs.filter(l => cur === "all" || l.project === cur);
     let month = "";
-    tl.innerHTML = list.map(l => { const m = l.happened_on.slice(0, 7); const sep = m !== month ? `<div class="m">${Number(m.slice(5))}월</div>` : ""; month = m; return sep + `<li><time datetime="${l.happened_on}">${calendarLabel(l.happened_on)}</time><div>${kindTag(l.kind)}${cur === "all" ? `<span class="tag">${esc(pname(l.project))}</span>` : ""} ${esc(l.title)}${l.detail || l.source ? `<small>${esc(l.detail || "")}${l.detail && l.source ? " · " : ""}${l.source ? "출처 " + esc(l.source) : ""}</small>` : ""}</div></li>`; }).join("") || `<li class="empty">아직 기록이 없습니다.</li>`;
+    tl.innerHTML = list.map(l => { const m = l.happened_on.slice(0, 7); const sep = m !== month ? `<div class="m">${Number(m.slice(5))}월</div>` : ""; month = m; return sep + `<li><time datetime="${l.happened_on}">${calendarLabel(l.happened_on)}</time><div>${kindTag(l.kind)}${cur === "all" ? `<span class="tag">${esc(pname(l.project))}</span>` : ""} ${esc(l.title)}${l.detail || l.source ? `<small>${esc(l.detail || "")}${l.detail && l.source ? " · " : ""}${l.source ? "출처 " + esc(l.source) : ""}</small>` : ""}</div></li>`; }).join("") || `<li class="empty">기록 없음</li>`;
   };
   chips.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; cur = b.dataset.k; draw(); };
   showProject = k => { cur = PROJ[k] ? k : "all"; draw(); };
@@ -785,8 +818,8 @@ let showProject = () => {};
     try {
       const [saved] = await w("kwan_work_log", "POST", row);
       logs.unshift(saved); logs.sort((a, b) => b.happened_on.localeCompare(a.happened_on) || b.id - a.id);
-      f.title.value = ""; f.detail.value = ""; msg.textContent = "기록했어요."; draw();
-    } catch (err) { msg.textContent = "저장하지 못했습니다: " + err.message; }
+      f.title.value = ""; f.detail.value = ""; msg.textContent = "기록됨"; draw();
+    } catch (err) { msg.textContent = "저장 실패 · " + err.message; }
   };
   draw();
 }
@@ -795,16 +828,16 @@ let showProject = () => {};
 {
   const P = app.querySelector("#p-learn");
   const st = { active: "반복 확인", watch: "관찰 중" };
-  P.innerHTML = `<ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">아직 관찰 기록이 없습니다.</li>`}</ul>`;
+  P.innerHTML = `<ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">관찰 기록 없음</li>`}</ul>`;
 }
 
 /* 경쟁사 */
 {
   const P = app.querySelector("#p-comp");
   const w = watch.filter(x => x.kind === "competitor" && x.metrics?.outlier).sort((a, b) => b.metrics.outlier - a.metrics.outlier).slice(0, 15);
-  P.innerHTML = `<p class="note">최근 2주간 수집한 콘텐츠 중 채널의 평소 조회수(최근 60일 중앙값)보다 많이 본 콘텐츠입니다.</p>
+  P.innerHTML = `<p class="note">최근 2주 수집분 중 채널 평소 조회수(60일 중앙값) 초과 콘텐츠.</p>
   <div class="tablewrap"><table><thead><tr><th class="l">콘텐츠</th><th>브랜드</th><th>형식</th><th>조회</th><th>평소 대비</th><th>업로드</th></tr></thead><tbody>
-  ${w.map(x => `<tr><td class="l">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.title)}</a>` : esc(x.title)}</td><td>${esc(x.brand)}</td><td>${esc(x.format || "")}</td><td>${fmt(x.metrics.views)}</td><td>${fmt(x.metrics.outlier, 1)}배</td><td>${x.published_at ? md(x.published_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="l empty">최근 2주 수집분이 없습니다.</td></tr>`}
+  ${w.map(x => `<tr><td class="l">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.title)}</a>` : esc(x.title)}</td><td>${esc(x.brand)}</td><td>${esc(x.format || "")}</td><td>${fmt(x.metrics.views)}</td><td>${fmt(x.metrics.outlier, 1)}배</td><td>${x.published_at ? md(x.published_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="l empty">최근 2주 수집분 없음</td></tr>`}
   </tbody></table></div>`;
 }
 </script>
