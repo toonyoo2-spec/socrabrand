@@ -787,7 +787,7 @@ function renderQuizStage(mode) {
   $('practice-browse').hidden = !isPracticePanel(mode);
   $('teacher-section').hidden = mode !== 'teacher';
   $('resource-stage').hidden = mode === 'teacher';
-  $('quiz-heading').textContent = stageTitle(mode);
+  $('quiz-heading').textContent = isPracticePanel(mode) ? '실전 스테이지 문항 등록' : stageTitle(mode);
   if (mode === 'teacher') return;
   const previous = state.resourceViews.get(mode);
   $('stage-copy').textContent = resourceStages[mode].copy + (state.composer ? ' 교재에서 문제를 눌러 자리를 고르거나, 원하는 칸으로 끌어 놓으세요.' : '');

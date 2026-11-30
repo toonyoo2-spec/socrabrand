@@ -467,3 +467,6 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 #stage-picks .practice-card label { padding:0; border:0; background:none; }
 .practice-card-heading label { flex:1 1 auto; min-width:0; font-weight:700; }
 .practice-card-heading .delete-question { padding:3px 6px; background:transparent; border:0; }
+
+#practice-browse { margin-inline-start:auto; padding:5px 2px; min-height:44px; border:0; background:transparent; color:var(--green); text-decoration:underline; text-underline-offset:4px; }
+#practice-browse:hover { color:var(--green-deep); }

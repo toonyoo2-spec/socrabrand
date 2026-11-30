@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; connect-src 'self' https://eoljasmgogdcvnytaoax.supabase.co https://www.googleapis.com https://sheets.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>수학자동화 · Socra LX팀</title>
-  <link rel="stylesheet" href="math.css?v=25">
-  <script type="module" src="math.mjs?v=71"></script>
+  <link rel="stylesheet" href="math.css?v=26">
+  <script type="module" src="math.mjs?v=72"></script>
 </head>
 <body>
   <main>
@@ -78,7 +78,7 @@
           </div>
         </section>
         <section id="quiz-panel" class="card" aria-labelledby="quiz-heading" hidden>
-          <div class="panel-heading"><h2 id="quiz-heading">퀴즈앤</h2></div>
+          <div class="panel-heading"><h2 id="quiz-heading">퀴즈앤</h2><button id="practice-browse" type="button" aria-controls="stage-reader" hidden>문제집 둘러보기</button></div>
           <form id="teacher-section" class="quiz teacher" novalidate hidden>
             <div id="quiz-slots" class="quiz-slots" role="group" aria-label="퀴즈 문항"></div>
             <div class="quiz-fields">
@@ -134,7 +134,6 @@
                   <label>문제 구분 <select id="stage-section"></select></label>
                   <a class="mobile-jump" href="#stage-reader">교재 보기 ↓</a>
                 </div>
-                <button id="practice-browse" type="button" hidden>문제집 보기</button>
                 <div id="stage-picks" class="slot-grid" tabindex="-1"></div>
 
                 <p id="stage-status" class="muted" role="status"></p>
