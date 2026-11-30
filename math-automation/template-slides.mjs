@@ -270,7 +270,7 @@ function applyLessonLabelColors(doc) {
   return count;
 }
 
-export async function fillTemplate(bytes, generated, picks, extras, topic, nextTopic, title, onSlideOrder) {
+export async function fillTemplate(bytes, generated, picks, extras, topic, nextTopic, title, onSlideOrder, homework=[], conceptFive=false) {
   const template=await window.JSZip.loadAsync(bytes), source=await window.JSZip.loadAsync(generated);
   const main='ppt/presentation.xml', pres=await xml(template,main), rels=await xml(template,relPath(main));
   const ratio=Number(first(pres,'sldSz').getAttribute('cx'))/Number(first(await xml(source,main),'sldSz').getAttribute('cx'));
@@ -284,7 +284,11 @@ export async function fillTemplate(bytes, generated, picks, extras, topic, nextT
     const normal=label.match(/^(기본|예비)\s*문제\s*(\d+)$/);
     const quiz=label.match(/^(?:퀴즈앤|교사부록|RPM(?:\s*(?:Pro|빈출|고난도))?)\s*문제\s*(\d+)$/);
     let entry;
-    if(normal || quiz) {
+    const hw=label.match(/^숙제\s*문제\s*(\d+)$/);
+    if(hw){
+      const idx=homework.findIndex(q=>q.slot===Number(hw[1]));
+      if(idx>=0){entry={number:picks.length+extras.length+idx+1,id:homework[idx].question_id};await placeContent(template,source,doc,file,entry.number,ratio);}
+    } else if(normal || quiz) {
       const slot=Number((normal || quiz).at(-1));
       if(normal) {entry=slots.get(slot);if(entry)seen.add(slot);}
       else if(extras[slot-1]) { entry={number:picks.length+slot,id:extras[slot-1].q?.question_id};quizSeen.add(slot); }
@@ -299,6 +303,10 @@ export async function fillTemplate(bytes, generated, picks, extras, topic, nextT
       }
     }
     applyLessonLabelColors(doc);
+    if(quiz && conceptFive){
+      for(const run of [...parts(doc,'rPr'),...parts(doc,'defRPr'),...parts(doc,'endParaRPr')]) if(run.hasAttribute('sz') && Number(run.getAttribute('sz'))<1800) run.setAttribute('sz','1800');
+      for(const fit of parts(doc,'normAutofit')) fit.remove();
+    }
     order.push(entry?.id??null);template.file(file,serialize(doc));
   }
   if(seen.size!==picks.length || quizSeen.size!==extras.length) throw Error('제출한 문항 수와 PPT 양식의 자리가 다릅니다.');

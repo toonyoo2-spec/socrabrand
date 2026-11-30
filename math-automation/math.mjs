@@ -2,7 +2,7 @@ import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=1';
-import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=33';
+import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=34';
 import { numericTimes, normalizeQuizNotation } from './math-notation.mjs?v=1';
 import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, saveSlidesToStaffDrive } from './google-drive.mjs?v=17';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
@@ -26,8 +26,8 @@ const quizStages = ['quiz-one', 'quiz-two', 'quiz-practice'];
 const quizModes = {
   teacher: { stage: 'quiz-one', number: '①', source: '직접 제작', title: '퀴즈앤 ① · 직접 제작' },
   appendix: { stage: 'quiz-two', number: '②', source: '교사부록', title: '퀴즈앤 ② · 교사부록' },
-  rpm_final: { stage: 'quiz-one', number: '①', source: 'RPM Pro', title: '퀴즈앤 ① · RPM Pro' },
-  rpm_pro: { stage: 'quiz-two', number: '②', source: 'RPM Pro', title: '퀴즈앤 ② · RPM Pro' },
+  rpm_final: { stage: 'quiz-one', source: 'RPM', title: 'RPM 문제' },
+  rpm_pro: { stage: 'quiz-two', source: 'RPM Pro', title: 'RPM Pro 문제' },
   practice: { stage: 'quiz-practice', source: 'RPM', title: '실전 스테이지' },
 };
 const resourceSelections = 'math_stage_group_selections';
@@ -35,7 +35,7 @@ const tracks = { concept: '개념탄탄 · 개념원리', application: '실력�
 const resourceStages = {
   appendix: { kind: 'appendix', slots: ['부록 1번 (2분)', '부록 2번 (2분)', '부록 3번 (3분)'], copy: '교사부록 문항 3개를 선택해 주세요.' },
   practice: { kind: 'lesson', book: 'RPM', slots: ['빈출 문제 (2분)', '고난도 문제 (3분)'], copy: 'RPM · 빈출 1문항, 고난도 1문항' },
-  rpm_final: { kind: 'rpm_pro', slots: ['빈출 문제 1 (2분)', '빈출 문제 2 (2분)', '고난도 문제 3 (3분)'], copy: 'RPM Pro · 빈출 2문항, 고난도 1문항' },
+  rpm_final: { kind: 'lesson', book: 'RPM', slots: ['빈출 문제 1 (2분)', '빈출 문제 2 (2분)', '고난도 문제 3 (3분)'], copy: 'RPM · 빈출 2문항, 고난도 1문항' },
   rpm_pro: { kind: 'rpm_pro', slots: ['문제 1 (2분)', '문제 2 (3분)'], copy: 'RPM Pro 문항 2개를 선택해 주세요.' },
 };
 const state = {
@@ -161,7 +161,7 @@ function currentLesson() {
 }
 
 function lessonModes(lesson = currentLesson(), course = currentCourse()) {
-  if (usesQuizN(course)) return lesson?.quiz_mode ? [lesson.quiz_mode] : [];
+  if (usesQuizN(course) || course?.track==='concept') return lesson?.quiz_mode ? [lesson.quiz_mode] : [];
   return course?.quiz_modes ?? (lesson ? [lesson.quiz_mode] : []);
 }
 
@@ -498,7 +498,9 @@ function renderStaffProgress() {
     download.addEventListener('click',()=>downloadQuizExcel(row,download,$('transfer-feedback')));
     download.disabled = !row.submission;
     download.title = row.submission ? '퀴즈앤 등록용 엑셀 받기' : '선생님이 제출하면 다운로드할 수 있습니다.';
-    actions.append(download);
+    if(row.course.id!=='rpm-application-han') actions.append(download);
+    const homework=element('button','숙제 선정'); homework.type='button'; actions.append(homework);
+    homework.onclick=()=>editHomework(row,homework);
     const counts = tr.insertCell();
     counts.className = 'progress-counts';
     counts.append(element('span',lessonProgressLabel(row.lessonProgress)));
@@ -533,6 +535,7 @@ function updateStageProgress() {
     const mode = lessonModes().find(mode => quizModes[mode].stage === stage);
     const button = document.querySelector('[data-stage="' + stage + '"]');
     button.hidden = !mode;
+    if(mode) button.querySelector('span').textContent = mode==='practice' ? '문제 출제' : (quizModes[mode].number ? '퀴즈앤 '+quizModes[mode].number : stageTitle(mode));
     button.disabled = state.busy;
     const completed = mode === 'teacher' ? state.quizzes.size : state.stagePicks.get(mode)?.size ?? 0;
     $(stage + '-progress').textContent = mode ? quizModes[mode].source + ' · ' + completed + ' / ' + quizCount(mode) : '';
@@ -668,7 +671,7 @@ async function loadLesson(requestedStage) {
       table('math_selections', { ...filter, select: 'slot,question_id' }),
       modes.includes('teacher') ? table('math_teacher_quizzes', { ...filter, select: 'slot,kind,prompt,answer,choices' }) : [],
       table('math_submissions', { ...filter, select: 'id,submitted_at,sync_status,selected_quiz_mode,selections,quizzes,stage_questions,math_submission_reviews(status,detail)', order: 'submitted_at.desc', limit: 1 }),
-      resourceModes.length ? table(resourceSelections, { ...filter, select: 'stage_mode,slot,question_id,quiz_override' }) : [],
+      resourceModes.length ? table(resourceSelections, { ...filter, select: 'stage_mode,slot,question_id,quiz_override,custom_quiz' }) : [],
       state.staff ? table('math_course_materials', { course_id: filter.course_id, select: 'label,url', order: 'label' }) : [],
     ]);
     if (version !== state.lessonVersion) return;
@@ -680,7 +683,7 @@ async function loadLesson(requestedStage) {
     state.resourceViews = new Map();
     for (const item of stagePicks) {
       state.stagePicks.get(item.stage_mode)?.set(item.slot, item.question_id);
-      if (item.quiz_override) state.stageEdits.get(item.stage_mode)?.set(item.slot, item.quiz_override);
+      if (item.custom_quiz || item.quiz_override) state.stageEdits.get(item.stage_mode)?.set(item.slot, item.custom_quiz ?? item.quiz_override);
     }
     renderMaterialLinks(materials);
     $('delivery-panel').classList.toggle('staff-delivery', state.staff);
@@ -879,7 +882,7 @@ function chooseQuestionSlot(question, from, mode) {
   const dialog = $('question-slot-dialog');
   if (state.busy || !state.composer || dialog.open) return;
   $('slot-dialog-title').textContent = question.label + (from ? ' 옮길 자리' : ' 넣을 자리');
-  const controls = [...$(mode ? 'stage-picks' : 'question-slots').querySelectorAll('select')];
+  const controls = [...$(mode ? 'stage-picks' : 'question-slots').querySelectorAll('label[data-filled] > select')];
   const picks = mode ? state.stagePicks.get(mode) : state.picks;
   $('slot-dialog-options').replaceChildren(...controls.map((select, index) => {
     const slot = index + 1;
@@ -1072,6 +1075,7 @@ function renderStagePicks() {
     const slot = index + 1;
     const question = selectedStagePick(slot);
     const quiz = state.stageEdits.get(mode)?.get(slot);
+    if(mode==='practice' && currentCourse().id==='oh-pending') return practiceControl(control,slot,question ? null : quiz);
     if (!question || !quiz || !usesQuizAndResources()) return control;
     const details = document.createElement('details');
     const summary = element('summary', quiz.book_quiz ? '4지선다 자동 저장 · 보기 확인' : '저장된 보기 확인');
@@ -1100,7 +1104,7 @@ function renderStagePicks() {
 }
 
 function usesQuizAndResources(mode = activeQuizMode()) {
-  return ['appendix', 'rpm_final', 'rpm_pro'].includes(mode);
+  return mode === 'appendix';
 }
 
 function selectedStagePick(slot, mode = activeQuizMode()) {
@@ -1138,17 +1142,18 @@ async function savePick(slot, value, select, mode, canUndo = true) {
   const status = mode ? 'stage-status' : 'selection-status';
   const previous = picks.get(slot);
   const question = state.catalog.find(item => item.question_id === Number(value));
-  if (!question && !previous) return;
+  if (!question && !picks.has(slot)) return;
   $(status).textContent = '';
   await withSaving(async () => {
     const columns = mode ? 'slot,question_id,quiz_override' : 'slot,question_id';
     const filter = { ...context(), slot: 'eq.' + slot, select: columns };
     if (mode) filter.stage_mode = 'eq.' + mode;
     if (previous) filter.question_id = 'eq.' + previous;
+    else if(mode==='practice' && picks.has(slot)) filter.question_id='is.null';
     const result = !question
       ? await table(name, filter, 'DELETE')
-      : previous
-        ? await table(name, filter, 'PATCH', { question_id: question.question_id })
+      : picks.has(slot)
+        ? await table(name, filter, 'PATCH', { question_id: question.question_id, ...(mode==='practice'?{custom_quiz:null}:{}) })
         : await table(name, { select: columns }, 'POST', {
           course_id: currentCourse().id, lesson: currentLesson().lesson, slot, question_id: question.question_id,
           ...(mode ? { stage_mode: mode } : {}),
@@ -1286,6 +1291,7 @@ function updateQuizPreview() {
 async function saveQuiz(event) {
   event.preventDefault();
   if (state.busy || !state.composer) return;
+  if(activeQuizMode()!=='teacher'){quizFeedback('이 회차의 교재 문항 선택 화면을 열어 주세요.','error');return;}
   const slot = state.quizSlot;
   const kind = $('quiz-kind').value;
   // 2x3 or 2²x5 is always multiplication; 2x and x² stay as the variable x.
@@ -1402,12 +1408,13 @@ function changedSubmission(mode) {
     const m = savedResourceMode(q);
     const draft = state.stageEdits.get(m)?.get(q.slot);
     return state.stagePicks.get(m)?.get(q.slot) !== q.question_id ||
-      ['prompt','choices','answer'].some(key => q.quiz_override?.[key] !== draft?.[key]);
+      ['prompt','choices','answer','source','kind'].some(key => q.quiz_override?.[key] !== draft?.[key]);
   });
 }
 
 function renderSubmission() {
   $('lesson-ppt').disabled = !state.submitted;
+  $('quiz-excel').hidden = currentCourse().id==='rpm-application-han';
   $('quiz-excel').disabled = !state.submitted;
   const groups = lessonModes().map(mode => {
     const picks = state.stagePicks.get(mode);
@@ -1445,7 +1452,7 @@ function renderSubmission() {
     const submitted = new Date(state.submitted.submitted_at).toLocaleString('ko-KR');
     $('submit-status').textContent = '제출 완료 · ' + submitted + (reviewLabel(state.submitted) ? ' · '+reviewLabel(state.submitted) : '') + (state.submitted.sync_status === 'synced' ? ' · Google 반영 완료' : ' · Google 연결 대기');
   } else {
-    $('submit-status').textContent = mode ? '수업 문항과 퀴즈앤 ' + quizModes[mode].number + '을 제출하면 교재 문항의 고딕 변환이 자동으로 시작됩니다.'
+    $('submit-status').textContent = mode ? '수업 문항과 ' + stageTitle(mode) + '을 제출하면 교재 문항의 고딕 변환이 자동으로 시작됩니다.'
       : '제출하면 이 회차의 자료를 저장하고 교재 문항을 고딕으로 변환합니다.';
   }
 }
@@ -1688,7 +1695,7 @@ async function saveDestinations() {
 }
 
 async function questionAssets(course, picks) {
-  const ids=[...new Set(picks.map(p=>p.question_id))];
+  const ids=[...new Set(picks.map(p=>p.question_id).filter(id=>id!=null))];
   const items=ids.length ? await table('math_question_index',{course_id:'eq.'+course.id,question_id:'in.('+ids.join(',')+')',select:'question_id,bundle_root_id,bundle_parts,book,section,page,label,preview_book,slide_crop,slide_prompt_crop,projection_asset,projection_layout,gothic_content'}) : [];
   const withAsset=pick=>{
     const item=items.find(x=>x.question_id===pick.question_id);
@@ -1706,15 +1713,17 @@ async function questionAssets(course, picks) {
 
 function stageImage(pick,lesson,withAsset) {
   const mode = savedResourceMode(pick,lesson);
+  if(pick.question_id==null && pick.quiz_override) return {...pick,custom:true,stage_mode:mode};
   return {...withAsset(pick),stage_mode:mode,stageLabel:stageTitle(mode),quizOne:quizModes[mode].number==='①'};
 }
 
-async function slideBlob(row, submission) {
+async function slideBlob(row, submission, selectedHomework) {
   const {course,lesson} = row;
   const appendix = submission.stage_questions ?? [];
   const review=submission.math_submission_reviews;
   const approved=review?.status==='passed' ? review.crop_fixes : {};
-  const {withAsset,loadPage} = await questionAssets(course,[...submission.selections,...appendix]);
+  const hw=selectedHomework ?? await homeworkRows(row);
+  const {withAsset,loadPage} = await questionAssets(course,[...submission.selections,...appendix,...hw]);
   const template = submissionTemplate(course,submission,lesson.quiz_mode);
   const next = (currentCourse()?.id===course.id ? state.lessons.find(l=>l.lesson===lesson.lesson+1) : null)
     ?? (template ? (await table('math_lessons',{course_id:'eq.'+course.id,lesson:'eq.'+(lesson.lesson+1),select:'topic',limit:1}))[0] : null);
@@ -1724,7 +1733,8 @@ async function slideBlob(row, submission) {
       return bounds ? {...item,projection_layout:{bounds}} : item;
     }),
     quizzes:submission.quizzes ?? [],
-    appendix:appendix.map(p=>stageImage(p,lesson,withAsset)),quizLabel:'퀴즈앤 ①'},loadPage);
+    homework:hw.map(withAsset),conceptFive:course.track==='concept' && submission.quizzes?.length===5,
+    appendix:appendix.map(p=>{const q=stageImage(p,lesson,withAsset);return course.id==='rpm-application-han'?{...q,pptOnly:true,quiz_override:null}:q;}),quizLabel:'퀴즈앤 ①'},loadPage);
 }
 
 // Confirm only unkeyed textbook items. A revised submission gets a fresh cache key.
@@ -1854,7 +1864,9 @@ async function transferOne(task,connection,sheet,folder,folderUrl) {
       const prev=row.receipts.slides;
       const [prior]=prev?.completed_id ? await table('math_staff_exports',{course_id:'eq.'+row.course.id,submission_id:'eq.'+prev.completed_id,select:'drive_url'}) : [];
       const priorId=prior?.drive_url?.match(/^https:\/\/docs\.google\.com\/presentation\/d\/([A-Za-z0-9_-]+)\/edit/)?.[1];
-      url=await saveSlidesToStaffDrive(connection,()=>slideBlob(row,submission),deckTitle(row),sid,folder,check,layout,{id:priorId,submission:prev?.completed_id});
+      const homework=await homeworkRows(row);
+      const revision=layout+'@nov30-'+homework.map(q=>q.slot+'-'+q.question_id).join('.');
+      url=await saveSlidesToStaffDrive(connection,()=>slideBlob(row,submission,homework),deckTitle(row),sid,folder,check,revision,{id:priorId,submission:prev?.completed_id});
       destination=folderUrl;
     }
     if (!await rpc('math_finish_transfer',{...args,p_url:url,p_destination:destination})) throw Error('Google 결과의 완료 기록을 확인해 주세요.');
@@ -2198,3 +2210,85 @@ usageDialog.addEventListener('close', () => $('usage-open').focus({preventScroll
 if (location.hash === '#usage') void openUsageGuide();
 
 void loadSite();
+
+function practiceControl(bookControl,slot,saved) {
+  const panel=element('div',undefined,'stage-pick');
+  const open=element('button',saved?'직접 출제 수정':'직접 출제');
+  open.type='button'; open.disabled=!state.composer;
+  panel.append(bookControl,open);
+  if(saved) {
+    panel.append(element('p',(saved.source ? saved.source+' · ' : '')+saved.prompt));
+    if(state.composer){
+      const clear=element('button','직접 출제 문항 비우기');clear.type='button';
+      clear.onclick=()=>savePick(slot,'',bookControl.querySelector('select'),'practice');panel.append(clear);
+    }
+  }
+  open.onclick=()=>{
+    const dialog=element('dialog'), form=element('form'), message=element('p');
+    const type=element('select'); options(type,[['choice','5지선다'],['short','단답형']],saved?.kind);
+    const field=(name,input,value)=>{
+      const label=element('label',name);input.value=value??'';label.append(input);form.append(label);return input;
+    };
+    form.append(element('h3','실력탄탄 '+slot+'번 직접 출제'));
+    field('문제 유형',type,saved?.kind??'choice');
+    const prompt=field('문제',element('textarea'),saved?.prompt);
+    prompt.required=true;prompt.maxLength=2000;
+    const choices=Array.from({length:5},(_,i)=>field('보기 '+(i+1),element('input'),saved?.choices?.split('\n')[i]));
+    const answer=field('정답',element('input'),saved?.answer);
+    answer.required=true;answer.maxLength=100;
+    const source=field('문제 출처 (선택)',element('input'),saved?.source);source.maxLength=150;
+    const toggle=()=>{for(const input of choices){input.parentNode.hidden=type.value!=='choice';input.required=!input.parentNode.hidden;}answer.placeholder=type.value==='choice'?'1~5 중 정답 번호':'단답형 정답';};
+    type.onchange=toggle;toggle();
+    const submit=element('button','이 자리에 저장'),cancel=element('button','닫기');cancel.type='button';cancel.onclick=()=>dialog.close();
+    form.append(message,submit,cancel);dialog.append(form);document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();dialog.showModal();
+    form.onsubmit=async event=>{
+      event.preventDefault();const kind=type.value;
+      const quiz={kind,prompt:numericTimes(prompt.value.trim()),source:source.value.trim(),answer:numericTimes(answer.value.trim()),choices:kind==='choice'?choices.map(i=>numericTimes(i.value.trim())).join('\n'):''};
+      if(!quiz.prompt || !quiz.answer || (kind==='choice' && (!/^[1-5]$/.test(quiz.answer)||choices.some(i=>!i.value.trim())))){message.textContent='문제, 보기와 정답을 확인해 주세요.';return;}
+      submit.disabled=true;
+      try{
+        const key={...context(),stage_mode:'eq.practice',slot:'eq.'+slot};
+        const body={question_id:null,custom_quiz:quiz};
+        const rows=state.stagePicks.get('practice').has(slot)?await table(resourceSelections,key,'PATCH',body):await table(resourceSelections,{},'POST',{...body,course_id:currentCourse().id,lesson:currentLesson().lesson,stage_mode:'practice',slot});
+        if(!rows.length)throw Error('저장 권한을 확인해 주세요.');
+        state.stagePicks.get('practice').set(slot,null);state.stageEdits.get('practice').set(slot,quiz);
+        dialog.close();renderStagePicks();renderSubmission();$('stage-status').textContent=slot+'번 직접 출제 문항을 저장했습니다.';
+      }catch(e){message.textContent=e.message;submit.disabled=false;}
+    };
+  };
+  return panel;
+}
+
+function homeworkRows(row) {
+  return table('math_homework_picks',{course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson,select:'slot,question_id',order:'slot'});
+}
+
+async function editHomework(row,button) {
+  button.disabled=true;
+  try {
+    const [catalog,saved]=await Promise.all([loadCatalog(row.course.id),homeworkRows(row)]);
+    const dialog=element('dialog'),title=element('h3',row.course.instructor+' '+className(row.course)+' '+row.lesson.lesson+'강 숙제 선정');
+    const status=element('p','오답이 많았던 교재 문항을 선택하면 저장됩니다. PPT가 이미 있으면 슬라이드를 다시 반영해 주세요.');
+    const close=element('button','닫기');close.type='button';close.onclick=()=>dialog.close();
+    dialog.append(title,status);
+    const rows=catalog.filter(q=>(!q.bundle_root_id || q.bundle_root_id===q.question_id) && q.use_kind!=='reference');
+    for(let slot=1;slot<=3;slot++){
+      const label=element('label','숙제 '+slot+'번'), select=element('select');
+      let prior=saved.find(q=>q.slot===slot)?.question_id;
+      options(select,[['','선택 안 함'],...rows.map(q=>[q.question_id,[q.book,q.section,q.label].join(' · ')])],prior??'');
+      select.onchange=async()=>{
+        const id=select.value?Number(select.value):null;
+        const filter={course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson,slot:'eq.'+slot};select.disabled=true;
+        try{
+          const result=prior!=null ? await table('math_homework_picks',{...filter,question_id:'eq.'+prior},id==null?'DELETE':'PATCH',id==null?undefined:{question_id:id}) :
+            await table('math_homework_picks',{},'POST',{course_id:row.course.id,lesson:row.lesson.lesson,slot,question_id:id});
+          if(!result.length)throw Error('다른 사용자가 변경했습니다. 창을 다시 열어 주세요.');
+          prior=id;status.textContent=slot+'번을 저장했습니다. '+(row.receipts.slides?.completed_id?'슬라이드의 ‘오늘 다시 반영’을 누른 후 Google에 반영해 주세요.':'Google에 반영에서 슬라이드를 선택해 주세요.');
+        }catch(e){select.value=prior??'';status.textContent=e.message;}finally{select.disabled=false;}
+      };
+      label.append(select);dialog.append(label);
+    }
+    dialog.append(close);document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+  } catch(e){$('transfer-feedback').textContent=e.message;} finally{button.disabled=false;}
+}

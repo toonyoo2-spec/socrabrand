@@ -1,6 +1,6 @@
 import {typeRuns,loadLessonFonts,KOREAN_FACE} from './math-type.mjs?v=4';
 import {addGothicQuestion} from './gothic-question.mjs?v=8';
-import {fillTemplate} from './template-slides.mjs?v=4';
+import {fillTemplate} from './template-slides.mjs?v=5';
 import { closingRegion } from './closing-regions.mjs';
 import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=1';
 import {addEchoScenes} from './intro.mjs?v=5';
@@ -56,7 +56,7 @@ const BODY_WIDTH = 10.31;
 const BODY_HEIGHT = 6.5;
 const CIRCLED = '①②③④⑤';
 
-async function frame(deck, label, source, style, book) {
+async function frame(deck, label, source, style, book, largeQuiz=false) {
   const slide = deck.addSlide();
   slide.background = { color:DARK };
   const kind = book === '개념원리' && (
@@ -71,14 +71,14 @@ async function frame(deck, label, source, style, book) {
     ctx.font = 'bold ' + size * 96 / 72 + 'px "' + FONT + '", sans-serif';
     return ctx.measureText(value).width / 96;
   };
-  const height = .635;
-  const width = Math.min(BODY_WIDTH, .58 + 1.12 * (measure(label,16) + measure('   |   '+source,19)));
+  const height = largeQuiz ? .89 : .635;
+  const width = Math.min(BODY_WIDTH, .58 + 1.12 * (measure(label,largeQuiz?36:16) + measure('   |   '+source,largeQuiz?36:19)));
   slide.addShape(deck.ShapeType.roundRect, {x:SLIDE_MARGIN,y:HEADER_Y,w:width,h:height,
     rectRadius:.08,radius:.08,line:{color:theme.line,width:1},fill:{color:theme.fill}});
   slide.addText([
-    {text:label, options:{fontSize:16,color:kind==='closing'?'D8C4F4':'E4E8ED'}},
-    {text:'   |   ', options:{fontSize:16,color:theme.divider}},
-    {text:source, options:{fontSize:19,color:'FFFFFF'}}
+    {text:label, options:{fontSize:largeQuiz?36:16,color:kind==='closing'?'D8C4F4':'E4E8ED'}},
+    {text:'   |   ', options:{fontSize:largeQuiz?36:16,color:theme.divider}},
+    {text:source, options:{fontSize:largeQuiz?36:19,color:'FFFFFF'}}
   ].flatMap(({text,options})=>typeRuns(text,false).map(r=>({...r,options:{...r.options,...options}}))), {x:SLIDE_MARGIN+.12,y:HEADER_Y,w:width-.24,h:height,margin:0,fontFace:FONT,bold:true,
       valign:'mid',align:'left',wrap:false,fit:'shrink',lang:'ko-KR'});
   return slide;
@@ -296,16 +296,16 @@ async function addBookProblem(slide, question, loadImage) {
     w:canvas.width * ratio, h:canvas.height * ratio});
 }
 
-function placeQuiz(slide, quiz) {
+function placeQuiz(slide, quiz, largeQuiz=false) {
   const options = quiz.kind === 'choice' ? quiz.choices.split('\n') : [];
-  if (quiz.kind === 'choice' && (options.length !== 4 || options.some(choice => !choice.trim()) || !/^[1-4]$/.test(quiz.answer))) {
+  if (quiz.kind === 'choice' && (![4,5].includes(options.length) || options.some(choice => !choice.trim()) || !(Number(quiz.answer)>=1 && Number(quiz.answer)<=options.length))) {
     throw Error('객관식 문항의 보기 4개와 정답을 확인해 주세요.');
   }
   const choices = options.length ? '\n\n' + options.map((choice, index) => (index + 1) + '. ' + choice).join('\n')
     : quiz.kind === 'ox' ? '\n\nO   /   X' : '';
   slide.addText(equationRuns(quiz.prompt + choices), {
-    x: SLIDE_MARGIN, y: BODY_TOP + .42, w: BODY_WIDTH, h: BODY_HEIGHT, color: 'FFFFFF', margin: 0, valign: 'top', fontFace: FONT,
-    fontSize: 26, bold: true, lang: 'ko-KR', fit: 'shrink', breakLine: false,
+    x: SLIDE_MARGIN, y: BODY_TOP + .42, w: largeQuiz ? 14.4 : BODY_WIDTH, h: largeQuiz ? 7.85 : BODY_HEIGHT, color: 'FFFFFF', margin: 0, valign: 'top', fontFace: FONT,
+    fontSize: largeQuiz ? 36 : 26, bold: true, lang: 'ko-KR', fit: 'shrink', breakLine: false,
   });
   slide.addNotes('정답 ' + quiz.answer);
 }
@@ -352,7 +352,7 @@ async function assertSlidesFonts(bytes) {
 }
 
 export async function buildPresentation({
-  title, intro, templateBytes, topic, nextTopic, onSlideOrder, picks, quizzes, appendix, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
+  title, intro, templateBytes, topic, nextTopic, onSlideOrder, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
 }, loadImage) {
   await loadLessonFonts();
   const Pptx = await loadPptx();
@@ -372,17 +372,18 @@ export async function buildPresentation({
   }
   for (const [i,{q,quiz}] of orderedQuizItems(quizzes,appendix).entries()) {
     const number = String(i+1).padStart(2,'0');
-    if (quiz) quizPlan(quiz,q?.projection_layout);
-    const source = q ? bookSource(q,false) : '';
-    const slide = await frame(deck, q?.stage_mode==='practice' ? '실전 스테이지' : (q ? (q.quizOne ? '퀴즈앤 1' : '퀴즈앤 2') : '퀴즈앤 1'),
-      number+'번'+(source?' · '+source:''), !q || q.quizOne ? 'teacher' : 'appendix');
+    if (quiz && !q?.custom) quizPlan(quiz,q?.projection_layout);
+    const source = q?.custom ? quiz.source : q ? bookSource(q,false) : '';
+    const slide = await frame(deck, q?.pptOnly ? q.stageLabel : q?.stage_mode==='practice' ? '실전 스테이지' : (q ? (q.quizOne ? '퀴즈앤 1' : '퀴즈앤 2') : '퀴즈앤 1'),
+      number+'번'+(source?' · '+source:''), !q || q.quizOne ? 'teacher' : 'appendix',undefined,conceptFive);
     if (q && (!quiz || quiz.book_quiz)) await addBookProblem(slide,q,loadImage);
-    else placeQuiz(slide,{kind:'choice',...quiz});
+    else placeQuiz(slide,{kind:'choice',...quiz},conceptFive);
     if (q && quiz?.book_quiz) slide.addNotes('퀴즈 '+number+'번 · 정답 '+quiz.answer);
   }
+  for(const q of homework){const slide=await frame(deck,'숙제 풀이',bookSource(q,false),'lesson',q.book); await addBookProblem(slide,q,loadImage);}
   const generated=await deck.write({outputType:'arraybuffer',compression:true});
   await assertSlidesFonts(generated);
-  if(templateBytes) return fillTemplate(templateBytes,generated,picks,orderedQuizItems(quizzes,appendix),topic,nextTopic,title,onSlideOrder);
+  if(templateBytes) return fillTemplate(templateBytes,generated,picks,orderedQuizItems(quizzes,appendix),topic,nextTopic,title,onSlideOrder,homework,conceptFive);
   return new Blob([generated],{type:MIME});
 }
 
@@ -482,14 +483,15 @@ export async function quizExcel(written, questions, loadPage, reviewMissing) {
   for (const [idx,{q,quiz,slot}] of items.entries()) {
     const number=String(idx+1).padStart(2,'0');
     try {
-      let plan=quizPlan(quiz,q?.projection_layout,geometry?.numbers[q?.question_id]);
+      const five=q?.custom && quiz.kind==='choice';
+      let plan=five ? {type:'단답형',buttons:[],answer:String(quiz.answer)} : quizPlan(quiz,q?.projection_layout,geometry?.numbers[q?.question_id]);
       if (!plan) {
         if (!reviewMissing) throw Error('제출본에 정답이 없습니다.');
         plan=(await reviewMissing(q,await paperQuizImage(q,loadPage),number)).plan;
       }
       const prompt=quiz && !quiz.book_quiz ? quiz.prompt?.trim() : '';
-      const question=number+'번 · '+(prompt && prompt.length<=140 ? prompt : 'PPT의 '+number+'번 퀴즈를 보고 답하세요.');
-      const seconds=!q ? [30,30,60,60,120][slot-1] : slot===(q.stage_mode==='rpm_pro' ? 2 : 3) ? 240 : 120;
+      const question=five ? number+'번 · PPT의 다섯 보기 중 정답 번호를 입력하세요.' : number+'번 · '+(prompt && prompt.length<=140 ? prompt : 'PPT의 '+number+'번 퀴즈를 보고 답하세요.');
+      const seconds=!q ? [30,30,60,60,120][slot-1] : slot===(['rpm_pro','practice'].includes(q.stage_mode) ? 2 : 3) ? 180 : 120;
       entries.push({plan,question,seconds:seconds ?? '제한없음'});
     } catch(error) {
       if (error.name==='AbortError') throw error;
