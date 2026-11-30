@@ -8,7 +8,7 @@
   var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvbGphc21nb2dkY3ZueXRhb2F4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NzIwMDEsImV4cCI6MjEwMTQ0ODAwMX0.G8wiFPCgvzoDwGlk__SDkn8SxP6lDMHY6g6pt61-a5o";
   var K = { token: "socra_admin_token", exp: "socra_admin_token_exp", refresh: "socra_refresh_token", uid: "socra_user_id",
             role: "socra_user_role", email: "socra_user_email", name: "socra_user_name", tabs: "socra_visible_tabs" };
-  var LIST = "gv_reports?select=id,student_id,status,is_sample,requested_by_name,created_at,name:data->>name,level:data->>level,lessons:data->>lessons,variant:data->>variant,auto:data->>auto,err:data->>build_error&data->>hidden=is.null&order=is_sample.desc,created_at.asc";
+  var LIST = "gv_reports?select=id,student_id,status,is_sample,requested_by_name,created_at,name:data->>name,level:data->>level,lessons:data->>lessons,variant:data->>variant,auto:data->>auto,err:data->>build_error,reviewed_at,reviewed_by_name,lv0:data->growth->early->>lv,lv1:data->growth->recent->>lv,v0:data->growth->early->>v,v1:data->growth->recent->>v,vq0:data->growth->early->>vq,vq1:data->growth->recent->>vq,g0:data->growth->early->>g,g1:data->growth->recent->>g,gq0:data->growth->early->>gq,gq1:data->growth->recent->>gq&data->>hidden=is.null&order=is_sample.desc,created_at.asc";
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -98,23 +98,173 @@
   var addId = $("addId"), addBtn = $("addBtn"), addMsg = $("addMsg"), rlist = $("rlist"), sampleBox = $("sampleBox");
   var STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5z" fill="currentColor"/></svg>';
   function say(kind, text) { addMsg.className = "add-msg " + kind; addMsg.textContent = text; addMsg.hidden = !text; }
+  /* ---------- 학생 관리판 (11/30 v2) ----------
+     변화 구분은 리포트 성장 카드와 같은 기준(처음 두 달 vs 최근 두 달, 문제 30개 이상)을 쓴다.
+     표: 고르기 | 학생 | 레벨 | 단어 | 문장 | 레슨 | 검수. 여러 명을 골라 검수·삭제를 한 번에 한다. */
+  var CH = [
+    ["check", "확인 필요"], ["up2", "크게 성장"], ["up1", "조금 성장"], ["flat", "변화 적음"],
+    ["idle", "최근 학습 없음"], ["fail", "만들지 못함"], ["wait", "만드는 중"]
+  ];
+  /* 묶음 아래 한 줄 설명: 따로 손이 필요한 묶음에만 단다 */
+  var GH = {
+    fail: "학생 ID가 잘못됐거나 GV 라이팅 학습 기록이 없어 리포트를 만들지 못했어요. ID를 확인하고 맞으면 학생을 눌러 ‘다시 만들기’, 아니면 골라서 지워 주세요.",
+    wait: "학습 기록을 불러오는 중이에요. 보통 1분 안에 끝나요.",
+    idle: "최근 두 달 동안 푼 문제가 없어요. 리포트 문구가 지금 상황과 맞는지 꼭 확인해 주세요.",
+    check: "레벨이 내려갔거나 최근 푼 문제가 적어 비교하기 어려워요. 리포트 내용을 한 번 더 봐 주세요."
+  };
+  var CHN = {}; CH.forEach(function (c) { CHN[c[0]] = c[1]; });
+  var view = { rv: "all", ch: "", q: "", sort: "chg", grp: true }, sel = {};
+  try { var sv = JSON.parse(localStorage.getItem("gv_view") || "{}"); ["rv", "ch", "sort"].forEach(function (k) { if (sv[k] != null) view[k] = sv[k]; }); if (sv.grp === false) view.grp = false; } catch (e) {}
+  function saveView() { try { localStorage.setItem("gv_view", JSON.stringify({ rv: view.rv, ch: view.ch, sort: view.sort, grp: view.grp })); } catch (e) {} }
+  function nv(v) { return v == null || v === "" ? null : Number(v); }
+  var chCache = {};
+  function changeOf(x) {
+    var key = x.id + "|" + x.status + "|" + x.lv1 + "|" + x.v1 + "|" + x.g1; if (chCache[key]) return chCache[key];
+    return (chCache[key] = calcChange(x));
+  }
+  function calcChange(x) {
+    var o = { k: "", note: "", s: -999, lv: x.level || "-", dv: null, dg: null };
+    if (x.status !== "ready") { o.k = x.err ? "fail" : "wait"; o.note = x.err ? "학습 기록을 찾지 못했어요" : "리포트를 만들고 있어요"; o.lv = "-"; return o; }
+    var lv0 = nv(x.lv0), lv1 = nv(x.lv1), base = "레벨 " + (x.level || "-") + (x.lessons == null ? "" : " · " + x.lessons + "레슨");
+    if (lv0 == null) { o.k = "check"; o.note = base + " · 비교할 기록이 없어요"; return o; }
+    if (!nv(x.vq1) && !nv(x.gq1)) { o.k = "idle"; o.note = base; return o; }
+    var parts = [], best = -999;
+    [["단어", "v"], ["문장", "g"]].forEach(function (p) {
+      var a = nv(x[p[1] + "0"]), b = nv(x[p[1] + "1"]), qa = nv(x[p[1] + "q0"]) || 0, qb = nv(x[p[1] + "q1"]) || 0;
+      if (a == null || b == null || qa < 30 || qb < 30) return;
+      var d = b - a; o["d" + p[1]] = d; best = Math.max(best, d);
+      parts.push(p[0] + " " + sgn(d) + "%p");
+    });
+    var up = lv1 - lv0;
+    if (up < 0 || (!parts.length && up < 1)) o.k = "check"; else if (best >= 10 || up >= 3) o.k = "up2"; else if (best >= 5 || up >= 1) o.k = "up1"; else o.k = "flat";
+    o.lv = up ? lv0 + "→" + lv1 : String(lv1);
+    o.note = "레벨 " + o.lv + (parts.length ? " · " + parts.join(" · ") : " · 최근 문제 수가 적어요");
+    o.s = Math.max(best, up * 5);
+    return o;
+  }
+  function sgn(d) { var r = Math.round(d); return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r); }
+  function dcell(d) { if (d == null) return '<span class="mr-c cd na" title="최근 문제가 적어 비교하지 않아요">—</span>'; var r = Math.round(d); return '<span class="mr-c cd ' + (r >= 5 ? "up" : r <= -5 ? "dn" : "eq") + '">' + sgn(d) + "</span>"; }
+  var TICK = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 11.3l2.8 2.8 5.6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var TICK_ON = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><path d="M6.8 11.3l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function item(x) {
-    var ready = x.status === "ready";
-    var meta = ready ? "LV " + (x.level || "-") + (x.lessons == null ? "" : " · " + x.lessons + "레슨") : "학습 기록을 기다리는 중";
-    return '<li data-row="' + esc(x.id) + '"><button type="button" data-rid="' + esc(x.id) + '"' + (current && current.id === x.id ? ' aria-current="true"' : "") + ">" +
-      '<b><span class="nm">' + esc(x.name || "새 학생") + '</span><span class="id">' + esc(x.student_id) + "</span>" + "" + "</b>" +
-      '<em class="' + (ready ? "ready" : "wait") + '">' + (ready ? "완성" : "준비 중") + "</em><small>" + esc(meta) + "</small></button>" +
-      ('<button type="button" class="row-del" data-delrow="' + esc(x.id) + '" aria-label="' + esc((x.name || x.student_id) + " 리포트 삭제") + '">삭제</button>') + "</li>";
+    var c = changeOf(x), on = current && current.id === x.id, rv = !!x.reviewed_at, nm = x.name || x.student_id;
+    return '<li class="mrow' + (on ? " on" : "") + (sel[x.id] ? " picked" : "") + '" data-row="' + esc(x.id) + '">' +
+      '<label class="mr-sel"><input type="checkbox" data-sel="' + esc(x.id) + '"' + (sel[x.id] ? " checked" : "") + ' aria-label="' + esc(nm + " 고르기") + '"></label>' +
+      '<button type="button" class="mr-main" data-rid="' + esc(x.id) + '"' + (on ? ' aria-current="true"' : "") + ">" +
+        '<b><span class="nm">' + esc(nm) + "</span>" + (x.name ? '<span class="id">' + esc(x.student_id) + "</span>" : "") + "</b>" +
+        (x.status !== "ready"
+          ? '<span class="mr-why">' + esc(x.err || "학습 기록을 불러와 리포트를 만들고 있어요. 보통 1분 안에 끝나요.") + "</span>"
+          : '<span class="mr-c">' + esc(c.lv) + "</span>" + dcell(c.dv) + dcell(c.dg) + '<span class="mr-c">' + (x.lessons == null ? "—" : esc(x.lessons)) + "</span>" + "<small>" + esc(c.note) + "</small>") +
+        "</button>" +
+      '<button type="button" class="mr-rv" data-rvt="' + esc(x.id) + '" aria-pressed="' + rv + '"' + (x.status !== "ready" ? " disabled" : "") +
+        ' title="' + esc(rv ? (x.reviewed_by_name || "") + " " + fmt(x.reviewed_at) + " 검수 · 누르면 취소" : "검수 완료로 표시") + '" aria-label="' + esc(nm + (rv ? " 검수 취소" : " 검수 완료로 표시")) + '">' + (rv ? TICK_ON : TICK) + "</button></li>";
+  }
+  function matches(x) {
+    if (view.rv === "todo" && x.reviewed_at) return false;
+    if (view.rv === "done" && !x.reviewed_at) return false;
+    var q = view.q.trim().toLowerCase();
+    if (q && ((x.name || "") + " " + x.student_id + " " + x.id).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+  var SORT = {
+    chg: function (a, b) { return changeOf(b).s - changeOf(a).s; },
+    id: function (a, b) { return String(a.student_id).localeCompare(String(b.student_id)); },
+    lv: function (a, b) { return (nv(b.level) || 0) - (nv(a.level) || 0); },
+    v: function (a, b) { var x = changeOf(a).dv, y = changeOf(b).dv; return (y == null ? -999 : y) - (x == null ? -999 : x); },
+    g: function (a, b) { var x = changeOf(a).dg, y = changeOf(b).dg; return (y == null ? -999 : y) - (x == null ? -999 : x); },
+    ls: function (a, b) { return (nv(b.lessons) || 0) - (nv(a.lessons) || 0); }
+  };
+  function cmp(a, b) { return SORT[view.sort](a, b) || String(a.student_id).localeCompare(String(b.student_id)); }
+  function shown() { /* 화면에 보이는 순서 그대로 (다음 학생·J/K가 이 순서를 따른다) */
+    var pool = reports.filter(function (x) { return matches(x) && (!view.ch || changeOf(x).k === view.ch); });
+    if (!view.grp) return pool.sort(cmp);
+    var out = []; CH.forEach(function (c) { out = out.concat(pool.filter(function (x) { return changeOf(x).k === c[0]; }).sort(cmp)); });
+    return out;
   }
   function renderList() {
-    /* 샘플·새 시안·학생 ID로 만든 리포트를 나누지 않고 '전체 학생' 하나로 관리한다 (KWAN 11/27) */
-    var all = reports.slice().sort(function (a, b) { return (a.status === b.status ? 0 : a.status === "ready" ? -1 : 1) || String(a.name || "~").localeCompare(String(b.name || "~"), "ko") || a.id.localeCompare(b.id); });
+    /* 샘플·새 시안·학생 ID로 만든 리포트를 나누지 않고 하나로 관리한다 (KWAN 11/27) */
     sampleBox.innerHTML = "";
-    $("allLabel").textContent = "전체 학생 " + all.length + "명"; $("clearAll").hidden = !all.length;
-    rlist.innerHTML = all.length ? all.map(item).join("") : '<li class="list-empty">아직 학생이 없어요. 위 칸에 학생 ID를 넣어 만들어 보세요.</li>';
-    $("listCount").textContent = "리포트 " + reports.length + "개 · 누르면 가운데에 리포트가 나와요";
-    filterList();
+    Object.keys(sel).forEach(function (id) { if (!byId(id)) delete sel[id]; });
+    var done = reports.filter(function (x) { return x.reviewed_at; }).length, total = reports.length;
+    $("rvDone").textContent = done; $("rvTotal").textContent = "/ " + total + "명 검수 완료";
+    var rvN = { all: total, todo: total - done, done: done };
+    document.querySelectorAll("[data-rv]").forEach(function (b) { var k = b.getAttribute("data-rv"); b.setAttribute("aria-pressed", String(view.rv === k)); b.querySelector("i").textContent = rvN[k]; });
+    $("rvBar").style.width = total ? Math.round(done / total * 100) + "%" : "0";
+    var pool = reports.filter(matches), cnt = {};
+    pool.forEach(function (x) { var k = changeOf(x).k; cnt[k] = (cnt[k] || 0) + 1; });
+    $("chChips").innerHTML = CH.filter(function (c) { return cnt[c[0]] || view.ch === c[0]; }).map(function (c) {
+      return '<button type="button" data-ch="' + c[0] + '" aria-pressed="' + (view.ch === c[0]) + '"><i class="c-' + c[0] + '"></i>' + c[1] + " <b>" + (cnt[c[0]] || 0) + "</b></button>";
+    }).join("");
+    document.querySelectorAll("#mHead [data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", String(view.sort === b.getAttribute("data-sort"))); });
+    $("optGroup").checked = view.grp;
+    var list = shown(), html = "";
+    if (view.grp) CH.forEach(function (c) {
+      var g = list.filter(function (x) { return changeOf(x).k === c[0]; }); if (!g.length) return;
+      html += '<li class="rgrp"><p class="rgrp-h"><i class="c-' + c[0] + '"></i>' + c[1] + " <small>" + g.length + "명</small></p>" + (GH[c[0]] ? '<p class="rgrp-d">' + GH[c[0]] + "</p>" : "") + '<ul class="rgrp-ul">' + g.map(item).join("") + "</ul></li>";
+    });
+    else html = list.map(item).join("");
+    rlist.innerHTML = html || '<li class="list-empty">' + (total ? "조건에 맞는 학생이 없어요." : "아직 학생이 없어요. ‘+ 학생 추가’로 만들어 보세요.") + "</li>";
+    var ids = list.map(function (x) { return x.id; }), nSel = ids.filter(function (id) { return sel[id]; }).length;
+    $("selAll").checked = !!ids.length && nSel === ids.length; $("selAll").indeterminate = nSel > 0 && nSel < ids.length;
+    var allSel = Object.keys(sel).length;
+    $("bulkBar").hidden = !allSel; $("bulkN").textContent = allSel + "명 고름";
+    $("listCount").textContent = (view.ch ? CHN[view.ch] + " · " : "") + list.length + "명 보는 중";
+    syncStrip();
   }
+  function syncStrip() {
+    var s = $("rvStrip"); if (!s) return;
+    if (!current) { s.hidden = true; return; }
+    var x = byId(current.id) || current, c = changeOf(x); s.hidden = false;
+    $("rvChg").innerHTML = '<i class="c-' + c.k + '"></i>' + esc(CHN[c.k]) + " · " + esc(c.note);
+    var rb = $("reviewBtn"); rb.hidden = x.status !== "ready";
+    rb.setAttribute("aria-pressed", String(!!x.reviewed_at)); rb.textContent = x.reviewed_at ? "검수 완료 ✓" : "검수 완료로 표시";
+    rb.title = x.reviewed_at ? (x.reviewed_by_name || "") + " " + fmt(x.reviewed_at) + " · 누르면 검수 전으로 돌려요" : "단축키 E";
+    var L = shown(), i = L.map(function (y) { return y.id; }).indexOf(x.id);
+    $("nextBtn").hidden = !L.length || (i >= 0 && i === L.length - 1);
+  }
+  /* 검수 표시: 여러 명을 한 번에 저장한다. 실패하면 화면을 되돌린다 */
+  async function setReview(ids, val) {
+    var me = ls(K.name) || "나", now = new Date().toISOString(), back = {};
+    ids = ids.filter(function (id) { var x = byId(id); return x && x.status === "ready" && !!x.reviewed_at !== val; });
+    if (!ids.length) return;
+    ids.forEach(function (id) { var x = byId(id); back[id] = [x.reviewed_at, x.reviewed_by_name]; x.reviewed_at = val ? now : null; x.reviewed_by_name = val ? me : null; });
+    renderList();
+    try { await api("rpc/gv_report_set_review", { method: "POST", body: { rids: ids, val: val } }); toast(ids.length > 1 ? ids.length + "명을 " + (val ? "검수 완료로 표시했어요." : "검수 전으로 돌렸어요.") : (val ? "검수 완료로 표시했어요." : "검수 전으로 돌렸어요.")); }
+    catch (err) { ids.forEach(function (id) { var x = byId(id); if (x) { x.reviewed_at = back[id][0]; x.reviewed_by_name = back[id][1]; } }); renderList(); if (!expired(err)) toast("저장하지 못했어요. 다시 눌러 주세요."); }
+  }
+  $("reviewBtn").addEventListener("click", function () { if (current) { var x = byId(current.id); if (x) setReview([x.id], !x.reviewed_at); } });
+  function step(d) {
+    var L = shown(); if (!L.length) return;
+    var i = current ? L.map(function (y) { return y.id; }).indexOf(current.id) : -1, n = i < 0 ? L[0] : L[i + d];
+    if (n) { openReport(n.id, true); flashItem(n.id); }
+  }
+  $("nextBtn").addEventListener("click", function () { step(1); });
+  $("findId").addEventListener("input", function () { view.q = this.value; renderList(); });
+  document.querySelector(".mg-rv").addEventListener("click", function (e) { var b = e.target.closest("[data-rv]"); if (!b) return; view.rv = b.getAttribute("data-rv"); saveView(); renderList(); });
+  $("chChips").addEventListener("click", function (e) { var b = e.target.closest("[data-ch]"); if (!b) return; var k = b.getAttribute("data-ch"); view.ch = view.ch === k ? "" : k; saveView(); renderList(); });
+  $("mHead").addEventListener("click", function (e) { var b = e.target.closest("[data-sort]"); if (!b) return; var k = b.getAttribute("data-sort"); view.sort = view.sort === k ? "chg" : k; saveView(); renderList(); });
+  $("optGroup").addEventListener("change", function () { view.grp = this.checked; saveView(); renderList(); });
+  $("selAll").addEventListener("change", function () { var on = this.checked; shown().forEach(function (x) { if (on) sel[x.id] = 1; else delete sel[x.id]; }); renderList(); });
+  $("addToggle").addEventListener("click", function () { var f = $("addForm"), open = f.hidden; f.hidden = !open; this.setAttribute("aria-expanded", String(open)); this.textContent = open ? "닫기" : "+ 학생 추가"; if (open) addId.focus(); });
+  $("listPanel").addEventListener("change", function (e) { var c = e.target.closest("[data-sel]"); if (!c) return; var id = c.getAttribute("data-sel"); if (c.checked) sel[id] = 1; else delete sel[id]; renderList(); });
+  $("listPanel").addEventListener("click", function (e) { var b = e.target.closest("[data-rvt]"); if (!b) return; e.stopPropagation(); var x = byId(b.getAttribute("data-rvt")); if (x) setReview([x.id], !x.reviewed_at); }, true);
+  $("bulkBar").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-bulk]"); if (!b) return; var k = b.getAttribute("data-bulk"), ids = Object.keys(sel);
+    if (k === "clear") { sel = {}; renderList(); return; }
+    if (k === "rv1" || k === "rv0") { setReview(ids, k === "rv1"); sel = {}; renderList(); return; }
+    if (k === "del") { delReports(ids, ids.length + "명의 리포트를 지울까요?\n달린 의견도 함께 지워져요.").then(function () { sel = {}; renderList(); }); }
+  });
+  /* 단축키: J/K 다음·이전 학생, E 검수 표시, / 찾기. 글을 쓰는 중에는 동작하지 않는다 */
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    var t = e.target; if (t && t.closest && t.closest("input,textarea,select,[contenteditable],summary")) return;
+    if ($("reportWrap").hidden || document.documentElement.classList.contains("pv")) return;
+    var k = e.key.toLowerCase();
+    if (k === "j" || k === "ㅓ") { e.preventDefault(); step(1); }
+    else if (k === "k" || k === "ㅏ") { e.preventDefault(); step(-1); }
+    else if ((k === "e" || k === "ㄷ") && current) { e.preventDefault(); var x = byId(current.id); if (x) setReview([x.id], !x.reviewed_at); }
+    else if (k === "/") { e.preventDefault(); $("findId").focus(); }
+  });
   async function delReports(ids, label) {
     if (!confirm(label + "\n지우면 되돌릴 수 없어요.")) return;
     try {
@@ -124,25 +274,7 @@
       say("ok", (n || 0) + "명 리포트를 지웠어요.");
     } catch (err) { if (!expired(err)) say("err", "지우지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
   }
-  $("listPanel").addEventListener("click", function (e) { var d = e.target.closest("[data-delrow]"); if (!d) return; e.stopPropagation(); var id = d.getAttribute("data-delrow"), x = byId(id); delReports([id], (x && x.name || id) + " (" + (x && x.student_id || id) + ") 리포트를 지울까요?"); }, true);
-  /* 전체 학생 모두 삭제: 샘플·새 시안은 남기고, 의견도 함께 지운다 (KWAN 11/27) */
-  $("clearAll").addEventListener("click", async function () {
-    var ids = reports.map(function (x) { return x.id; });
-    if (!ids.length) return;
-    if (!confirm("전체 학생 " + ids.length + "명의 리포트를 모두 지울까요?\n달린 의견도 함께 지워지고, 되돌릴 수 없어요.")) return;
-    var btn = this; btn.disabled = true;
-    try {
-      var n = await api("rpc/gv_reports_delete", { method: "POST", body: { ids: ids } });
-      if (current && ids.indexOf(current.id) >= 0) { current = null; showEmptyCenter(); }
-      reports = await api(LIST) || []; renderList();
-      say("ok", (n || 0) + "명 리포트를 지웠어요.");
-    } catch (err) { if (!expired(err)) say("err", "지우지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
-    finally { btn.disabled = false; }
-  });
-  function filterList() {
-    var qs = idsOf(addId.value);
-    document.querySelectorAll("#listPanel [data-row]").forEach(function (li) { var row = li.getAttribute("data-row"); li.hidden = qs.length > 0 && !qs.some(function (q) { return row.indexOf(q) >= 0; }); });
-  }
+  function filterList() { /* 찾기는 위 찾기 칸(view.q)으로 옮겼다. 만들기 칸은 목록을 거르지 않는다 */ }
   function flashItem(id) {
     var b = document.querySelector('#listPanel [data-rid="' + id + '"]'); if (!b) return;
     b.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
@@ -259,7 +391,7 @@
   try { var sd = localStorage.getItem("gv_dev"); if (DEV[sd]) dev = sd; } catch (e) {}
   function fitPhone() {
     var w = $("reportWrap"); if (!w) return; var d = DEV[dev], lab = document.querySelector("#reportWrap .frame-label"), bar = document.querySelector(".dev-bar");
-    var top = (bar ? bar.offsetHeight + 10 : 0) + (lab ? lab.offsetHeight + 12 : 0) + 48, z = Math.min(1, Math.max(.55, (window.innerHeight - top - 24) / d[1]));
+    var st = $("rvStrip"), top = (bar ? bar.offsetHeight + 10 : 0) + (lab ? lab.offsetHeight + 12 : 0) + (st && !st.hidden ? st.offsetHeight + 12 : 0) + 48, z = Math.min(1, Math.max(.55, (window.innerHeight - top - 24) / d[1]));
     w.style.setProperty("--pw", d[0] + "px"); w.style.setProperty("--ph", d[1] + "px"); w.style.setProperty("--pz", z.toFixed(3)); w.style.setProperty("--pwz", Math.round(d[0] * z) + "px");
     document.querySelectorAll(".dev-bar [data-dev]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-dev") === dev)); });
   }
@@ -332,7 +464,7 @@
     }
     if (t.closest("#consultBtn, #extendBtn, #miniBar a, #recCta")) return; /* 새 탭에서 상담 예약, 사전 연장 신청 페이지 */
     if (t.closest("#praiseSend")) { toast("지금은 미리보기예요. 실제 리포트에서는 칭찬 카드가 아이에게 전달돼요."); return; }
-    if (wide.matches) { var it = t.closest("#report [data-item]"); if (it) { pickSection(it.getAttribute("data-item"), true); fbText.focus(); } }
+    if (wide.matches) { var it = t.closest("#report [data-item]"); if (it) { $("fbPanel").classList.add("open"); loadFb(); pickSection(it.getAttribute("data-item"), true); fbText.focus(); } }
   });
   /* 휴대폰에서 좌우로 밀어 탭 넘기기 (KWAN 11/26). 가로 이동이 세로보다 확실히 클 때만, 처음·마지막 탭에서는 멈춘다 */
   var sw = null;
@@ -372,7 +504,7 @@
   /* ---------- 좁은 화면: 목록·피드백을 팝업으로 ---------- */
   var backdrop = $("sideBackdrop"), opener = null;
   function openSide(id) {
-    if (wide.matches) { if (id === "fbPanel") fbText.focus(); else addId.focus(); return; }
+    if (wide.matches) { if (id === "fbPanel") { $("fbPanel").classList.add("open"); loadFb(); fbText.focus(); } else $("findId").focus(); return; }
     opener = document.activeElement;
     ["listPanel", "fbPanel"].forEach(function (x) { $(x).classList.toggle("open", x === id); });
     backdrop.hidden = false;
@@ -451,7 +583,7 @@
   }
   function sortDone(list) { return list.slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); }); }
   function renderFb() {
-    var cnt = $("chatCount"); if (cnt) cnt.textContent = openCount(fb.docs);
+    var cnt = $("chatCount"); if (cnt) cnt.textContent = openCount(fb.docs); var sc = $("stripFb"); if (sc) sc.textContent = openCount(fb.docs);
     var me = ls(K.uid), by = {};
     sortDone(fb.docs).forEach(function (d) { var k = d.section || ""; (by[k] = by[k] || []).push(d); });
     badges(by);

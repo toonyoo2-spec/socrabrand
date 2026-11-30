@@ -1015,6 +1015,124 @@ body:has(.vb)::before{background:#E9F4EE}
 #rlist li > button[data-rid]{flex:1;min-width:0}
 #rlist .row-del{flex:none;width:auto;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;min-height:36px;padding:0 8px;border:0;border-radius:8px;background:none;font:700 12px var(--font);color:#C2410C;cursor:pointer;opacity:.75}
 #rlist .row-del:hover,#rlist .row-del:focus-visible{opacity:1;background:#FFF1E8}
+/* 학생 관리판 (11/30 v2): 왼쪽 넓은 관리판 + 가운데 리포트, 의견은 오른쪽 서랍으로 */
+@media (min-width:1180px){
+  #reportWrap:not([hidden]){grid-template-columns:minmax(560px,680px) var(--pwz,402px);column-gap:28px}
+  #fbPanel{display:none}
+  #fbPanel.open{display:flex;position:fixed;top:20px;right:20px;bottom:20px;height:auto;width:380px;z-index:51;box-shadow:0 24px 80px -20px rgba(20,23,26,.45)}
+  #fbPanel .side-x{display:inline-flex!important}
+  .side-backdrop{display:none!important}
+}
+.mg-top{display:grid;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.mg-prog{display:grid;gap:8px}
+.mg-prog > div:first-child{display:flex;align-items:baseline;gap:6px}
+.mg-prog b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--green-ink);line-height:1}
+.mg-prog span{font-size:13.5px;font-weight:700;color:var(--sub)}
+.mg-bar{height:6px;border-radius:99px;background:var(--ground);overflow:hidden}
+.mg-bar u{display:block;height:100%;width:0;background:var(--green-ink);border-radius:99px;transition:width .3s}
+.mg-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.mg-find input{min-width:0;min-height:42px;border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;font:600 15px/1.3 var(--font);color:var(--ink);background:var(--paper)}
+.mg-find input:focus{outline:none;border-color:var(--green-ink)}
+.mg-add{min-height:42px;border:0;border-radius:12px;padding:0 14px;background:var(--green-wash);color:var(--green-ink);font:800 13.5px var(--font);white-space:nowrap;cursor:pointer}
+.mg-add[aria-expanded="true"]{background:var(--green-ink);color:#fff}
+.mg-top .add-form{padding:12px;border:0;border-radius:12px;background:var(--ground)}
+.mg-row{display:flex;align-items:center;gap:8px}
+.mg-rv{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--ground)}
+.mg-rv button{min-height:34px;border:0;border-radius:9px;background:none;font:700 13px var(--font);color:var(--sub);cursor:pointer;white-space:nowrap}
+.mg-rv button i{font-style:normal;font-variant-numeric:tabular-nums;margin-left:2px}
+.mg-rv button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,23,26,.12)}
+.mg-menu{position:relative}
+.mg-menu > summary{list-style:none;cursor:pointer;font:700 12.5px var(--font);color:var(--sub);padding:9px 10px;border-radius:10px;white-space:nowrap}
+.mg-menu > summary::-webkit-details-marker{display:none}
+.mg-menu > summary:hover,.mg-menu[open] > summary{background:var(--ground);color:var(--ink)}
+.mg-menu > div{position:absolute;right:0;top:40px;z-index:6;width:300px;display:grid;gap:10px;background:var(--paper);border-radius:14px;box-shadow:0 16px 40px -12px rgba(20,23,26,.35);padding:14px}
+.mg-opt{display:flex;align-items:center;gap:8px;font:700 13px var(--font);cursor:pointer}
+.mg-ch{display:flex;flex-wrap:wrap;gap:6px}
+.mg-ch button{display:inline-flex;align-items:center;gap:6px;min-height:30px;border:1px solid var(--line);border-radius:999px;padding:0 10px;background:var(--paper);font:700 12.5px var(--font);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mg-ch button b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--sub)}
+.mg-ch button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.mg-ch button[aria-pressed="true"] b{color:#fff}
+:is(.mg-ch,.mg-help,.rgrp-h,.rv-chg,.mr-chg) i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.c-up2{background:#08794A}.c-up1{background:#5DB98A}.c-flat{background:#AEB8B2}.c-idle{background:#D3D9D5;box-shadow:inset 0 0 0 1.5px #AEB8B2}.c-check{background:#E08A2E}.c-fail{background:#D0503A}.c-wait{background:#F2C14E}
+.mg-help{font-size:12.5px;color:var(--sub);line-height:1.55}
+.mg-help summary{cursor:pointer;font-weight:700;width:max-content;list-style:none}
+.mg-help summary::-webkit-details-marker{display:none}
+.mg-help summary::after{content:" ›"}
+.mg-help[open] summary::after{content:" ⌄"}
+.mg-help p{margin:8px 0 6px}
+.mg-help dl{margin:0;display:grid;gap:6px}
+.mg-help dt{font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+.mg-help dd{margin:0 0 0 14px}
+#addForm[hidden]{display:none}
+/* 표 머리와 줄: 고르기 | 학생 | 레벨 | 단어 | 문장 | 레슨 | 검수 */
+.mhead,.mrow{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;align-items:center;column-gap:6px}
+.mhead{padding:6px 14px 6px 18px;border-bottom:1px solid var(--line);font:800 11.5px var(--font);color:var(--sub)}
+.mhead > button,.mhead > span{display:none}
+.mhead > button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 0;text-align:right}
+.mhead > button[data-sort="id"]{text-align:left}
+.mhead > button[aria-pressed="true"]{color:var(--ink)}
+.mhead > button[aria-pressed="true"]::after{content:" ↓"}
+.mhead > button[data-sort="id"][aria-pressed="true"]::after{content:" ↑"}
+.mhead > span{text-align:center}
+.mr-sel{display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:36px}
+.mr-sel input{width:16px;height:16px;accent-color:var(--green-ink);cursor:pointer;margin:0}
+#rlist{gap:0;padding:0 8px 12px}
+#listPanel .rlist-wrap{padding-top:0;gap:0}
+#rlist li.rgrp{display:block}
+.rgrp + .rgrp{margin-top:8px}
+.rgrp-h{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:8px;margin:0;padding:10px 10px 6px;background:var(--paper);font:800 13px var(--font);color:var(--ink)}
+.rgrp-h small{font-weight:700;color:var(--sub);font-size:12px}
+.rgrp-d{margin:-2px 10px 8px;padding:8px 10px;border-radius:10px;background:var(--ground);font:600 12.5px/1.55 var(--font);color:var(--sub)}
+#rlist .mr-why{display:block;font:600 12.5px/1.5 var(--font);color:#A23A28;white-space:normal}
+@media (min-width:1180px){#rlist .mr-why{grid-column:2 / span 4;text-align:left}}
+.rgrp-ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#rlist li.mrow{display:grid;padding:0 6px 0 10px;border-radius:12px}
+#rlist li.mrow:hover{background:var(--ground)}
+#rlist li.mrow.on{background:var(--green-wash);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+#rlist li.mrow.picked{background:#EEF0FB}
+#rlist .mr-main{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;padding:8px 2px;background:none;border-radius:0;box-shadow:none;align-items:center;min-width:0}
+#rlist .mr-main:hover{background:none}
+#rlist .mr-main b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rlist .mr-main small{font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+#rlist .mr-c{display:none;text-align:right;font:700 13px var(--font);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cd.up{color:var(--green-ink)}.cd.dn{color:#B4540A}.cd.eq{color:var(--sub)}.cd.na{color:var(--faint)}
+#rlist .mr-rv{width:36px;height:36px;margin:0 auto;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#C9D1CC;padding:0}
+#rlist .mr-rv svg{width:22px;height:22px}
+#rlist .mr-rv:hover{background:var(--paper);color:#8FA197}
+#rlist .mr-rv[aria-pressed="true"]{color:var(--green-ink)}
+#rlist .mr-rv:disabled{visibility:hidden}
+@media (min-width:1180px){
+  .mhead,.mrow{grid-template-columns:28px minmax(0,1fr) 52px 52px 52px 52px 44px}
+  .mhead > button,.mhead > span{display:block}
+  #rlist li.mrow{grid-template-columns:28px minmax(0,1fr) 44px}
+  #rlist .mr-main{grid-column:2;grid-template-columns:minmax(0,1fr) 52px 52px 52px 52px;column-gap:6px}
+  #rlist .mr-main small{display:none}
+  #rlist .mr-c{display:block}
+  #rlist .mr-main b{grid-row:1}
+}
+.mbulk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--ink);color:#fff}
+.mbulk[hidden]{display:none}
+.mbulk b{font:800 13px var(--font);white-space:nowrap}
+.mbulk span{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mbulk button{min-height:32px;border:0;border-radius:9px;padding:0 10px;background:rgba(255,255,255,.14);color:#fff;font:700 12.5px var(--font);cursor:pointer;white-space:nowrap}
+.mbulk button:hover{background:rgba(255,255,255,.24)}
+.mbulk button.danger{color:#FFB4A6}
+.mbulk button.ghost{background:none;color:rgba(255,255,255,.7)}
+.mkeys{display:none;margin:0;padding:8px 18px 12px;border-top:1px solid var(--line);font:600 11.5px var(--font);color:var(--faint)}
+.mkeys kbd{display:inline-block;min-width:18px;padding:0 5px;margin:0 2px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:700 11px var(--font);color:var(--sub);text-align:center;background:var(--paper)}
+@media (min-width:1180px){.mkeys{display:block}}
+.rv-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;width:var(--pwz,402px);margin:0 auto 10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--paper);box-shadow:0 1px 2px rgba(20,23,26,.06)}
+.rv-strip[hidden]{display:none}
+.rv-chg{display:block;flex:1 1 100%;min-width:0;padding-top:2px;font:700 12.5px/1.45 var(--font);color:var(--ink)}
+.rv-chg i{margin-right:6px;vertical-align:1px}
+.rv-acts{display:inline-flex;gap:4px;flex:none;margin-left:auto}
+.rv-btn,.rv-next,.rv-fb{min-height:32px;border:0;border-radius:999px;padding:0 12px;font:800 12.5px var(--font);cursor:pointer;white-space:nowrap}
+.rv-btn{background:var(--green-ink);color:#fff}
+.rv-btn[aria-pressed="true"]{background:var(--green-wash);color:var(--green-ink)}
+.rv-next,.rv-fb{background:var(--ground);color:var(--ink)}
+.rv-fb b{font-variant-numeric:tabular-nums;margin-left:2px}
+@media (min-width:1180px){#reportWrap .rv-strip{margin:0 0 12px}}
+.pv .rv-strip{display:none!important}
 </style>
 </head>
 <body>
@@ -1052,25 +1170,54 @@ body:has(.vb)::before{background:#E9F4EE}
 <div id="reportWrap" hidden>
   <aside class="side" id="listPanel" aria-labelledby="listTitle">
     <div class="side-head">
-      <div class="side-ttl"><b id="listTitle">학생 리포트</b><small id="listCount">학생을 고르면 가운데에 리포트가 나와요</small></div>
+      <div class="side-ttl"><b id="listTitle">학생 관리</b><small id="listCount">학생을 고르면 오른쪽에 리포트가 나와요</small></div>
       <button type="button" class="side-x" data-close="listPanel" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-    <form class="add-form" id="addForm" novalidate>
-      <label for="addId">학생 ID로 찾기 · 새로 만들기</label>
-      <div class="add-row"><input id="addId" inputmode="text" autocomplete="off" placeholder="학생 ID (여러 명은 쉼표로)" aria-describedby="addHelp"><button type="submit" id="addBtn" disabled>만들기</button></div>
-      <p class="add-help" id="addHelp">숫자를 넣으면 목록에서 바로 찾아 줘요. 없는 학생이면 ‘만들기’를 눌러 주세요. 여러 명은 1234567, 2345678처럼 쉼표로 이어 넣으면 한 번에 만들어요.</p>
-      <p class="add-msg" id="addMsg" role="status" hidden></p>
-    </form>
+    <div class="mg-top">
+      <div class="mg-prog"><div><b id="rvDone">0</b><span id="rvTotal">/ 0명 검수 완료</span></div><div class="mg-bar" aria-hidden="true"><u id="rvBar"></u></div></div>
+      <div class="mg-find"><input id="findId" type="search" autocomplete="off" placeholder="이름이나 학생 ID로 찾기  ( / )" aria-label="이름이나 학생 ID로 찾기"><button type="button" class="mg-add" id="addToggle" aria-expanded="false" aria-controls="addForm">+ 학생 추가</button></div>
+      <form class="add-form" id="addForm" novalidate hidden>
+        <label for="addId">새 학생 리포트 만들기</label>
+        <div class="add-row"><input id="addId" inputmode="text" autocomplete="off" placeholder="학생 ID (여러 명은 쉼표로)" aria-describedby="addHelp"><button type="submit" id="addBtn" disabled>만들기</button></div>
+        <p class="add-help" id="addHelp">학생 ID(7자리)를 넣고 ‘만들기’를 눌러 주세요. 여러 명은 1234567, 2345678처럼 쉼표로 이어 넣으면 한 번에 만들어요.</p>
+        <p class="add-msg" id="addMsg" role="status" hidden></p>
+      </form>
+      <div class="mg-row">
+        <div class="mg-rv" role="group" aria-label="검수 상태로 보기"><button type="button" data-rv="all" aria-pressed="true">전체 <i></i></button><button type="button" data-rv="todo" aria-pressed="false">검수 전 <i></i></button><button type="button" data-rv="done" aria-pressed="false">검수 완료 <i></i></button></div>
+        <details class="mg-menu"><summary>보기 설정</summary><div>
+          <label class="mg-opt"><input type="checkbox" id="optGroup" checked> 변화 구분으로 묶기</label>
+          <details class="mg-help"><summary>나누는 기준 보기</summary>
+            <p>처음 두 달과 최근 두 달을 비교해요. 단어·문장 숫자는 처음 풀었을 때 힌트 없이 맞힌 비율이 몇 %p 바뀌었는지예요.</p>
+            <dl>
+              <dt><i class="c-up2"></i>크게 성장</dt><dd>정답률이 10%p 넘게 올랐거나, 레벨이 3단계 이상 올랐어요.</dd>
+              <dt><i class="c-up1"></i>조금 성장</dt><dd>정답률이 5%p 넘게 올랐거나, 레벨이 1~2단계 올랐어요.</dd>
+              <dt><i class="c-flat"></i>변화 적음</dt><dd>레벨과 정답률이 거의 그대로예요.</dd>
+              <dt><i class="c-idle"></i>최근 학습 없음</dt><dd>최근 두 달 동안 푼 문제가 없어요. 리포트 문구가 맞는지 꼭 확인해 주세요.</dd>
+              <dt><i class="c-check"></i>확인 필요</dt><dd>레벨이 내려갔거나, 최근 푼 문제가 적어 비교하기 어려워요.</dd>
+              <dt><i class="c-fail"></i>만들지 못함</dt><dd>학생 ID가 잘못됐거나 GV 라이팅 학습 기록이 없어요.</dd>
+            </dl>
+          </details>
+        </div></details>
+      </div>
+      <div class="mg-ch" id="chChips" role="group" aria-label="변화로 나눠 보기"></div>
+    </div>
+    <div class="mhead" id="mHead">
+      <label class="mr-sel" title="보이는 학생 모두 고르기"><input type="checkbox" id="selAll" aria-label="보이는 학생 모두 고르기"></label>
+      <button type="button" data-sort="id">학생</button><button type="button" data-sort="lv">레벨</button><button type="button" data-sort="v">단어</button><button type="button" data-sort="g">문장</button><button type="button" data-sort="ls">레슨</button><span>검수</span>
+    </div>
     <div class="rlist-wrap">
       <div id="sampleBox"></div>
-      <div class="rlist-head"><p class="rlist-label" id="allLabel">전체 학생</p><button type="button" class="rlist-clear" id="clearAll" hidden>모두 삭제</button></div>
-      <ul class="rlist" id="rlist" aria-labelledby="allLabel"></ul>
+      <p class="rlist-label" id="allLabel" hidden>전체 학생</p>
+      <ul class="rlist" id="rlist" aria-labelledby="listTitle"></ul>
     </div>
+    <div class="mbulk" id="bulkBar" hidden><b id="bulkN">0명 고름</b><span><button type="button" data-bulk="rv1">검수 완료</button><button type="button" data-bulk="rv0">검수 취소</button><button type="button" data-bulk="del" class="danger">삭제</button><button type="button" data-bulk="clear" class="ghost">해제</button></span></div>
+    <p class="mkeys">단축키 · <kbd>J</kbd><kbd>K</kbd> 다음·이전 학생 · <kbd>E</kbd> 검수 표시 · <kbd>/</kbd> 찾기</p>
   </aside>
 
   <div class="center">
     <div class="dev-bar" role="group" aria-label="미리보기 기기"><button type="button" data-dev="iphone" aria-pressed="true">아이폰 17</button><button type="button" data-dev="galaxy" aria-pressed="false">갤럭시 S26</button></div>
     <div class="frame-label"><span><b id="barTitle">GV 라이팅 리포트</b></span><span class="bar-actions"><button type="button" class="bar-btn only-narrow" data-open="listPanel">학생 목록</button><button type="button" class="bar-btn" id="parentBtn">학부모 보기</button><button type="button" class="bar-btn" id="logoutBtn">로그아웃</button></span></div>
+    <div class="rv-strip" id="rvStrip" hidden><span class="rv-chg" id="rvChg"></span><span class="rv-acts"><button type="button" class="rv-btn" id="reviewBtn" aria-pressed="false">검수 완료로 표시</button><button type="button" class="rv-fb" data-open="fbPanel">의견 <b id="stripFb">0</b></button><button type="button" class="rv-next" id="nextBtn">다음 학생 →</button></span></div>
     <button type="button" class="pv-exit" id="pvExit" hidden>검토 화면으로</button>
     <div id="report"></div>
   </div>
@@ -1098,6 +1245,6 @@ body:has(.vb)::before{background:#E9F4EE}
 
 <script src="curriculum.js?v=1127n"></script>
 <script src="render.js?v=1127-redash3934"></script>
-<script src="app.js?v=1127n"></script>
+<script src="app.js?v=1130mg"></script>
 </body>
 </html>
