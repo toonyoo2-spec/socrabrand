@@ -150,7 +150,7 @@ app.innerHTML = `
 <nav class="tabs" role="tablist">
   <button role="tab" data-p="brand" aria-selected="true">브랜드 검색</button>
   <button role="tab" data-p="insta" aria-selected="false">인스타 대시보드</button>
-  <button role="tab" data-p="learn" aria-selected="false">배운 것</button>
+  <button role="tab" data-p="learn" aria-selected="false">관찰 기록</button>
   <button role="tab" data-p="comp" aria-selected="false">경쟁사</button>
 </nav>
 <section class="panel on" id="p-brand"></section>
@@ -262,11 +262,11 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   draw();
 }
 
-/* 배운 것 */
+/* 관찰 기록 */
 {
   const P = app.querySelector("#p-learn");
-  const st = { active: "확정", watch: "관찰 중" };
-  P.innerHTML = `<p class="note">같은 결과가 두 번 이상 나오면 확정으로 표시합니다.</p><ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">아직 없습니다.</li>`}</ul>`;
+  const st = { active: "반복 확인", watch: "관찰 중" };
+  P.innerHTML = `<ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">아직 관찰 기록이 없습니다.</li>`}</ul>`;
 }
 
 /* 경쟁사 */
