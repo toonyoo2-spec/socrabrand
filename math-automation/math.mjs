@@ -2316,17 +2316,34 @@ function openPracticeEditor(slot,saved) {
   options(type,[['choice','5지선다'],['short','단답형']],draft.kind);
   field(form,'문제 유형',type,draft.kind??'choice');
   const prompt=field(form,'문제',element('textarea'),draft.prompt);prompt.required=true;prompt.maxLength=2000;
-  const list=element('div',undefined,'practice-fields');form.append(list);
-  const choices=Array.from({length:5},(_,i)=>field(list,'보기 '+(i+1),element('input'),draft.choices?.split('\n')[i]));
+  const list=element('fieldset',undefined,'practice-options');
+  list.append(element('legend','보기를 입력하고 정답 하나를 선택하세요.'));
+  form.append(list);
+  const radios=[];
+  const choices=Array.from({length:5},(_,i)=>{
+    const number=String(i+1);
+    const row=element('div',undefined,'practice-option');
+    const input=field(row,'보기 '+number,element('input'),draft.choices?.split('\n')[i]);
+    const mark=element('label',undefined,'answer-mark');
+    const radio=element('input');
+    radio.type='radio';radio.name='practice-correct';radio.value=number;
+    radio.setAttribute('aria-label','보기 '+number+' 정답 선택');
+    radio.checked=draft.kind==='choice' && String(draft.answer)===number;
+    mark.append(radio,'정답');row.append(mark);list.append(row);radios.push(radio);
+    return input;
+  });
   const detail=element('div',undefined,'practice-fields');form.append(detail);
-  const answer=field(detail,'정답',element('input'),draft.answer);
+  const answer=field(detail,'단답형 정답',element('input'),draft.kind==='short'?draft.answer:'');
   const source=field(detail,'문제 출처 (선택)',element('input'),draft.source);
-  answer.required=true;answer.maxLength=100;source.maxLength=150;
-  const value=()=>({kind:type.value,prompt:prompt.value,source:source.value,answer:answer.value,choices:choices.map(i=>i.value).join('\n')});
+  answer.maxLength=100;source.maxLength=150;
+  const value=()=>({kind:type.value,prompt:prompt.value,source:source.value,
+    answer:type.value==='short'?answer.value:(radios.find(radio=>radio.checked)?.value??''),
+    choices:choices.map(i=>i.value).join('\n')});
   const toggle=()=>{
-    list.hidden=type.value!=='choice';
-    for(const input of choices){input.disabled=list.hidden;input.required=!list.hidden;}
-    answer.placeholder=list.hidden?'단답형 정답':'1~5 중 정답 번호';
+    const short=type.value==='short';
+    list.hidden=short;list.disabled=short;
+    for(const input of [...choices,...radios]) input.required=!short;
+    answer.parentElement.hidden=!short;answer.disabled=!short;answer.required=short;
   };
   type.onchange=()=>{toggle();practiceDrafts.set(key,value());};toggle();
   form.oninput=()=>practiceDrafts.set(key,value());

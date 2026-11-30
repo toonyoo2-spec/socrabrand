@@ -470,3 +470,10 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 
 #practice-browse { margin-inline-start:auto; padding:5px 2px; min-height:44px; border:0; background:transparent; color:var(--green); text-decoration:underline; text-underline-offset:4px; }
 #practice-browse:hover { color:var(--green-deep); }
+
+.practice-options { min-width:0; margin:0; padding:0; border:0; }
+.practice-options legend { padding:0; margin-bottom:8px; font-weight:700; }
+.practice-option { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; margin-bottom:8px; }
+#practice-editor .answer-mark { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 10px; border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+#practice-editor .answer-mark:has(:checked) { background:var(--selected); border-color:var(--green); color:var(--green-deep); }
+#practice-editor .answer-mark input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--green); }
