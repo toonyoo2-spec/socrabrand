@@ -781,13 +781,14 @@ function stageTitle(mode) {
 }
 
 function renderQuizStage(mode) {
-  closePracticeEditor();
+  closePracticeEditor(mode);
   $('teacher-section').hidden = mode !== 'teacher';
   $('resource-stage').hidden = mode === 'teacher';
   $('quiz-heading').textContent = stageTitle(mode);
   if (mode === 'teacher') return;
   const previous = state.resourceViews.get(mode);
   $('stage-copy').textContent = resourceStages[mode].copy + (state.composer ? ' 교재에서 문제를 눌러 자리를 고르거나, 원하는 칸으로 끌어 놓으세요.' : '');
+  if (isPracticePanel(mode)) $('stage-copy').textContent = '문항을 고를 자리를 선택하거나 직접 출제하세요.';
   $('stage-status').textContent = '';
   options($('stage-book'), values(stageCatalog(), 'book'), previous?.book);
   setStageUnit(previous?.unit ?? currentLesson().unit, previous?.section);
@@ -884,6 +885,10 @@ function chooseQuestionSlot(question, from, mode) {
   if (state.busy || !state.composer || dialog.open) return;
   $('slot-dialog-title').textContent = question.label + (from ? ' 옮길 자리' : ' 넣을 자리');
   const controls = [...$(mode ? 'stage-picks' : 'question-slots').querySelectorAll('label[data-filled] > select')];
+  if (isPracticePanel(mode) && practiceBookSlot && !from) {
+    placeInSlot(practiceBookSlot, question, controls[practiceBookSlot-1], mode);
+    return;
+  }
   const picks = mode ? state.stagePicks.get(mode) : state.picks;
   $('slot-dialog-options').replaceChildren(...controls.map((select, index) => {
     const slot = index + 1;
@@ -910,9 +915,9 @@ function addQuestionRegions(image, questions, mode) {
     const [x,y,right,bottom] = bounds;
     const button = element('button', undefined, 'pick-region');
     button.type = 'button';
-    button.title = question.label + ' · 클릭해서 자리 선택 또는 원하는 칸으로 드래그';
+    button.title = question.label + (isPracticePanel(mode) ? ' · 선택한 자리에 넣기' : ' · 클릭해서 자리 선택 또는 원하는 칸으로 드래그');
     button.setAttribute('aria-label',button.title);
-    button.setAttribute('aria-haspopup','dialog');
+    if (!isPracticePanel(mode)) button.setAttribute('aria-haspopup','dialog');
     Object.assign(button.style, {left:x*100+'%', top:y*100+'%', width:(right-x)*100+'%', height:(bottom-y)*100+'%'});
     button.draggable = true;
     let suppressClick = false;
@@ -1113,6 +1118,7 @@ function selectedStagePick(slot, mode = activeQuizMode()) {
 }
 
 function renderStagePreview() {
+  if (isPracticePanel(activeQuizMode()) && !practiceBookSlot) return;
   const title = [$('stage-unit').value, $('stage-section').value].filter(Boolean).join(' · ');
   renderPageStack('stage-preview', $('stage-book').value, title, selectedStageQuestions(), false, activeQuizMode());
 }
@@ -2218,16 +2224,39 @@ function practiceKey(slot) {
   return JSON.stringify([state.account,currentCourse().id,currentLesson().lesson,slot]);
 }
 
-function closePracticeEditor() {
+let practiceBookSlot = null;
+function isPracticePanel(mode) {
+  return mode === 'practice' && currentCourse()?.id === 'oh-pending';
+}
+function openPracticeBook(slot) {
+  closePracticeEditor();
+  practiceBookSlot = slot;
+  $('stage-reader').hidden = false;
+  $('stage-material').querySelector('.pick-filters').hidden = false;
+  renderStagePicks();
+  renderStagePreview();
+  $('stage-reader').focus();
+}
+function closePracticeEditor(mode = activeQuizMode()) {
+  practiceBookSlot = null;
   const editor = $('practice-editor');
   editor.replaceChildren();
   editor.hidden = true;
-  $('stage-reader').hidden = false;
+  $('stage-reader').hidden = isPracticePanel(mode);
+  $('stage-material').querySelector('.pick-filters').hidden = isPracticePanel(mode);
 }
 
 function practiceControl(bookControl,slot,saved) {
   const panel = element('div',undefined,'stage-pick');
   panel.append(bookControl);
+  const select=bookControl.querySelector('select');
+  if (select) {
+    select.hidden = practiceBookSlot !== slot;
+    if (select.hidden && select.value) panel.append(element('p',select.selectedOptions[0].textContent));
+  }
+  const choose=element('button','문항 선택');
+  choose.type='button';choose.onclick=()=>openPracticeBook(slot);
+  panel.append(choose);
   if(saved) panel.append(element('p',[saved.source,saved.prompt].filter(Boolean).join(' · ')));
   if(!state.composer) return panel;
   const actions = element('div',undefined,'practice-actions');
@@ -2253,6 +2282,8 @@ function practiceControl(bookControl,slot,saved) {
 }
 
 function openPracticeEditor(slot,saved) {
+  closePracticeEditor();
+  renderStagePicks();
   const key=practiceKey(slot), draft=practiceDrafts.get(key) ?? saved ?? {};
   const host=$('practice-editor'),form=element('form'),message=element('p');
   const field=(group,name,input,value)=>{
@@ -2279,7 +2310,7 @@ function openPracticeEditor(slot,saved) {
   form.oninput=()=>practiceDrafts.set(key,value());
   const actions=element('div',undefined,'practice-actions');
   const submit=element('button','문항 저장','button primary'),back=element('button','교재 보기');
-  back.type='button';back.onclick=()=>{closePracticeEditor();$('stage-picks').focus();};
+  back.type='button';back.onclick=()=>openPracticeBook(slot);
   message.setAttribute('role','status');actions.append(submit,back);form.append(actions,message);
   host.replaceChildren(form);host.hidden=false;$('stage-reader').hidden=true;
   prompt.focus();
