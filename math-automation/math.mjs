@@ -799,15 +799,9 @@ function renderQuizStage(mode) {
 }
 
 function lessonCatalog() {
-  const lesson = currentLesson();
-  const closingSection = /중단원\s*마무리/;
-  const hasClosingSection = closingSection.test(lesson?.topic) || closingSection.test(lesson?.section);
   return state.catalog.filter(q =>
     (!q.bundle_root_id || q.bundle_root_id === q.question_id) &&
-    (q.use_kind ?? 'lesson') === 'lesson' &&
-    (currentCourse()?.track === 'concept'
-      ? closingSection.test(q.section) === hasClosingSection
-      : hasClosingSection || !closingSection.test(q.section))
+    (q.use_kind ?? 'lesson') === 'lesson'
   );
 }
 
