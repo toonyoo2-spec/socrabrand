@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>데이터 · Socra Brandteam</title>
+<title>대시보드 · Socra Brandteam</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="brand-tone.css?v=20261015-1">
 <style>
@@ -41,6 +41,12 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;whit
 th{position:sticky;top:0;background:var(--surface-2,#eff3ef);cursor:pointer;font-weight:600;color:var(--text-secondary,#596b60)}
 td.l,th.l{text-align:left;white-space:normal;min-width:220px}
 tr:hover td{background:#f8faf8}
+.weekly-summary{margin:24px 0 28px}
+.weekly-summary th{cursor:default}
+.weekly-summary th[scope="row"]{position:static;background:transparent;text-align:left;color:inherit}
+.weekly-summary tfoot{background:var(--surface-2,#eff3ef);font-weight:700}
+.weekly-summary tfoot th,.weekly-summary tfoot td{border-bottom:0;border-top:1px solid var(--grid)}
+.weekly-summary thead th:first-child{text-align:left}
 .tag{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:4px;background:var(--surface-2,#eff3ef);color:var(--text-secondary,#596b60);margin-left:4px}
 .list li{list-style:none;padding:10px 0;border-bottom:1px solid var(--grid);font-size:.9rem}
 .list li small{display:block;color:var(--text-secondary,#596b60);font-size:.8rem;margin-top:2px}
@@ -73,12 +79,29 @@ const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLoc
 const avg = a => { const b = a.filter(x => x != null && !Number.isNaN(x)); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : null; };
 const sum = a => a.filter(x => x != null).reduce((s, x) => s + x, 0);
 const md = s => { const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
-const weekOf = s => { const d = new Date(s + "T00:00:00"); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); };
+const shiftDate = (s, days) => {
+  const d = new Date(s + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const weekOf = s => shiftDate(s, -((new Date(s + "T00:00:00Z").getUTCDay() + 6) % 7));
+const calendarLabel = s => s.slice(5).split("-").map(Number).join("/");
+
+async function instagramPosts() {
+  const path = "agency_content_log?channel=eq.instagram&select=posted_date,title,bucket,metrics,measured_at&order=posted_date.desc,id.desc";
+  const rows = [];
+  const limit = 500;
+  for (let offset = 0; ; offset += limit) {
+    const page = await q(path + "&limit=" + limit + "&offset=" + offset);
+    rows.push(...page);
+    if (page.length < limit) return rows;
+  }
+}
 
 let posts, metrics, learnings, watch;
 try {
   [posts, metrics, learnings, watch] = await Promise.all([
-    q("agency_content_log?channel=eq.instagram&select=posted_date,title,bucket,slot,metrics,measured_at,source&order=posted_date.desc&limit=500"),
+    instagramPosts(),
     q("agency_brand_metrics?select=period,metric,subject,value,meta&order=period.asc&limit=2000"),
     q("agency_learnings?status=in.(active,watch)&select=learning,evidence,applies_to,status,confidence,updated_at&order=updated_at.desc&limit=40"),
     q(`agency_watch?captured_date=gte.${new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)}&select=brand,channel,title,url,published_at,metrics,format,kind&limit=500`)
@@ -123,10 +146,10 @@ function lineChart(card, series, { yFmt = v => fmt(v), yMax, height = 220 } = {}
 /* ---------- 화면 ---------- */
 const lastMeasured = posts.map(p => p.measured_at).filter(Boolean).sort().at(-1);
 app.innerHTML = `
-<header class="top"><h1>데이터</h1><span class="meta">인스타 마지막 수집 ${lastMeasured ? md(lastMeasured) : "—"} · <a href="/">메인으로</a></span></header>
+<header class="top"><h1>대시보드</h1><span class="meta">인스타 업데이트 ${lastMeasured ? md(lastMeasured) : "—"} · <a href="/">메인으로</a></span></header>
 <nav class="tabs" role="tablist">
-  <button role="tab" data-p="brand" aria-selected="true">브랜드 건강도</button>
-  <button role="tab" data-p="insta" aria-selected="false">인스타 성과</button>
+  <button role="tab" data-p="brand" aria-selected="true">브랜드 검색</button>
+  <button role="tab" data-p="insta" aria-selected="false">인스타 대시보드</button>
   <button role="tab" data-p="learn" aria-selected="false">배운 것</button>
   <button role="tab" data-p="comp" aria-selected="false">경쟁사</button>
 </nav>
@@ -141,7 +164,7 @@ app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
 });
 try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.tabs button[data-p="${t}"]`)?.click(); } catch {}
 
-/* 브랜드 건강도 */
+/* 브랜드 검색 */
 {
   const P = app.querySelector("#p-brand");
   const share = metrics.filter(m => m.metric === "naver_search_share").map(m => [m.period, +m.value]);
@@ -152,10 +175,9 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   const top = assoc.filter(m => m.period === lastP).sort((a, b) => b.value - a.value)[0];
   const cons = metrics.filter(m => m.metric === "consistency_pass").at(-1);
   P.innerHTML = `
-  <p class="note">맨 위 기준은 브랜드입니다. 원하는 연상: 유익한 정보 · AI 회사 · 신뢰감 · 온라인 학원</p>
   <div class="tiles">
     <div class="tile"><div class="k">네이버 검색 점유율(4주 평균)</div><div class="v">${fmt(last4, 1)}%</div><div class="d">직전 4주 ${fmt(prev4, 1)}% · 경쟁 4곳 대비</div></div>
-    <div class="tile"><div class="k">가장 많이 나온 연상(지난주)</div><div class="v" style="font-size:1.2rem">${top ? esc(top.metric.replace("assoc_", "")) + " " + fmt(top.value) + "건" : "—"}</div><div class="d">${lastP ? "반대 연상 " + fmt(sum(neg.filter(m => m.period === lastP).map(m => +m.value))) + "건" : "월요일 루틴부터 쌓입니다"}</div></div>
+    <div class="tile"><div class="k">지난주 가장 많이 나온 브랜드 이미지</div><div class="v" style="font-size:1.2rem">${top ? esc(top.metric.replace("assoc_", "")) + " " + fmt(top.value) + "건" : "—"}</div><div class="d">${lastP ? "반대 연상 " + fmt(sum(neg.filter(m => m.period === lastP).map(m => +m.value))) + "건" : "월요일 루틴부터 쌓입니다"}</div></div>
     <div class="tile"><div class="k">브랜드 체크 통과율</div><div class="v">${cons ? fmt(cons.value) + "%" : "—"}</div><div class="d">${cons ? md(cons.period) + " 주 기획안" : "수요일 루틴부터 쌓입니다"}</div></div>
   </div>
   <div class="card" data-title="리얼아카데미 검색 점유율"><h3>리얼아카데미 검색 점유율</h3><p class="note">리얼아카데미·꾸그·잉글리시에그·밀크T초등·엘리하이 검색량 합에서 우리 비율. 주 단위, 네이버 데이터랩.</p></div>
@@ -167,7 +189,7 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   lineChart(c2, names.map((n, i) => ({ name: n, color: cols[i], pts: metrics.filter(m => m.metric === "naver_search_ratio" && m.subject === n).map(m => [m.period, +m.value]) })), { yMax: 100, height: 260 });
 }
 
-/* 인스타 성과 */
+/* 인스타 대시보드 */
 {
   const P = app.querySelector("#p-insta");
   const rows = posts.map(p => { const m = p.metrics || {}; return { ...p, m, saveRate: m.reach ? m.saves / m.reach * 100 : null }; });
@@ -176,8 +198,28 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   const weeks = {};
   rows.forEach(r => { const w = weekOf(r.posted_date); (weeks[w] ||= []).push(r); });
   const wk = Object.keys(weeks).sort();
+  const totals = [
+    ["views", "조회"], ["reach", "도달"], ["saves", "저장"], ["shares", "공유"],
+    ["comments", "댓글"], ["likes", "좋아요"], ["follows", "팔로우"], ["profile_visits", "프로필 방문"]
+  ];
+  const totalValue = (list, field) => {
+    const values = list.map(r => r.m[field]).filter(Number.isFinite);
+    return values.length ? sum(values) : null;
+  };
+  const percent = (value, digits) => value == null ? "—" : fmt(value, digits) + "%";
+  const totalCells = list => {
+    const measured = list.filter(r => Number.isFinite(r.m.saves) && Number.isFinite(r.m.reach) && r.m.reach > 0);
+    const saveRate = measured.length ? totalValue(measured, "saves") / totalValue(measured, "reach") * 100 : null;
+    const nonfollower = avg(list.map(r => r.m.nonfollower_pct).filter(Number.isFinite));
+    return `<td>${fmt(list.length)}</td>` + totals.map(([field]) => {
+      const value = `<td>${fmt(totalValue(list, field))}</td>`;
+      if (field === "reach") return value + `<td>${percent(nonfollower, 1)}</td>`;
+      if (field === "saves") return value + `<td>${percent(saveRate, 2)}</td>`;
+      return value;
+    }).join("");
+  };
   P.innerHTML = `
-  <p class="note">갤럭시 인스타 앱 인사이트에서 매주 월요일 자동 수집. 숫자는 수집한 날 기준 누적값입니다.</p>
+  <p class="note">게시물별 수치는 마지막 수집일 기준입니다.</p>
   <div class="tiles">
     <div class="tile"><div class="k">최근 4주 게시물</div><div class="v">${r4.length}</div><div class="d">개</div></div>
     <div class="tile"><div class="k">평균 도달(조회한 사람)</div><div class="v">${fmt(avg(r4.map(r => r.m.reach)))}</div><div class="d">게시물당</div></div>
@@ -187,6 +229,19 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   </div>
   <div class="card" data-title="주별 평균 비팔로워 비율"><h3>주별 평균 비팔로워 비율</h3></div>
   <div class="card" data-title="주별 평균 저장률"><h3>주별 평균 저장률</h3></div>
+  <section class="weekly-summary" aria-labelledby="instagram-week-title">
+    <h2 id="instagram-week-title">주별 누적</h2>
+    <p class="note">월~일 게시물 기준. 도달은 게시물별 합계이며 중복이 포함됩니다. 비팔로워는 게시물 평균, 저장률은 확인된 저장 합계 ÷ 도달 합계입니다.</p>
+    <div class="tablewrap" role="region" aria-labelledby="instagram-week-title" tabindex="0">
+      <table aria-labelledby="instagram-week-title"><thead><tr>
+        <th scope="col">주간</th><th scope="col">게시물</th><th scope="col">조회</th><th scope="col">도달</th>
+        <th scope="col">비팔로워 평균</th><th scope="col">저장</th><th scope="col">저장률</th><th scope="col">공유</th>
+        <th scope="col">댓글</th><th scope="col">좋아요</th><th scope="col">팔로우</th><th scope="col">프로필 방문</th>
+      </tr></thead><tbody>
+        ${[...wk].reverse().map(w => `<tr><th scope="row"><time datetime="${w}">${calendarLabel(w)}</time>–${calendarLabel(shiftDate(w, 6))}</th>${totalCells(weeks[w])}</tr>`).join("") || '<tr><td class="l empty" colspan="12">아직 수집된 게시물이 없습니다.</td></tr>'}
+      </tbody><tfoot><tr><th scope="row">전체 합계</th>${totalCells(rows)}</tr></tfoot></table>
+    </div>
+  </section>
   <h2>게시물별</h2><p class="note">열 제목을 누르면 정렬됩니다.</p>
   <div class="tablewrap"><table><thead><tr>
     <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="views">조회</th><th data-k="reach">도달</th>
@@ -195,15 +250,15 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
   const [c1, c2] = P.querySelectorAll(".card");
   lineChart(c1, [{ name: "비팔로워", color: "var(--s1)", pts: wk.map(w => [w, avg(weeks[w].map(r => r.m.nonfollower_pct))]).filter(p => p[1] != null) }], { yFmt: v => fmt(v, 0) + "%" });
   lineChart(c2, [{ name: "저장률", color: "var(--accent,#006b40)", pts: wk.map(w => [w, avg(weeks[w].map(r => r.saveRate))]).filter(p => p[1] != null) }], { yFmt: v => fmt(v, 2) + "%" });
-  const tb = P.querySelector("tbody"); let key = "posted_date", dir = -1;
+  const tb = P.querySelector("th[data-k=posted_date]").closest("table").tBodies[0]; let key = "posted_date", dir = -1;
   const val = (r, k) => k === "posted_date" || k === "title" ? r[k] : k === "saveRate" ? r.saveRate : r.m[k];
   const draw = () => {
     const s = [...rows].sort((a, b) => { const x = val(a, key), y = val(b, key); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir; });
-    tb.innerHTML = s.map(r => `<tr><td>${md(r.posted_date)}</td><td class="l">${esc(r.title)}${r.m.type ? `<span class="tag">${{ carousel: "카드", photo: "사진", video: "영상", clips: "릴스", reel: "릴스" }[r.m.type] || esc(r.m.type)}</span>` : ""}${r.bucket ? `<span class="tag">${esc(r.bucket)}</span>` : ""}</td>
+    tb.innerHTML = s.map(r => `<tr><td>${calendarLabel(r.posted_date)}</td><td class="l">${esc(r.title)}${r.m.type ? `<span class="tag">${{ carousel: "카드", photo: "사진", video: "영상", clips: "릴스", reel: "릴스" }[r.m.type] || esc(r.m.type)}</span>` : ""}${r.bucket ? `<span class="tag">${esc(r.bucket)}</span>` : ""}</td>
       <td>${fmt(r.m.views)}</td><td>${fmt(r.m.reach)}</td><td>${fmt(r.m.nonfollower_pct, 1)}</td><td>${fmt(r.m.saves)}</td><td>${fmt(r.saveRate, 2)}%</td>
       <td>${fmt(r.m.shares)}</td><td>${fmt(r.m.comments)}</td><td>${fmt(r.m.likes)}</td><td>${fmt(r.m.follows)}</td><td>${fmt(r.m.profile_visits)}</td></tr>`).join("") || `<tr><td colspan="12" class="l empty">아직 수집된 게시물이 없습니다.</td></tr>`;
   };
-  P.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; draw(); });
+  tb.closest("table").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; draw(); });
   draw();
 }
 
@@ -211,14 +266,14 @@ try { const t = localStorage.getItem("data_tab"); if (t) app.querySelector(`nav.
 {
   const P = app.querySelector("#p-learn");
   const st = { active: "확정", watch: "관찰 중" };
-  P.innerHTML = `<p class="note">에이전시가 데이터로 쌓은 학습. 관찰 중은 근거 1건, 확정은 같은 방향 2건 이상.</p><ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">아직 없습니다.</li>`}</ul>`;
+  P.innerHTML = `<p class="note">같은 결과가 두 번 이상 나오면 확정으로 표시합니다.</p><ul class="list">${learnings.map(l => `<li>${esc(l.learning)}<span class="tag">${st[l.status] || l.status}</span>${l.applies_to ? `<span class="tag">${esc(l.applies_to)}</span>` : ""}<small>${esc(l.evidence || "")}</small></li>`).join("") || `<li class="empty">아직 없습니다.</li>`}</ul>`;
 }
 
 /* 경쟁사 */
 {
   const P = app.querySelector("#p-comp");
   const w = watch.filter(x => x.kind === "competitor" && x.metrics?.outlier).sort((a, b) => b.metrics.outlier - a.metrics.outlier).slice(0, 15);
-  P.innerHTML = `<p class="note">최근 2주 수집분 중 채널 평소(60일 중앙값) 대비 조회가 많이 나온 콘텐츠. 코덱스가 매주 금요일 수집.</p>
+  P.innerHTML = `<p class="note">최근 2주간 수집한 콘텐츠 중 채널의 평소 조회수(최근 60일 중앙값)보다 많이 본 콘텐츠입니다.</p>
   <div class="tablewrap"><table><thead><tr><th class="l">콘텐츠</th><th>브랜드</th><th>형식</th><th>조회</th><th>평소 대비</th><th>업로드</th></tr></thead><tbody>
   ${w.map(x => `<tr><td class="l">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.title)}</a>` : esc(x.title)}</td><td>${esc(x.brand)}</td><td>${esc(x.format || "")}</td><td>${fmt(x.metrics.views)}</td><td>${fmt(x.metrics.outlier, 1)}배</td><td>${x.published_at ? md(x.published_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="l empty">최근 2주 수집분이 없습니다.</td></tr>`}
   </tbody></table></div>`;

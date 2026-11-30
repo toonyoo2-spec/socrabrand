@@ -173,7 +173,7 @@ iframe.data{width:100%;height:calc(100svh - 170px);min-height:620px;border:0;bor
       <button role="tab" data-t="todo" aria-selected="true">고를 것<span class="n" id="nTodo">0</span></button>
       <button role="tab" data-t="log" aria-selected="false">회의록</button>
       <button role="tab" data-t="q" aria-selected="false">질문<span class="n" id="nQ">0</span></button>
-      <button role="tab" data-t="data" aria-selected="false">데이터</button>
+      <button role="tab" data-t="data" aria-selected="false">대시보드</button>
     </nav>
   </div></header>
   <main>
@@ -249,7 +249,7 @@ function renderAll(){ renderTodo(); renderLog(); renderQ(); }
 function tab(t){
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
   ["todo","log","q","data"].forEach(x => $("#t-" + x).classList.toggle("hide", x !== t));
-  if (t === "data" && !$("#t-data").innerHTML) $("#t-data").innerHTML = `<iframe class="data" src="data.html" title="데이터"></iframe>`;
+  if (t === "data" && !$("#t-data").innerHTML) $("#t-data").innerHTML = `<iframe class="data" src="data.html" title="대시보드"></iframe>`;
   history.replaceState(null, "", "#" + t); window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => tab(b.dataset.t));
