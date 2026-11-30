@@ -208,7 +208,7 @@
     $("selAll").checked = !!ids.length && nSel === ids.length; $("selAll").indeterminate = nSel > 0 && nSel < ids.length;
     var allSel = Object.keys(picked).length;
     /* 아래 막대는 늘 보여 준다. 아무도 안 골랐으면 흐리게 두고 무엇을 하면 되는지 적는다 (KWAN 11/30) */
-    $("bulkBar").classList.toggle("empty", !allSel); $("bulkN").textContent = allSel ? allSel + "명 고름" : "왼쪽 네모를 체크하면 여러 명을 한 번에 처리해요";
+    $("bulkBar").classList.toggle("empty", !allSel); $("bulkN").textContent = allSel ? allSel + "명 고름" : "학생 왼쪽 네모를 체크하면 검수·다시 만들기·내보내기·삭제를 한 번에 할 수 있어요";
     document.querySelectorAll("#bulkBar [data-bulk]").forEach(function (b) { b.disabled = !allSel; });
     var nDone = reports.filter(function (x) { return x.reviewed_at && x.status === "ready"; }).length;
     $("expDone").disabled = !nDone || exporting; $("expDone").textContent = nDone ? "검수 완료 " + nDone + "명 HTML 내보내기" : "검수 완료 학생 HTML 내보내기";
@@ -221,7 +221,7 @@
     var x = byId(current.id) || current, c = changeOf(x); s.hidden = false;
     $("rvChg").innerHTML = '<i class="c-' + c.k + '"></i>' + esc(CHN[c.k]) + " · " + esc(c.note);
     var rb = $("reviewBtn"); rb.hidden = x.status !== "ready";
-    rb.setAttribute("aria-pressed", String(!!x.reviewed_at)); rb.querySelector("span").textContent = x.reviewed_at ? "검수 완료됨" : "검수 완료로 표시";
+    rb.setAttribute("aria-pressed", String(!!x.reviewed_at)); rb.querySelector("span").textContent = x.reviewed_at ? "검수 완료됨 (누르면 취소)" : "검수 완료로 표시";
     rb.title = x.reviewed_at ? (x.reviewed_by_name || "") + " " + fmt(x.reviewed_at) + " · 누르면 검수 전으로 돌려요" : "단축키 E";
     var L = shown(), i = L.map(function (y) { return y.id; }).indexOf(x.id);
     $("nextBtn").hidden = !L.length || (i >= 0 && i === L.length - 1);
@@ -447,7 +447,7 @@
   try { var sd = localStorage.getItem("gv_dev"); if (DEV[sd]) dev = sd; } catch (e) {}
   function fitPhone() {
     var w = $("reportWrap"); if (!w) return; var d = DEV[dev], lab = document.querySelector("#reportWrap .frame-label"), bar = document.querySelector(".dev-bar");
-    var st = $("rvStrip"), top = (bar ? bar.offsetHeight + 10 : 0) + (lab ? lab.offsetHeight + 12 : 0) + (st && !st.hidden ? st.offsetHeight + 12 : 0) + 48, z = Math.min(1, Math.max(.55, (window.innerHeight - top - 24) / d[1]));
+    var st = $("rvStrip"), top = (bar ? bar.offsetHeight + 10 : 0) + (lab ? lab.offsetHeight + 12 : 0) + (st && !st.hidden && getComputedStyle(st).position !== "absolute" ? st.offsetHeight + 12 : 0) + 48, z = Math.min(1, Math.max(.55, (window.innerHeight - top - 24) / d[1]));
     w.style.setProperty("--pw", d[0] + "px"); w.style.setProperty("--ph", d[1] + "px"); w.style.setProperty("--pz", z.toFixed(3)); w.style.setProperty("--pwz", Math.round(d[0] * z) + "px");
     document.querySelectorAll(".dev-bar [data-dev]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-dev") === dev)); });
   }

@@ -1137,6 +1137,37 @@ body:has(.vb)::before{background:#E9F4EE}
 .rv-fb b{font-variant-numeric:tabular-nums;margin-left:2px}
 @media (min-width:1180px){#reportWrap .rv-strip{margin:0 0 12px}}
 .pv .rv-strip{display:none!important}
+/* 11/30 정리: 학생별 버튼은 휴대폰 옆 세로 칸, 관리판은 더 간결하게 */
+@media (min-width:1180px){
+  #reportWrap:not([hidden]){grid-template-columns:minmax(520px,640px) var(--pwz,402px) 232px}
+  .center{position:relative}
+  #reportWrap .rv-strip{position:absolute;top:0;left:calc(100% + 24px);width:232px;margin:0;flex-direction:column;align-items:stretch;gap:12px;padding:16px;border-radius:16px;box-shadow:0 1px 2px rgba(20,23,26,.06),0 8px 24px -16px rgba(20,23,26,.25)}
+  #reportWrap .rv-chg{padding:0;font-size:13px;line-height:1.55}
+  #reportWrap .rv-acts{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #reportWrap .rv-acts>button{justify-content:flex-start;min-height:40px;padding:0 12px!important;border-radius:10px;font-size:13px}
+  #reportWrap .rv-acts .rv-btn{justify-content:center;min-height:44px;font-size:14px}
+  #reportWrap .rv-acts .rv-next{order:1;justify-content:center;margin:0;background:var(--ink);color:#fff}
+  #reportWrap .rv-acts .rv-next:hover{background:#2A3330}
+  #reportWrap .rv-acts .rv-sub{order:2;background:none;box-shadow:inset 0 0 0 1px var(--line)}
+  #reportWrap .rv-acts .rv-sub:hover{background:var(--ground)}
+  #reportWrap .rv-acts .rv-sub[data-open]{order:2}
+  #reportWrap .rv-acts #refreshOne{order:3}
+  #reportWrap .rv-acts #deleteOne{order:4;box-shadow:none;color:#C2410C}
+  #reportWrap .rv-strip::before{content:"이 학생";font:800 11.5px var(--font);color:var(--sub);letter-spacing:.02em}
+}
+/* 관리판 머리: 검수 진행과 내보내기를 한 줄로 */
+.mg-prog > div:first-child{align-items:center}
+.mg-prog b{font-size:22px}
+.mg-prog span{font-size:13px}
+.mg-bar{height:4px}
+/* 묶음 설명은 상자 없이 작은 글씨로 */
+.rgrp-d{margin:-4px 10px 6px 26px;padding:0;background:none;font:600 12px/1.5 var(--font);color:var(--sub)}
+.rgrp-h{padding:12px 10px 6px}
+/* 아래 막대: 아무도 안 골랐을 때는 설명 한 줄만 */
+.mbulk.empty{padding:10px 14px;justify-content:center}
+.mbulk.empty > span{display:none}
+.mbulk.empty > b{flex:none;font:600 12.5px var(--font);text-align:center}
+
 .rv-acts{flex:1 1 100%!important;margin-left:0!important;flex-wrap:wrap;justify-content:flex-start;row-gap:6px;gap:4px}
 .rv-acts>button{padding:0 9px!important}
 .rv-acts .rv-next{margin-left:auto}
@@ -1248,7 +1279,7 @@ body:has(.vb)::before{background:#E9F4EE}
   <div class="center">
     <div class="dev-bar" role="group" aria-label="미리보기 기기"><button type="button" data-dev="iphone" aria-pressed="true">아이폰 17</button><button type="button" data-dev="galaxy" aria-pressed="false">갤럭시 S26</button></div>
     <div class="frame-label"><span><b id="barTitle">GV 라이팅 리포트</b></span><span class="bar-actions"><button type="button" class="bar-btn only-narrow" data-open="listPanel">학생 목록</button><button type="button" class="bar-btn" id="parentBtn">학부모 보기</button><button type="button" class="bar-btn" id="logoutBtn">로그아웃</button></span></div>
-    <div class="rv-strip" id="rvStrip" hidden><span class="rv-chg" id="rvChg"></span><span class="rv-acts"><button type="button" class="rv-btn" id="reviewBtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 8.2l2 2 3.6-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>검수 완료로 표시</span></button><button type="button" class="rv-sub" data-open="fbPanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>의견 <b id="stripFb">0</b></span></button><button type="button" class="rv-sub" id="refreshOne" title="리대시 최신 데이터로 다시 만들어요. 리대시가 바뀌었을 때 눌러 주세요"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>다시 만들기</span></button><button type="button" class="rv-sub danger" id="deleteOne"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>삭제</span></button><button type="button" class="rv-next" id="nextBtn"><span>다음</span> →</button></span></div>
+    <div class="rv-strip" id="rvStrip" hidden><span class="rv-chg" id="rvChg"></span><span class="rv-acts"><button type="button" class="rv-btn" id="reviewBtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 8.2l2 2 3.6-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>검수 완료로 표시</span></button><button type="button" class="rv-sub" data-open="fbPanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>의견 <b id="stripFb">0</b></span></button><button type="button" class="rv-sub" id="refreshOne" title="리대시 최신 데이터로 다시 만들어요. 리대시가 바뀌었을 때 눌러 주세요"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>리대시로 다시 만들기</span></button><button type="button" class="rv-sub danger" id="deleteOne"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>리포트 삭제</span></button><button type="button" class="rv-next" id="nextBtn"><span>다음 학생</span> →</button></span></div>
     <button type="button" class="pv-exit" id="pvExit" hidden>검토 화면으로</button>
     <div id="report"></div>
   </div>
@@ -1276,6 +1307,6 @@ body:has(.vb)::before{background:#E9F4EE}
 
 <script src="curriculum.js?v=1127n"></script>
 <script src="render.js?v=1130k"></script>
-<script src="app.js?v=1130zz"></script>
+<script src="app.js?v=1201a"></script>
 </body>
 </html>
