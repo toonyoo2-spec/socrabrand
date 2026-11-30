@@ -388,7 +388,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
 @media(max-width:1023px){.lx-submenu{position:absolute;top:100%;right:0;min-width:190px;z-index:50;background:#fff;border:1px solid #dbe5df;border-radius:12px;margin:4px 0 0;padding:8px;box-shadow:0 8px 24px #153a2414}.main-menu-wrapper{overflow:visible}.main-menu-container{overflow:visible}}
 </style>
     <link rel="stylesheet" href="brand-tone.css?v=20261015-1">
-<link rel="stylesheet" href="/sidebar-toggle.css?v=20261016-2"><script type="module" src="/sidebar-toggle.mjs?v=20261016-2"></script><link rel="stylesheet" href="/page-consistency.css?v=20261016-1"><script type="module" src="/archive-page-layout.mjs?v=20261016-1"></script><link rel="stylesheet" href="./resource-library.css?v=20261030-2">
+<link rel="stylesheet" href="/sidebar-toggle.css?v=20261016-2"><script type="module" src="/sidebar-toggle.mjs?v=20261016-2"></script><link rel="stylesheet" href="/page-consistency.css?v=20261016-1"><script type="module" src="/archive-page-layout.mjs?v=20261016-1"></script>
 </head>
 <body>
     <!-- 1. 로그인 스크린 -->
@@ -422,7 +422,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             <div class="main-menu-container grid-layout-align">
                 <a href="#archive" class="main-menu-tab active">아카이브</a>
                 <a href="#creative-six" class="main-menu-tab" id="creativeOfficeTab" style="display:none">에이전시</a>
-                <a href="#skills" class="main-menu-tab" id="resourceLibraryTab" style="display:none">스킬</a>
                 <a href="data.html" class="main-menu-tab" id="dataTab" style="display:none">대시보드</a>
                 <a href="agency.html" class="main-menu-tab" id="agencyPageTab" style="display:none">에이전시</a>
                 <a href="#kwan-studio" class="main-menu-tab" id="kwanStudioTab" style="display:none">Kwan Studio</a>
@@ -485,7 +484,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             &nbsp;·&nbsp;
             <span id="logoutBtn" style="cursor:pointer; text-decoration:underline; color:var(--text-secondary);" onclick="handleLogout()">로그아웃</span>
         </footer>
-        <main id="resourceLibraryContainer" class="grid-layout-align" style="display:none"></main>
         <main id="kwanStudioContainer" class="grid-layout-align" style="display:none"></main>
         <main id="creativeOfficeContainer" class="grid-layout-align" style="display:none"><div id="creativeOfficeChatBar" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:12px;background:#fffdf7;border:1px solid #e6ddd0;border-radius:12px"><span style="font-size:13px;color:#625c4f">오피스에서 요청을 복사한 뒤 기존 채팅에 붙여 넣고 보내세요.</span><a id="creativeOfficeOpenChat" href="codex://threads/01a14405-d55c-7f92-992a-837898331f6e" style="padding:10px 14px;border:1px solid #b9c9ba;border-radius:8px;background:#eef4ed;color:#35573a;font-size:13px;text-decoration:none">이 Codex 채팅 열기 ↗</a><button id="creativeOfficeRetry" type="button" onclick="retryCreativeOffice()" style="padding:10px 14px;border:1px solid #d8ccba;border-radius:8px;background:#fff;color:#625c4f;font-size:13px;cursor:pointer">오피스 다시 불러오기</button><a href="creative-office.html?v=20261025-agency10" target="_blank" rel="noopener noreferrer" style="font-size:13px;color:#35573a">에이전시 새탭 열기 ↗</a></div><iframe id="creativeOfficeFrame" title="KWAN 에이전시 · 10명" style="width:100%;height:100svh;min-height:760px;border:0;border-radius:20px" sandbox="allow-scripts allow-same-origin"></iframe></main>
         <!-- 모달 모음 -->
@@ -791,22 +789,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         let currentUserName = localStorage.getItem(USER_NAME_KEY) || null;
         let visibleTabs = JSON.parse(localStorage.getItem(VISIBLE_TABS_KEY) || '["archive","library"]');
         let isAdmin = !!(adminToken && Number(localStorage.getItem(ADMIN_EXP_KEY)) > Date.now() && userRole === 'editor');
-        let resourceLibraryCleanup = null;
-        let resourceLibraryClient = null;
-        async function showResourceLibrary(){
-            const root=document.getElementById("resourceLibraryContainer");
-            resourceLibraryCleanup?.();resourceLibraryCleanup=null;
-            root.replaceChildren();
-            try{
-                const {createResourceClient,mountResourceLibrary}=await import("./resource-library.mjs?v=20261030-2");
-                if(currentMainTab!=="skills"||!creativeOwner)return;
-                const client=createResourceClient({url:SUPABASE_URL,anonKey:SUPABASE_ANON_KEY,getToken:()=>adminToken});
-                resourceLibraryClient=client;
-                const cleanup=await mountResourceLibrary(root,{client});
-                if(currentMainTab!=="skills"||!creativeOwner){cleanup();return;}
-                resourceLibraryCleanup=cleanup;
-            }catch{root.textContent="자료를 열지 못했습니다. 잠시 후 다시 시도해 주세요.";}
-        }
         let kwanStudioCleanup=null,kwanStudioEpoch=0;
         function disposeKwanStudio(){kwanStudioEpoch++;kwanStudioCleanup?.();kwanStudioCleanup=null;document.getElementById('kwanStudioContainer')?.replaceChildren();}
         async function showKwanStudio(){
@@ -857,10 +839,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         let sessionRefreshTimerId = null;
         function clearSessionState() {
             disposeKwanStudio();const studioTab=document.getElementById("kwanStudioTab");if(studioTab)studioTab.style.display="none";
-            resourceLibraryClient?.invalidate();
-            resourceLibraryCleanup?.();resourceLibraryCleanup=null;
-            document.getElementById("resourceLibraryContainer")?.replaceChildren();
-            const resourceTab=document.getElementById("resourceLibraryTab");if(resourceTab)resourceTab.style.display="none";
             creativeOwner=false;
             creativeOfficeRetryRequested=false;
             const officeRetryButton=document.getElementById('creativeOfficeRetry');
@@ -1127,7 +1105,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             document.getElementById("kwanStudioTab").style.display="none"; // 메뉴에서 숨김(2026-11-16 요청)
             document.getElementById('creativeOfficeTab').style.display='none'; // 메뉴에서 숨김(2026-11-16 요청)
             document.getElementById('creativeOfficeChatBar').style.display=creativeOwner?'flex':'none';
-            document.getElementById('resourceLibraryTab').style.display=creativeOwner?'inline-block':'none';
             document.getElementById('dataTab').style.display=creativeOwner?'inline-block':'none'; // 데이터 탭(2026-11-16 KWAN)
             document.getElementById('agencyPageTab').style.display=creativeOwner?'inline-block':'none'; // 에이전시 회의 페이지(2026-11-16 KWAN)
             const addProjBtn = document.getElementById('btnAddProject');
@@ -1160,7 +1137,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         }
         function canSeeTab(tabName) {
             if(tabName === 'kwan-studio') return creativeOwner === true;
-            if(tabName === 'skills') return creativeOwner === true;
+            if(tabName === 'skills') return false;
             if(tabName === 'creative-six' || tabName === 'agency') return creativeOwner === true;
             // 편집 권한(KWAN) 계정은 나머지 탭을 모두 본다
             if (tabName === 'lecture/math') return visibleTabs.includes('lecture/math') || mathAvailable;
@@ -1210,9 +1187,8 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             }
             if(tabName!=='kwan-studio')disposeKwanStudio();
             currentMainTab = tabName;
-            if(tabName!=='skills'){resourceLibraryClient?.invalidate();resourceLibraryCleanup?.();resourceLibraryCleanup=null;document.getElementById('resourceLibraryContainer')?.replaceChildren();}
             // Brand-team polish is disabled for LX routes.
-            document.getElementById('appContainer').classList.toggle('brand-tone', ['archive', 'library', 'reference', 'automation', 'skills'].includes(tabName));
+            document.getElementById('appContainer').classList.toggle('brand-tone', ['archive', 'library', 'reference', 'automation'].includes(tabName));
             const tabs = document.querySelectorAll('.main-menu-tab');
             tabs.forEach(tab => tab.classList.remove('active'));
             const activeTab = document.querySelector(`a[href="#${tabName}"]`);
@@ -1235,8 +1211,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             if (lectureContainer) lectureContainer.style.display = 'none';
             const officeContainer=document.getElementById('creativeOfficeContainer');
             if(officeContainer)officeContainer.style.display='none';
-            const resourceContainer=document.getElementById('resourceLibraryContainer');
-            if(resourceContainer)resourceContainer.style.display='none';
             const studioContainer=document.getElementById('kwanStudioContainer');if(studioContainer)studioContainer.style.display='none';
             // 2) 선택된 컨테이너 보여주기
             if(tabName === 'kwan-studio' && creativeOwner){
@@ -1259,13 +1233,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                     fresh.src='creative-office.html?v=20261025-agency10';
                     frame.replaceWith(fresh);
                 }
-            } else if (tabName === 'skills' && creativeOwner) {
-                resourceContainer.style.display='block';
-                if(navBarWrapper)navBarWrapper.style.display='none';
-                if(addProjBtn)addProjBtn.style.display='none';
-                if(libraryHeaderAdmin)libraryHeaderAdmin.style.display='none';
-                if(btnAdminReference)btnAdminReference.style.display='none';
-                showResourceLibrary();
             } else if (tabName === 'archive') {
                 if (archiveContainer) archiveContainer.style.display = 'block';
                 if (navBarWrapper) navBarWrapper.style.display = 'block';
