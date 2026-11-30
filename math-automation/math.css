@@ -445,3 +445,13 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 .slot-with-handle { position:relative; }
 #question-slots .slot-with-handle label { padding-left:29px; }
 #question-slots .slot-handle { position:absolute; left:3px; top:50%; transform:translateY(-50%); padding:2px; min-width:21px; min-height:28px; cursor:grab; color:var(--muted); border:0; background:transparent; }
+
+#practice-editor { min-width:0; align-self:start; padding:clamp(12px,2vw,24px); border:1px solid var(--line,#cddbd3); border-radius:12px; }
+#practice-editor form { display:grid; gap:14px; }
+#practice-editor label { display:grid; gap:5px; min-width:0; }
+#practice-editor :is(input,textarea,select) { width:100%; box-sizing:border-box; }
+#practice-editor textarea { min-height:6em; resize:vertical; }
+.practice-fields { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.practice-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.practice-actions .delete-question { color:#963723; }
+@media(max-width:600px){.practice-fields { grid-template-columns:1fr; }}

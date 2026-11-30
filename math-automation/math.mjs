@@ -781,6 +781,7 @@ function stageTitle(mode) {
 }
 
 function renderQuizStage(mode) {
+  closePracticeEditor();
   $('teacher-section').hidden = mode !== 'teacher';
   $('resource-stage').hidden = mode === 'teacher';
   $('quiz-heading').textContent = stageTitle(mode);
@@ -1166,6 +1167,7 @@ async function savePick(slot, value, select, mode, canUndo = true) {
     }
     state.edited = true;
     if (mode) {
+      if(mode==='practice'){practiceDrafts.delete(practiceKey(slot));closePracticeEditor();}
       const edits = state.stageEdits.get(mode);
       if (question && result[0].quiz_override) edits.set(slot, result[0].quiz_override);
       else edits.delete(slot);
@@ -2211,53 +2213,103 @@ if (location.hash === '#usage') void openUsageGuide();
 
 void loadSite();
 
+const practiceDrafts = new Map();
+function practiceKey(slot) {
+  return JSON.stringify([state.account,currentCourse().id,currentLesson().lesson,slot]);
+}
+
+function closePracticeEditor() {
+  const editor = $('practice-editor');
+  editor.replaceChildren();
+  editor.hidden = true;
+  $('stage-reader').hidden = false;
+}
+
 function practiceControl(bookControl,slot,saved) {
-  const panel=element('div',undefined,'stage-pick');
-  const open=element('button',saved?'직접 출제 수정':'직접 출제');
-  open.type='button'; open.disabled=!state.composer;
-  panel.append(bookControl,open);
-  if(saved) {
-    panel.append(element('p',(saved.source ? saved.source+' · ' : '')+saved.prompt));
-    if(state.composer){
-      const clear=element('button','직접 출제 문항 비우기');clear.type='button';
-      clear.onclick=()=>savePick(slot,'',bookControl.querySelector('select'),'practice');panel.append(clear);
-    }
+  const panel = element('div',undefined,'stage-pick');
+  panel.append(bookControl);
+  if(saved) panel.append(element('p',[saved.source,saved.prompt].filter(Boolean).join(' · ')));
+  if(!state.composer) return panel;
+  const actions = element('div',undefined,'practice-actions');
+  const open = element('button',saved?'직접 출제 수정':'직접 출제');
+  open.type='button';
+  open.onclick=()=>openPracticeEditor(slot,saved);
+  actions.append(open);
+  if(state.stagePicks.get('practice').has(slot)){
+    const remove=element('button','삭제','delete-question');
+    remove.type='button';remove.setAttribute('aria-label',slot+'번 문항 삭제');
+    remove.onclick=()=>{
+      const yes=element('button','삭제 확인','delete-question'),no=element('button','취소');
+      yes.type=no.type='button';
+      yes.onclick=()=>{void savePick(slot,'',bookControl.querySelector('select'),'practice');};
+      no.onclick=()=>actions.replaceChildren(open,remove);
+      actions.replaceChildren(element('span',slot+'번을 삭제할까요?'),yes,no);
+      yes.focus();
+    };
+    actions.append(remove);
   }
-  open.onclick=()=>{
-    const dialog=element('dialog'), form=element('form'), message=element('p');
-    const type=element('select'); options(type,[['choice','5지선다'],['short','단답형']],saved?.kind);
-    const field=(name,input,value)=>{
-      const label=element('label',name);input.value=value??'';label.append(input);form.append(label);return input;
-    };
-    form.append(element('h3','실력탄탄 '+slot+'번 직접 출제'));
-    field('문제 유형',type,saved?.kind??'choice');
-    const prompt=field('문제',element('textarea'),saved?.prompt);
-    prompt.required=true;prompt.maxLength=2000;
-    const choices=Array.from({length:5},(_,i)=>field('보기 '+(i+1),element('input'),saved?.choices?.split('\n')[i]));
-    const answer=field('정답',element('input'),saved?.answer);
-    answer.required=true;answer.maxLength=100;
-    const source=field('문제 출처 (선택)',element('input'),saved?.source);source.maxLength=150;
-    const toggle=()=>{for(const input of choices){input.parentNode.hidden=type.value!=='choice';input.required=!input.parentNode.hidden;}answer.placeholder=type.value==='choice'?'1~5 중 정답 번호':'단답형 정답';};
-    type.onchange=toggle;toggle();
-    const submit=element('button','이 자리에 저장'),cancel=element('button','닫기');cancel.type='button';cancel.onclick=()=>dialog.close();
-    form.append(message,submit,cancel);dialog.append(form);document.body.append(dialog);
-    dialog.onclose=()=>dialog.remove();dialog.showModal();
-    form.onsubmit=async event=>{
-      event.preventDefault();const kind=type.value;
-      const quiz={kind,prompt:numericTimes(prompt.value.trim()),source:source.value.trim(),answer:numericTimes(answer.value.trim()),choices:kind==='choice'?choices.map(i=>numericTimes(i.value.trim())).join('\n'):''};
-      if(!quiz.prompt || !quiz.answer || (kind==='choice' && (!/^[1-5]$/.test(quiz.answer)||choices.some(i=>!i.value.trim())))){message.textContent='문제, 보기와 정답을 확인해 주세요.';return;}
-      submit.disabled=true;
-      try{
-        const key={...context(),stage_mode:'eq.practice',slot:'eq.'+slot};
-        const body={question_id:null,custom_quiz:quiz};
-        const rows=state.stagePicks.get('practice').has(slot)?await table(resourceSelections,key,'PATCH',body):await table(resourceSelections,{},'POST',{...body,course_id:currentCourse().id,lesson:currentLesson().lesson,stage_mode:'practice',slot});
-        if(!rows.length)throw Error('저장 권한을 확인해 주세요.');
-        state.stagePicks.get('practice').set(slot,null);state.stageEdits.get('practice').set(slot,quiz);
-        dialog.close();renderStagePicks();renderSubmission();$('stage-status').textContent=slot+'번 직접 출제 문항을 저장했습니다.';
-      }catch(e){message.textContent=e.message;submit.disabled=false;}
-    };
-  };
+  panel.append(actions);
   return panel;
+}
+
+function openPracticeEditor(slot,saved) {
+  const key=practiceKey(slot), draft=practiceDrafts.get(key) ?? saved ?? {};
+  const host=$('practice-editor'),form=element('form'),message=element('p');
+  const field=(group,name,input,value)=>{
+    const label=element('label',name);input.value=value??'';label.append(input);group.append(label);return input;
+  };
+  form.append(element('h3','실력탄탄 '+slot+'번 직접 출제'));
+  const type=element('select');
+  options(type,[['choice','5지선다'],['short','단답형']],draft.kind);
+  field(form,'문제 유형',type,draft.kind??'choice');
+  const prompt=field(form,'문제',element('textarea'),draft.prompt);prompt.required=true;prompt.maxLength=2000;
+  const list=element('div',undefined,'practice-fields');form.append(list);
+  const choices=Array.from({length:5},(_,i)=>field(list,'보기 '+(i+1),element('input'),draft.choices?.split('\n')[i]));
+  const detail=element('div',undefined,'practice-fields');form.append(detail);
+  const answer=field(detail,'정답',element('input'),draft.answer);
+  const source=field(detail,'문제 출처 (선택)',element('input'),draft.source);
+  answer.required=true;answer.maxLength=100;source.maxLength=150;
+  const value=()=>({kind:type.value,prompt:prompt.value,source:source.value,answer:answer.value,choices:choices.map(i=>i.value).join('\n')});
+  const toggle=()=>{
+    list.hidden=type.value!=='choice';
+    for(const input of choices){input.disabled=list.hidden;input.required=!list.hidden;}
+    answer.placeholder=list.hidden?'단답형 정답':'1~5 중 정답 번호';
+  };
+  type.onchange=()=>{toggle();practiceDrafts.set(key,value());};toggle();
+  form.oninput=()=>practiceDrafts.set(key,value());
+  const actions=element('div',undefined,'practice-actions');
+  const submit=element('button','문항 저장','button primary'),back=element('button','교재 보기');
+  back.type='button';back.onclick=()=>{closePracticeEditor();$('stage-picks').focus();};
+  message.setAttribute('role','status');actions.append(submit,back);form.append(actions,message);
+  host.replaceChildren(form);host.hidden=false;$('stage-reader').hidden=true;
+  prompt.focus();
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(state.busy) return;
+    const quiz=value();
+    for(const name of ['prompt','answer','source']) quiz[name]=quiz[name].trim();
+    quiz.prompt=numericTimes(quiz.prompt);quiz.answer=numericTimes(quiz.answer);
+    quiz.choices=quiz.kind==='choice'?choices.map(i=>numericTimes(i.value.trim())).join('\n'):'';
+    if(!quiz.prompt || !quiz.answer || (quiz.kind==='choice' && (!/^[1-5]$/.test(quiz.answer)||choices.some(i=>!i.value.trim())))){
+      message.textContent='문제, 보기와 정답을 확인해 주세요.';return;
+    }
+    if(quiz.kind==='short'){
+      try{quizPlan(quiz);}catch(error){message.textContent=error.message;return;}
+    }
+    const picks=state.stagePicks.get('practice');
+    const filter={...context(),stage_mode:'eq.practice',slot:'eq.'+slot};
+    if(picks.has(slot))filter.question_id=picks.get(slot)==null?'is.null':'eq.'+picks.get(slot);
+    message.textContent='저장 중…';
+    await withSaving(async()=>{
+      try{
+        const body={question_id:null,custom_quiz:quiz};
+        const rows=picks.has(slot)?await table(resourceSelections,filter,'PATCH',body):await table(resourceSelections,{},'POST',{...body,course_id:currentCourse().id,lesson:currentLesson().lesson,stage_mode:'practice',slot});
+        if(!rows.length)throw Error('다른 곳에서 문항이 변경됐습니다. 회차를 다시 열어 주세요.');
+        picks.set(slot,null);state.stageEdits.get('practice').set(slot,quiz);practiceDrafts.delete(key);
+        closePracticeEditor();renderStagePicks();$('stage-status').textContent=slot+'번 직접 출제 문항을 저장했습니다.';$('stage-picks').focus();
+      }catch(error){message.textContent=error.message;}
+    },'stage-status');
+  };
 }
 
 function homeworkRows(row) {
