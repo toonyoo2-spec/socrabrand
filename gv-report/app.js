@@ -287,7 +287,7 @@
   var exporting = false;
   function loadExport() {
     if (window.gvExport) return Promise.resolve();
-    return new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "export.js?v=1130x"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    return new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "export.js?v=1201c"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   }
   async function runExport(ids) {
     if (exporting) return;

@@ -10,7 +10,8 @@
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Urbanist:wght@700;800;900&display=swap">';
   /* 관리 화면용 휴대폰 틀을 풀고, 의견 남기기 표시를 지운다 */
   var EXTRA_CSS = "body{background:#E9EEEB}" +
-    "#report>.app{width:auto!important;height:auto!important;zoom:1!important;overflow:visible!important;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}" +
+    "body{padding-block:0!important}" +
+    "#report>.app{width:auto!important;height:auto!important;zoom:1!important;overflow:visible!important;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;border-radius:0!important;box-shadow:none!important}" +
     "#report [data-item]{cursor:auto!important}#report [data-item]::after{display:none!important}#report [data-item]:hover{box-shadow:none!important}" +
     "#chatOpen,.test{display:none!important}";
   /* 리포트 안 동작만 담은 작은 스크립트: 탭, 팝업, 레벨 안내, 고정 탭바, 하단 버튼 */
