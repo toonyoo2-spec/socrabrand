@@ -325,6 +325,110 @@ form.add button,.btn{border-radius:8px}
   .mainc{padding:16px 16px 70px}
   .shellmode header.top{flex-direction:column;align-items:flex-start;gap:4px}
 }
+/* 이번 주 정리 (12/1) */
+.brief{display:flex;flex-direction:column;gap:16px}
+.bhero{background:linear-gradient(135deg,#0f2a1e,#14402c);color:#eaf3ee;border-radius:var(--radius);padding:24px 26px 18px;box-shadow:var(--sh)}
+.bhero .be{font-size:.74rem;color:#9fc4b0;font-weight:600;letter-spacing:.02em}
+.bhero h2{font-size:1.6rem;line-height:1.3;font-weight:780;letter-spacing:-.03em;margin:8px 0 4px;color:#fff}
+.bhero .bs{font-size:.98rem;color:#cfe3d7;margin:0 0 18px}
+.bstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bstat>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.bstat b{font-size:1.7rem;font-weight:780;letter-spacing:-.03em;color:#fff}.bstat b i{font-style:normal;font-size:1rem;margin-left:1px}
+.bstat span{font-size:.78rem;font-weight:650;color:#e2eee7}.bstat small{font-size:.72rem;color:#9fc4b0}
+.bstat .gA{box-shadow:inset 3px 0 0 #34c785}.bstat .gC{box-shadow:inset 3px 0 0 #e8836f}
+.bhow{font-size:.72rem;color:#8fb3a0;margin:12px 0 0}
+/* 바꾸는 것 4칸 */
+.sk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.skc{border:1px solid var(--border-color);border-radius:10px;overflow:hidden;background:var(--surface)}
+.skh{display:flex;justify-content:space-between;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--border-color)}
+.skh b{font-size:.95rem}.skh span{font-size:.7rem;color:var(--muted)}
+.skc.stop .skh{background:#fdeceb}.skc.stop .skh b{color:#b42318}
+.skc.change .skh{background:#fdf3df}.skc.change .skh b{color:#9a5b00}
+.skc.keep .skh{background:#e5f4ec}.skc.keep .skh b{color:#0b6b45}
+.skc.start .skh{background:#e6effb}.skc.start .skh b{color:#1f5fae}
+.skc ul{list-style:none;margin:0;padding:4px 12px 10px}
+.skc li{padding:9px 0;border-bottom:1px solid var(--grid)}.skc li:last-child{border-bottom:0}
+.skc li.none{color:var(--muted);font-size:.8rem}
+.skn{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.skn b{font-size:.86rem}
+.skw{font-size:.68rem;font-weight:650;color:var(--text-secondary);background:var(--surface-2);border:1px solid var(--border-color);border-radius:5px;padding:0 5px;white-space:nowrap}
+.skm{font-size:.7rem;color:var(--muted);margin-top:2px}.skm .tA{color:#0b6b45;font-weight:650}.skm .tC{color:#b42318;font-weight:650}
+.skc p{font-size:.76rem;color:var(--text-secondary);margin:4px 0 0;line-height:1.45}
+/* 반응 묶음 */
+.band{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--border-color)}
+.band:first-of-type{border-top:0}
+.bl{display:flex;flex-direction:column;gap:4px}
+.bk{display:flex;align-items:center;gap:7px;font-weight:750;font-size:.92rem}
+.bdot{width:10px;height:10px;border-radius:3px;background:var(--bc)}
+.bA{--bc:#1f9d63}.bB{--bc:#c99a2e}.bC{--bc:#d0695a}.bR{--bc:#7b6fd6}
+.bn{font-size:2rem;font-weight:780;letter-spacing:-.03em;line-height:1.1}.bn small{font-size:.85rem;font-weight:600;margin-left:2px;color:var(--text-secondary)}
+.bc{font-size:.72rem;color:var(--muted)}
+.btr{font-size:.8rem;line-height:1.5;margin:6px 0 4px;color:var(--text-primary)}
+.bmix{display:flex;flex-wrap:wrap;gap:4px}.bmix span{font-size:.68rem;background:var(--surface-2);border:1px solid var(--border-color);border-radius:5px;padding:1px 6px;color:var(--text-secondary)}
+.bnf{margin-top:6px;font-size:.78rem}.bnf b{font-size:1.1rem;color:#5a4fc0}.bnf small{color:var(--muted);margin-left:4px}
+.bp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.bp li{display:grid;grid-template-columns:42px minmax(0,1fr) 104px 120px 34px;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--grid);font-size:.82rem}
+.bp li:last-child{border-bottom:0}
+.pd{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.76rem}
+.pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps{font-size:.7rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr{font-style:normal;font-size:.64rem;font-weight:650;color:#9a5b00;background:#fdf3df;border-radius:4px;padding:0 4px;margin-left:6px}
+.rb{display:block;height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.rb i{display:block;height:100%;background:var(--bc);border-radius:0 4px 4px 0}
+.rv{font-size:.78rem;text-align:right;font-variant-numeric:tabular-nums}
+/* 릴스 */
+.rlead{font-size:.84rem;margin:8px 0 10px;color:var(--text-primary)}
+.ept code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;background:var(--surface-2);border:1px solid var(--border-color);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.ept .st{font-size:.72rem;background:#e6effb;color:#1f5fae;padding:2px 6px;white-space:nowrap}
+.rgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px;margin-top:14px}
+.rgrid h3{font-size:.78rem;font-weight:700;color:var(--text-secondary);margin:0 0 8px;letter-spacing:.01em}
+.rgrid h3+*{margin-bottom:14px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps li>span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.steps b{font-size:.84rem;display:block}.steps small{font-size:.74rem;color:var(--text-secondary);line-height:1.4}
+.wk5{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.wk5 li{display:flex;gap:8px;font-size:.8rem}.wk5 b{flex:none;width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border-color);display:grid;place-items:center;font-size:.72rem}
+.wk5 li:last-child b{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.chk li{font-size:.78rem;padding-left:20px;position:relative;color:var(--text-secondary)}
+.chk li::before{content:"";position:absolute;left:2px;top:3px;width:11px;height:11px;border:1.5px solid #b9c2bc;border-radius:3px}
+.chk li.ok{color:var(--text-primary)}.chk li.ok::before{background:var(--accent);border-color:var(--accent)}
+.chk li.ok::after{content:"";position:absolute;left:6px;top:5px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.rule{font-size:.82rem;line-height:1.5;margin:0 0 8px}
+.rmet{font-size:.76rem;color:var(--text-secondary);margin:0 0 6px;line-height:1.45}.rmet span{font-weight:700;color:var(--text-primary);margin-right:6px}
+/* 편성 */
+.wkg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.wd{border:1px solid var(--border-color);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.wdh{display:flex;justify-content:space-between;align-items:center}.wdh b{font-size:1.05rem}
+.wst{font-size:.66rem;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--surface-2);color:var(--text-secondary)}
+.s-신규 .wst{background:#e6effb;color:#1f5fae}.s-확정 .wst,.s-강화 .wst{background:#e5f4ec;color:#0b6b45}.s-교체 .wst,.s-조정 .wst{background:#fdf3df;color:#9a5b00}.s-결정.대기 .wst{background:#fdeceb;color:#b42318}
+.wnow{font-size:.72rem;color:var(--muted);text-decoration:line-through;text-decoration-color:#c5ccc7}
+.s-강화 .wnow,.s-조정 .wnow{text-decoration:none}
+.wnext{font-size:.8rem;font-weight:600;line-height:1.4}
+/* 정할 것 */
+.dl2{margin:10px 0 0;padding:0;list-style:none;counter-reset:d;display:flex;flex-direction:column;gap:8px}
+.dl2 li{counter-increment:d;display:grid;grid-template-columns:26px 150px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px;border:1px solid var(--border-color);border-left:3px solid #e0a100;border-radius:8px;background:#fffdf6}
+.dl2 li::before{content:counter(d);font-weight:780;color:#9a5b00}
+.dl2 b{font-size:.86rem}.dl2 span{font-size:.82rem;color:var(--text-secondary)}
+.done2{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.done2 li{font-size:.74rem;color:var(--text-secondary);background:var(--surface-2);border:1px solid var(--border-color);border-radius:6px;padding:3px 8px}.done2 b{margin-right:6px;color:var(--text-primary)}
+.bfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:.72rem;color:var(--muted)}
+.bfoot .btn{font-size:.78rem;padding:6px 12px;border:1px solid var(--border-color);background:var(--surface);color:var(--text-primary);cursor:pointer}
+@media (max-width:1100px){.sk4{grid-template-columns:repeat(2,minmax(0,1fr))}.wkg{grid-template-columns:repeat(3,minmax(0,1fr))}.rgrid{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .bhero{padding:18px 16px}.bhero h2{font-size:1.25rem}.bstat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sk4,.wkg{grid-template-columns:1fr}.band{grid-template-columns:1fr}
+  .bp li{grid-template-columns:38px minmax(0,1fr) 70px 30px}.bp .ps{display:none}
+  .dl2 li{grid-template-columns:22px minmax(0,1fr)}.dl2 span{grid-column:2}
+}
+@media print{
+  .side,header.top .meta,.bfoot .btn{display:none!important}
+  .shell{display:block}.mainc{padding:0;max-width:none}
+  section.panel:not(#p-brief){display:none!important}#p-brief{display:block!important}
+  .bhero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .box,.band{break-inside:avoid}
+  body{background:#fff}
+}
+#p-brief #brief-print{color:var(--text-primary);background:var(--surface);border:1px solid var(--border-color);font-weight:600}#p-brief #brief-print:hover{background:var(--surface-2)}
 </style>
 </head>
 <body>
@@ -442,12 +546,13 @@ const ICON = {
   proj: '<path d="M4 6h16M4 12h10M4 18h7"/>',
   insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>',
   bench: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  brief: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   brand: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   comp: '<path d="M4 19V9l5-4 5 4v10M14 19v-6l3-2.5 3 2.5v6M2 19h20"/>',
   learn: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'
 };
-const NAV = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
-const SUB = { home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+const NAV = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
+const SUB = { brief: "주간 미팅용 한 장 · 바꾸는 것 · 반응 묶음 · 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
 app.classList.add("shellmode");
 app.innerHTML = `
 <div class="shell">
@@ -463,6 +568,7 @@ app.innerHTML = `
     <section class="panel on" id="p-home"></section>
     <section class="panel" id="p-proj"></section>
     <section class="panel" id="p-brand"></section>
+    <section class="panel" id="p-brief"></section>
     <section class="panel" id="p-insta"></section>
     <section class="panel" id="p-learn"></section>
     <section class="panel" id="p-comp"></section>
@@ -764,6 +870,106 @@ const TODAY = daysAgo(0);
 const dday = s => { if (!s) return ""; const n = Math.round((new Date(s) - new Date(TODAY)) / 864e5); return n === 0 ? "오늘" : n === 1 ? "내일" : n > 0 ? `D-${n}` : `+${-n}일`; };
 const dlabel = s => s ? `${calendarLabel(s)} ${dow(s)}` : "";
 const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+/* 이번 주 정리 (12/1): 주간 미팅용 한 장 — 결론 → 바꾸는 것 → 반응 묶음 → 화요일 릴스 → 편성 → 정할 것 */
+{
+  const P = app.querySelector("#p-brief");
+  const pb = (playbooks || []).filter(p => p.project === "ig_card" && p.status === "현행").sort((a, b) => b.version_on.localeCompare(a.version_on) || b.id - a.id)[0] || {};
+  const M = pb.meeting || {}, RL = pb.reels || {}, SR = pb.series || [];
+  const clean = t => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, "").replace(/\s+/g, " ").trim();
+  const isReel = m => ["reel", "clips", "video"].includes(m.type) || (!m.type && m.reach > 0 && m.views / m.reach < 1.5);
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const R = posts.map(p => { const m = p.metrics || {}; const react = m.reach > 0 ? ((m.saves || 0) + (m.shares || 0)) / m.reach * 1000 : null; return { ...p, m, reel: isReel(m), react, fresh: p.posted_date > shiftDate(today, -3) }; }).filter(r => r.react != null);
+  const cards = R.filter(r => !r.reel), reels = R.filter(r => r.reel);
+  const TIER = [["A", 10, "저장+공유 10 이상"], ["B", 5, "5~10"], ["C", -1, "5 미만"]];
+  const tierOf = v => TIER.find(t => v >= t[1])[0];
+  cards.forEach(r => { r.t = tierOf(r.react); });
+  const cardReach = avg(cards.map(r => r.m.reach));
+  const nfAvg = l => avg(l.map(r => r.m.nonfollower_pct).filter(Number.isFinite));
+  const maxReact = Math.max(...R.map(r => r.react), 1);
+  const BN = { A: "반응 잘 나온 묶음", B: "그럭저럭", C: "반응 거의 없음", R: "릴스" };
+  const bname = k => M.bundles?.[k]?.name || BN[k];
+  const comp = l => Object.entries(l.reduce((o, r) => (o[r.bucket || "미분류"] = (o[r.bucket || "미분류"] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
+  // 시리즈별 묶음 분포 — '바꾸는 것' 근거 숫자
+  const sStat = name => { const l = cards.filter(r => r.bucket === name); if (!l.length) return null; const a = l.filter(r => r.t === "A").length, c = l.filter(r => r.t === "C").length; return { n: l.length, a, c, react: avg(l.map(r => r.react)) }; };
+  const COLS = [
+    ["stop", "그만", "종료", s => s.act === "종료"],
+    ["change", "바꿔서 계속", "조정 · 형식 이동", s => s.act === "조정" || s.act === "형식 이동"],
+    ["keep", "계속 키움", "강화", s => s.act === "강화"],
+    ["start", "새로 시작", "신규", s => s.act === "신규"]
+  ];
+  const sItem = s => { const st = sStat(s.name); const when = s.start ? `${esc(s.start)} 시작` : s.end ? esc(s.end) : ""; return `<li><div class="skn"><b>${esc(s.name)}</b>${when ? `<span class="skw">${when}</span>` : ""}</div>
+      ${st ? `<div class="skm">${st.n}편 · <span class="tA">잘 됨 ${st.a}</span> · <span class="tC">거의 없음 ${st.c}</span></div>` : ""}
+      <p>${esc(s.why)}</p></li>`; };
+  const bar = v => `<span class="rb"><i style="width:${Math.max(2, Math.min(100, v / maxReact * 100)).toFixed(0)}%"></i></span><b class="rv">${fmt(v, 1)}</b>`;
+  const postRow = r => `<li><span class="pd">${calendarLabel(r.posted_date)}</span><span class="pt">${esc(clean(r.title))}${r.fresh ? `<em class="fr">집계 중</em>` : ""}</span><span class="ps">${esc(r.bucket || "미분류")}</span>${bar(r.react)}</li>`;
+  const band = (k, list, crit, extra = "") => `<div class="band b${k}">
+      <div class="bl"><div class="bk"><span class="bdot"></span>${esc(bname(k))}</div><div class="bn">${list.length}<small>편</small></div><div class="bc">${crit}</div>
+        <p class="btr">${esc(M.bundles?.[k]?.trait || "")}</p>
+        <div class="bmix">${comp(list).map(([n, c]) => `<span>${esc(n)} ${c}</span>`).join("")}</div>${extra}</div>
+      <ol class="bp">${list.sort((a, b) => b.react - a.react).map(postRow).join("")}</ol></div>`;
+  const tierL = k => cards.filter(r => r.t === k);
+  const W = pb.weekly || [];
+  const EP = RL.episodes || [];
+  const openAsk = (asks || []).filter(a => a.status === "열림" && /ig|insta|card|reel/i.test(a.project || ""));
+  const first = cards.length ? cards.map(r => r.posted_date).sort()[0] : null;
+
+  P.innerHTML = `
+  <div class="brief">
+    <section class="bhero">
+      <div class="be">주간 미팅 ${M.on ? calendarLabel(M.on) : ""} · 인스타그램 @realacademy_official · 운영 방향 ${esc(pb.title?.replace("인스타 운영 방향", "").trim() || "")}</div>
+      <h2>${esc(M.headline || pb.diagnosis || "")}</h2>
+      <p class="bs">${esc(M.sub || "")}</p>
+      <div class="bstat">
+        <div><b>${R.length}</b><span>지금까지 올린 글${first ? ` (${calendarLabel(first)}~)` : ""}</span><small>카드 ${cards.length} · 릴스 ${reels.length}</small></div>
+        <div class="gA"><b>${tierL("A").length}</b><span>반응 잘 나온 카드</span><small>${comp(tierL("A")).slice(0, 2).map(([n, c]) => `${esc(n)} ${c}`).join(" · ")}</small></div>
+        <div class="gC"><b>${tierL("C").length}</b><span>반응 거의 없는 카드</span><small>전체 카드의 ${fmt(tierL("C").length / Math.max(1, cards.length) * 100)}%</small></div>
+        <div><b>${fmt(nfAvg(cards))}<i>%</i> → ${fmt(nfAvg(reels))}<i>%</i></b><span>처음 보는 사람 비율</span><small>카드 → 릴스</small></div>
+      </div>
+      <p class="bhow">반응 점수 = 도달 1천 명당 (저장 + 공유). 좋아요보다 '다시 보려고 저장'·'남에게 보냄'이 인스타 추천에 크게 반영됨. 같은 계정 안에서만 비교.</p>
+    </section>
+
+    <section class="box">
+      <header class="bh"><h2>무엇을 바꾸나</h2><span class="sub">시리즈별 · 숫자는 지금까지 카드 묶음 분포</span></header>
+      <div class="sk4">${COLS.map(([c, n, d, f]) => { const l = SR.filter(f); return `<div class="skc ${c}"><div class="skh"><b>${n}</b><span>${d} · ${l.length}</span></div><ul>${l.map(sItem).join("") || `<li class="none">없음</li>`}</ul></div>`; }).join("")}</div>
+    </section>
+
+    <section class="box">
+      <header class="bh"><h2>지금까지 올린 글, 반응별 묶음</h2><span class="sub">카드 ${cards.length}편을 반응 점수로 나눔 · 막대 = 반응 점수 · 릴스는 일이 달라 따로</span></header>
+      ${band("A", tierL("A"), TIER[0][2])}
+      ${band("B", tierL("B"), TIER[1][2])}
+      ${band("C", tierL("C"), TIER[2][2])}
+      ${reels.length ? band("R", reels, "릴스 " + reels.length + "편", `<div class="bnf">처음 보는 사람 <b>${fmt(nfAvg(reels))}%</b> <small>카드 ${fmt(nfAvg(cards))}%</small></div>`) : ""}
+    </section>
+
+    <section class="box">
+      <header class="bh"><h2>화요일 릴스 · ${esc(RL.season?.name || "에코 영어")}</h2><span class="sub">${esc(RL.season?.who || "")} · ${esc(RL.length || "")}</span></header>
+      <p class="rlead">${esc(RL.series || "")}</p>
+      <div class="tablewrap flat"><table class="ept"><thead><tr><th>편</th><th>게시(안)</th><th class="l">제목</th><th class="l">첫 화면 A / B</th><th class="l">끝 퀴즈 (다음 편으로 이어짐)</th><th class="l">지금</th></tr></thead><tbody>
+        ${EP.map(e => `<tr><td><b>${e.n}</b></td><td>${esc(e.date)} 화</td><td class="l">${esc(e.title)}</td><td class="l"><code>${esc(e.ab)}</code></td><td class="l"><code>${esc(e.quiz)}</code></td><td class="l"><span class="st">${esc(e.state)}</span></td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="rgrid">
+        <div><h3>만드는 순서</h3><ol class="steps">${(RL.steps || []).map(([a, b], i) => `<li><span>${i + 1}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join("")}</ol></div>
+        <div><h3>한 주 흐름</h3><ul class="wk5">${(RL.cycle || []).map(([d, t]) => `<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join("")}</ul>
+          <h3>지금 상태</h3><ul class="chk">${(RL.done || []).map(t => `<li class="ok">${esc(t)}</li>`).join("")}${(RL.left || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+        <div><h3>잘 됐는지 보는 법</h3><p class="rule">${esc(RL.rule || "")}</p><p class="rmet"><span>지표</span>${esc(RL.metrics || "")}</p><p class="rmet"><span>시험</span>${esc(RL.test || "")}</p></div>
+      </div>
+    </section>
+
+    <section class="box">
+      <header class="bh"><h2>새 주간 편성</h2><span class="sub">지금 → 다음</span></header>
+      <div class="wkg">${W.map(w => `<div class="wd s-${esc(w.state)}"><div class="wdh"><b>${esc(w.day)}</b><span class="wst">${esc(w.state)}</span></div><div class="wnow">${w.now && w.now !== "—" ? esc(w.now) : "비어 있음"}</div><div class="wnext">${esc(w.next)}</div></div>`).join("")}</div>
+    </section>
+
+    <section class="box dec">
+      <header class="bh"><h2>미팅에서 정할 것</h2><span class="sub">정해진 것은 아래 회색</span></header>
+      <ol class="dl2">${(M.decide || []).map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}${openAsk.map(a => `<li><b>${esc(a.question)}</b><span>${a.due_on ? "답 기한 " + calendarLabel(a.due_on) : ""}</span></li>`).join("")}</ol>
+      <ul class="done2">${(M.decided || []).map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join("")}</ul>
+      <div class="bfoot"><span>숫자 기준: 인스타 인사이트 수집 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '집계 중'은 게시 3일 미만</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
+    </section>
+  </div>`;
+  P.querySelector("#brief-print").onclick = () => window.print();
+}
+
 /* 성공 공식 (12/1): 브랜드 계정 벤치마크 — 계정 중앙값 대비 배수로 특징별 성과 비교 */
 {
   const P = app.querySelector("#p-bench");
