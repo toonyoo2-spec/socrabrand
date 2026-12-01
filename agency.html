@@ -257,7 +257,7 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => tab(
 /* ---------- 결정 데이터 ---------- */
 function allDecisions(){
   const out = [];
-  MEETINGS.forEach(m => (m.decisions || []).forEach(d => { if ((d.plans || []).length) out.push({ m, d, pick: (m.choices || {})[d.id] || null }); }));
+  MEETINGS.forEach(m => (m.decisions || []).forEach(d => { if ((d.plans || []).length && !d.dismissed) out.push({ m, d, pick: (m.choices || {})[d.id] || null }); }));
   return out;
 }
 function planTags(d, p){
