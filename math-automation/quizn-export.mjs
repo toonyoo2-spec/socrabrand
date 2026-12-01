@@ -1,4 +1,5 @@
 // QuizN's Korean Show template reserves rows 1–21 for its instructions and examples.
+import {linearMath} from './authored-math.mjs?v=1';
 const circles = Array.from('①②③④⑤');
 export const numberButtons = circles.slice(0,4);
 const xmlSpace = 'http://www.w3.org/XML/1998/namespace';
@@ -19,7 +20,8 @@ function validIndices(values) {
 export function quizPlan(quiz, layout = {}, numbers = {}) {
   if (!quiz) return null;
   const meta = quiz.book_quiz;
-  const answer = String(quiz.answer ?? '').trim();
+  const rawAnswer = String(quiz.answer ?? '').trim();
+  const answer = quiz.kind==='short' ? linearMath(rawAnswer) : rawAnswer;
   if (quiz.kind === 'ox' || quiz.kind === 'short') {
     if (quiz.kind === 'ox' ? !['O','X'].includes(answer) : !answer || /[\r\n]/.test(answer)) {
       throw Error('제출한 정답을 확인해 주세요.');
@@ -49,6 +51,10 @@ export function quizPlan(quiz, layout = {}, numbers = {}) {
       buttons = buttons.map((v,i) => v === '교재 원문 '+circles[kept[i]-1]+'번 보기' ? numbers[kept[i]] ?? v : v);
       imageChoices = meta.mode === 'diagram' || buttons.some(v => /^교재 원문 [①②③④⑤]번 보기$/.test(v));
     }
+  }
+  if(!meta){
+    buttons=buttons.map(linearMath);
+    if(new Set(buttons).size!==buttons.length) throw Error('서로 다른 보기 4개를 확인해 주세요.');
   }
   imageChoices ||= buttons.some(v => v.length > 30);
   return {type:'선택형', answer, buttons:imageChoices ? numberButtons : buttons, imageChoices};

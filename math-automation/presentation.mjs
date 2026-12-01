@@ -1,10 +1,11 @@
-import {typeRuns,loadLessonFonts,KOREAN_FACE} from './math-type.mjs?v=4';
-import {addGothicQuestion} from './gothic-question.mjs?v=9';
+import {typeRuns,loadLessonFonts,KOREAN_FACE,NUMBER_SCALE} from './math-type.mjs?v=5';
+import {addGothicQuestion} from './gothic-question.mjs?v=10';
 import {fillTemplate} from './template-slides.mjs?v=5';
 import { closingRegion } from './closing-regions.mjs';
-import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=1';
+import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=2';
 import {addEchoScenes} from './intro.mjs?v=5';
 import {normalizeQuizNotation} from './math-notation.mjs?v=1';
+import {mathParts,mathFragment,linearMath} from './authored-math.mjs?v=1';
 const MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 const DARK = '111111';
 const FONT = KOREAN_FACE;
@@ -304,12 +305,11 @@ async function placeQuiz(slide, quiz, largeQuiz=false) {
   const choices = options.length ? '\n\n' + options.map((choice, index) => (index + 1) + '. ' + choice).join('\n')
     : quiz.kind === 'ox' ? '\n\nO   /   X' : '';
   const body=quiz.prompt + choices;
-  const stacked=body.replace(/\(([^()\r\n]+)\)[⁄/]\(([^()\r\n]+)\)/g,'{$1/$2}');
-  if(stacked!==body){
-    await addGothicQuestion(slide,{authoredQuiz:true,label:'직접 출제',gothic_content:{stem:stacked}});
-  }else slide.addText(equationRuns(body), {
+  if(mathParts(body).some(part=>typeof part!=='string')){
+    await addGothicQuestion(slide,{authoredQuiz:true,label:'직접 출제',gothic_content:{stem:body}});
+  }else slide.addText(equationRuns(body).map(run=>run.number ? {...run,options:{...run.options,fontSize:(largeQuiz?40:26)*NUMBER_SCALE}} : run), {
     x: SLIDE_MARGIN, y: BODY_TOP + .42, w: largeQuiz ? 14.4 : BODY_WIDTH, h: largeQuiz ? 7.85 : BODY_HEIGHT, color: 'FFFFFF', margin: 0, valign: 'top', fontFace: FONT,
-    fontSize: largeQuiz ? 36 : 26, bold: true, lang: 'ko-KR', fit: 'shrink', breakLine: false,
+    fontSize: largeQuiz ? 40 : 26, bold: true, lang: 'ko-KR', fit: 'shrink', breakLine: false,
   });
   slide.addNotes('정답 ' + quiz.answer);
 }
@@ -393,46 +393,39 @@ export async function buildPresentation({
 
 // QuizN text questions use the same exponent notation as slides. Wrap before
 // drawing so long Korean prompts and narrow superscripts keep their full extent.
-function writtenQuizImage(quiz) {
-  const choices = quiz.kind === 'choice' ? quiz.choices.split('\n').map((v,i)=>CIRCLED[i]+' '+v) : [];
-  const blocks = [quiz.prompt, ...choices].join('\n\n').split('\n');
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  const lines = [[]];
-  const maxWidth = 1360, margin = 32, lineHeight = 58;
-  let width = 0, longest = 0;
-  for (const [index,block] of blocks.entries()) {
-    if (index) { lines.push([]); width = 0; }
-    for (const run of equationRuns(block)) {
-      const raised = Boolean(run.options?.superscript);
-      const font = (run.options?.italic?'italic ':'') + 'bold ' + (raised ? 27 : 40) + 'px "' + (run.options?.fontFace??FONT) + '", sans-serif';
-      ctx.font = font;
-      const words = [run.text];
-      for (const word of words) {
-        for (const ch of word) {
-          const advance = ctx.measureText(ch).width;
-          if (width + advance > maxWidth) { lines.push([]); width = 0; }
-          lines.at(-1).push({ch, x:width, font, raised});
-          width += advance;
-          longest = Math.max(longest,width);
-        }
+async function writtenQuizImage(quiz){
+  await loadLessonFonts();
+  const choices=(quiz.kind??'choice')==='choice' ? (quiz.choices??'').split('\n').map((v,i)=>CIRCLED[i]+' '+v) : [];
+  const root=document.createElement('div');
+  root.style.cssText='position:fixed;left:-5000px;top:0;visibility:hidden;width:max-content;max-width:1360px;overflow-wrap:anywhere;white-space:pre-wrap;font:700 40px "'+FONT+'";line-height:1.45';
+  root.append(mathFragment([quiz.prompt,...choices].join('\n\n')));
+  document.body.append(root);
+  try{
+    const box=root.getBoundingClientRect(),canvas=document.createElement('canvas'),pad=32;
+    canvas.width=Math.ceil(box.width)+2*pad;canvas.height=Math.ceil(box.height)+2*pad;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#111';ctx.textBaseline='middle';
+    for(const bar of root.querySelectorAll('[data-rule]')){
+      const r=bar.getBoundingClientRect();ctx.fillRect(pad+r.left-box.left,pad+r.bottom-box.top-2,r.width,2);
+    }
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),range=document.createRange();
+    const segments=new Intl.Segmenter('ko',{granularity:'grapheme'});
+    while(walker.nextNode()){
+      const t=walker.currentNode,style=getComputedStyle(t.parentElement);
+      ctx.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+      for(const {segment,index} of segments.segment(t.data)){
+        if(!segment.trim())continue;
+        range.setStart(t,index);range.setEnd(t,index+segment.length);
+        const r=range.getBoundingClientRect();ctx.fillText(segment,pad+r.left-box.left,pad+r.top-box.top+r.height/2);
       }
     }
-  }
-  canvas.width = Math.ceil(longest) + margin*2;
-  canvas.height = lines.length*lineHeight + margin*2;
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#111';
-  lines.forEach((line,i)=>{for (const glyph of line) {
-    ctx.font=glyph.font;
-    ctx.fillText(glyph.ch, margin+glyph.x, margin+i*lineHeight+(glyph.raised?20:38));
-  }});
-  return canvas;
+    return canvas;
+  }finally{root.remove();}
 }
 
 async function paperQuizImage(question, loadPage) {
   const quiz = question.quiz_override, meta = quiz?.book_quiz;
-  if (quiz && !meta) return writtenQuizImage({...quiz,kind:'choice'});
+  if (quiz && !meta) return writtenQuizImage(quiz);
   const page = await createImageBitmap(await loadPage({...question,projection_asset:null}));
   try {
     if (page.width < 2200) throw Error('고해상도 교재 원본을 확인해 주세요.');
@@ -493,7 +486,7 @@ export async function quizExcel(written, questions, loadPage, reviewMissing) {
         if (!reviewMissing) throw Error('제출본에 정답이 없습니다.');
         plan=(await reviewMissing(q,await paperQuizImage(q,loadPage),number)).plan;
       }
-      const prompt=quiz && !quiz.book_quiz ? quiz.prompt?.trim() : '';
+      const prompt=quiz && !quiz.book_quiz ? linearMath(quiz.prompt?.trim()??'') : '';
       const question=five ? number+'번 · PPT의 다섯 보기 중 정답 번호를 입력하세요.' : number+'번 · '+(prompt && prompt.length<=140 ? prompt : 'PPT의 '+number+'번 퀴즈를 보고 답하세요.');
       const seconds=!q ? [30,30,60,60,120][slot-1] : slot===(['rpm_pro','practice'].includes(q.stage_mode) ? 2 : 3) ? 180 : 120;
       entries.push({plan,question,seconds:seconds ?? '제한없음'});

@@ -1,0 +1,26 @@
+name: Math output regression
+on:
+  push:
+    paths: ['math-automation/**', '.github/workflows/math-output.yml']
+  pull_request:
+    paths: ['math-automation/**', '.github/workflows/math-output.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: math-automation
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          python3 -m http.server 8879 --bind 127.0.0.1 >/dev/null 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:8879/math-automation/tests/fixture.html >/dev/null
+          node math-automation/tests/output.mjs

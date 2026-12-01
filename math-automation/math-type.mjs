@@ -18,6 +18,9 @@ function isValue(t){
   return !!t && (symbols.test(t) || /\d/.test(t) || (/^[a-z]+$/i.test(t) &&
     (t.length<=3 || /^[A-Z]+$/.test(t) || /^[a-hm-np-z]+$/.test(t)&&t.length<=5)) && !functionsAndUnits.test(t));
 }
+// Use the Korean body face for upright numbers, including the decimal point.
+// Variables retain their italic math face. Keep measurement and export on the same metrics.
+export const NUMBER_SCALE=.91;
 export function typeRuns(value, math=true){
   // A pasted mathematical italic x (𝑥) denotes the same variable as a typed x.
   const normalized=String(value).replace(/[\u{1D434}-\u{1D467}\u{1D468}-\u{1D49B}ℎ]/gu,ch=>ch.normalize('NFKC'));
@@ -34,14 +37,15 @@ export function typeRuns(value, math=true){
     offset+=t.length;
     const variable = /^[a-zA-Zα-ωΑ-Ω]+$/u.test(t) && isValue(t);
     const italic = Boolean(math && !inChapter && variable);
+    const number=math && !inChapter && /^\d+(?:[.,]\d+)*$/.test(t);
     for(const ch of t){
       // ×, ○, △ are judgment marks in "옳으면 ○, 옳지 않으면 ×"; an × next to a value multiplies.
       const judgment = /^[○△□×]$/.test(ch) && /[옳안이면]/.test(normalized) && !(ch === '×' && (isValue(before) || isValue(after)));
-      const fontFace = !math || inChapter || judgment ? KOREAN_FACE :
+      const fontFace = !math || inChapter || judgment || number ? KOREAN_FACE :
         isValue(t) || (punct && joinsMath) ? faceFor(ch) : KOREAN_FACE;
       const last=runs.at(-1);
-      if(last && last.options.fontFace===fontFace && last.options.italic===italic)last.text+=ch;
-      else runs.push({text:ch,options:{fontFace,italic,bold:true}});
+      if(last && last.options.fontFace===fontFace && last.options.italic===italic && Boolean(last.number)===number)last.text+=ch;
+      else runs.push({text:ch,options:{fontFace,italic,bold:true},...(number?{number:true}:{})});
     }
   }
   return runs;

@@ -40,16 +40,17 @@ const keys = [
 ];
 
 export function hasIncompleteMath(value) {
-  return /\^\{\s*\}|\(분자\)⁄|⁄\(분모\)/.test(value);
+  return /\^\{\s*\}|\(\s*(?:분자)?\s*\)[⁄/](?=\()|\)[⁄/]\(\s*(?:분모)?\s*\)/.test(value);
 }
 
 function fractionDestination(input, activeOnly) {
-  for (const match of input.value.matchAll(/\(([^()\r\n]*)\)⁄\(분모\)/g)) {
-    const start = match.index + 1;
-    const end = start + match[1].length;
-    if (!activeOnly || (input.selectionStart >= start && input.selectionEnd <= end)) {
-      return end + 3;
+  for(const match of input.value.matchAll(/\)⁄\(분모\)/g)){
+    let start=match.index,depth=1;
+    while(start>0 && depth && input.value[start-1]!=='\n'){
+      const ch=input.value[--start];
+      if(ch===')')depth++;else if(ch==='(')depth--;
     }
+    if(depth===0 && (!activeOnly || (input.selectionStart>start && input.selectionEnd<=match.index)))return match.index+3;
   }
   return null;
 }

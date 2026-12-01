@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const browser=await chromium.launch({channel:'chrome',executablePath:process.env.CHROME_BIN || undefined});
+try{
+ const page=await browser.newPage();
+ await page.goto('http://127.0.0.1:8879/math-automation/tests/fixture.html');
+ const result=await page.evaluate(async()=>{
+   const {mathFragment,linearMath}=await import('../authored-math.mjs');
+   const {hasIncompleteMath}=await import('../math-symbols.mjs');
+   const {quizPlan}=await import('../quizn-export.mjs');
+   const {buildPresentation,quizExcel,bookQuizPreview}=await import('../presentation.mjs');
+   const mixed='(10)⁄(2), -3, 0, (15)/(4), 6, -(25)⁄(5), -(17)⁄(6)';
+   const quizzes=[
+     {slot:1,kind:'short',prompt:'자연수가 아닌 정수는 몇 개인가?\n'+mixed,answer:'3개'},
+     {slot:2,kind:'choice',prompt:'옳은 식은?',choices:'((x+1)×2)⁄(3)\n(2^{3})/(4)\n2x3\n2x',answer:'2'},
+     {slot:3,kind:'ox',prompt:'자연수 6, 소수 2.5, 2^{3}=8',answer:'O'}
+   ];
+   const rejects=fn=>{try{fn();return false;}catch{return true;}};
+   const xml=async(z,path)=>new DOMParser().parseFromString(await z.file(path).async('string'),'application/xml');
+   const doc=await buildPresentation({title:'검증',picks:[],quizzes,appendix:[],conceptFive:true});
+   const zip=await window.JSZip.loadAsync(await doc.arrayBuffer());
+   const slides=[];
+   for(let i=1;i<=3;i++){
+     const root=await xml(zip,'ppt/slides/slide'+i+'.xml');
+     const shapes=[...root.getElementsByTagNameNS('*','sp')];
+     const bars=shapes.filter(s=>s.getElementsByTagNameNS('*','prstGeom')[0]?.getAttribute('prst')==='line');
+     const txt=[...root.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('');
+     const runs=[...root.getElementsByTagNameNS('*','r')].map(run=>{
+       const style=run.getElementsByTagNameNS('*','rPr')[0];
+       return {text:run.getElementsByTagNameNS('*','t')[0]?.textContent,
+         face:style?.getElementsByTagNameNS('*','latin')[0]?.getAttribute('typeface'),size:Number(style?.getAttribute('sz'))};
+     });
+     slides.push({bars:bars.length,txt,runs});
+   }
+   const practice={custom:true,stage_mode:'practice',slot:2,quiz_override:{kind:'choice',choices:'가\n나\n다\n라\n마',prompt:'고르세요.',answer:'5'}};
+   const xlsx=await quizExcel(quizzes,[practice],null);
+   const workbook=await window.JSZip.loadAsync(await xlsx.arrayBuffer());
+   const sheet=await xml(workbook,'xl/worksheets/sheet1.xml'),sst=await xml(workbook,'xl/sharedStrings.xml');
+   const cell=ref=>{const c=sheet.querySelector('c[r="'+ref+'"]');return c.getAttribute('t')==='s'?sst.documentElement.children[Number(c.textContent)].textContent:c.textContent;};
+   const canvas=await bookQuizPreview({quiz_override:quizzes[0]},()=>{throw Error('unexpected textbook fetch');},true);
+   return {slides,preview:mathFragment(mixed).querySelectorAll('[data-rule]').length,
+     nested:linearMath('((x+1)×2)⁄(3)'), text:linearMath('https://example.org/a/b'),
+     incomplete:['()⁄(2)','(3)/( )','(분자)⁄(2)','x^{}'].every(hasIncompleteMath),
+     duplicate:rejects(()=>quizPlan({...quizzes[1],choices:'1\n2\n1\n4'})),
+     cells:['C22','D23','F23','G23','H24','I22','I23','I24','B25','H25','I25'].map(cell),
+     image:[canvas.width,canvas.height]};
+ });
+ assert.deepEqual(result.slides.map(s=>s.bars),[4,2,0]);
+ const sample=result.slides[2].runs;
+ const decimal=sample.find(r=>r.text==='2.5'),integer=sample.find(r=>r.text==='6'),body=sample.find(r=>r.text?.includes('자연수'));
+ assert.equal(decimal.face,'Noto Sans KR');assert.equal(integer.face,decimal.face);assert.equal(integer.size,decimal.size);
+ assert.ok(integer.size<body.size && integer.size>=3600);
+ assert.equal(result.preview,4);
+ assert.ok(result.slides.every(s=>!/[⁄]|\)\/\(/.test(s.txt)));
+ assert.match(result.slides[1].txt,/2×3/);assert.match(result.slides[1].txt,/2x/);
+ assert.equal(result.nested,'((x+1)×2)/3');assert.equal(result.text,'https://example.org/a/b');
+ assert.ok(result.incomplete && result.duplicate);
+ assert.match(result.cells[0],/10\/2, -3, 0, 15\/4, 6, -25\/5, -17\/6/);
+ assert.deepEqual(result.cells.slice(1),['((x+1)×2)/3','2×3','2x','60','3개','2','O','단답형','180','5']);
+ assert.ok(result.image.every(n=>n>64));
+ console.log('Verified authored math preview, native PPTX geometry, QuizN cells, image output and validation.');
+}finally{await browser.close();}

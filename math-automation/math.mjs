@@ -1,12 +1,13 @@
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';
-import {quizPlan,numberButtons} from './quizn-export.mjs?v=1';
-import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=35';
+import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
+import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=36';
+import {mathFragment} from './authored-math.mjs?v=1';
 import { numericTimes, normalizeQuizNotation } from './math-notation.mjs?v=1';
 import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, saveSlidesToStaffDrive } from './google-drive.mjs?v=17';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
-import { hasIncompleteMath, mountMathSymbols } from './math-symbols.mjs?v=5';
+import { hasIncompleteMath, mountMathSymbols } from './math-symbols.mjs?v=6';
 
 import { workDay, transferStatus, element, lessonList, channels, transferCell as planCell } from './transfer-board.mjs?v=2';
 
@@ -1245,33 +1246,6 @@ function renderQuiz() {
   teacherSymbols.reset();
 }
 
-function mathText(value) {
-  const fragment = document.createDocumentFragment();
-  const matches = value.matchAll(/\^\{([^{}]{1,60})\}|\(([^()\r\n]+)\)⁄\(([^()\r\n]+)\)/g);
-  let from = 0;
-  for (const match of matches) {
-    fragment.append(document.createTextNode(value.slice(from, match.index)));
-    if (match[1]) {
-      const power = document.createElement('sup');
-      power.textContent = match[1];
-      fragment.append(power);
-    } else {
-      const fraction = document.createElement('span');
-      fraction.className = 'fraction';
-      fraction.setAttribute('aria-label', match[3] + '분의 ' + match[2]);
-      for (const value of match.slice(2, 4)) {
-        const term = document.createElement('span');
-        term.append(mathText(value));
-        fraction.append(term);
-      }
-      fragment.append(fraction);
-    }
-    from = match.index + match[0].length;
-  }
-  fragment.append(document.createTextNode(value.slice(from)));
-  return fragment;
-}
-
 function updateQuizPreview() {
   const isChoice = $('quiz-kind').value === 'choice';
   $('choices-field').hidden = !isChoice;
@@ -1284,11 +1258,11 @@ function updateQuizPreview() {
   const hasChoices = choices.some(Boolean);
   $('quiz-preview-empty').hidden = Boolean(text) || hasChoices;
   $('quiz-preview').hidden = !text;
-  $('quiz-preview').replaceChildren(mathText(text));
+  $('quiz-preview').replaceChildren(mathFragment(text));
   list.hidden = !hasChoices;
   list.replaceChildren(...choices.map(choice => {
     const li = document.createElement('li');
-    li.append(choice ? mathText(choice) : '—');
+    li.append(choice ? mathFragment(choice) : '—');
     return li;
   }));
   teacherSymbols.update();
@@ -1332,6 +1306,8 @@ async function saveQuiz(event) {
     $('quiz-answer').focus();
     return;
   }
+  try{quizPlan({kind,prompt,answer,choices:choices.join('\n')});}
+  catch(error){quizFeedback(error.message,'error');return;}
   quizFeedback('저장 중…');
   await withSaving(async () => {
     const body = { kind, prompt, answer, choices: choices.join('\n') };
@@ -2356,6 +2332,9 @@ function openPracticeEditor(slot,saved) {
     quiz.choices=quiz.kind==='choice'?choices.map(i=>numericTimes(i.value.trim())).join('\n'):'';
     if(!quiz.prompt || !quiz.answer || (quiz.kind==='choice' && (!/^[1-5]$/.test(quiz.answer)||choices.some(i=>!i.value.trim())))){
       message.textContent='문제, 보기와 정답을 확인해 주세요.';return;
+    }
+    if([quiz.prompt,quiz.choices,quiz.answer].some(hasIncompleteMath)){
+      message.textContent='분수와 지수의 빈칸을 채워 주세요.';return;
     }
     if(quiz.kind==='short'){
       try{quizPlan(quiz);}catch(error){message.textContent=error.message;return;}

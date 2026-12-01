@@ -1,4 +1,5 @@
-import {typeRuns,loadLessonFonts,KOREAN_FACE} from './math-type.mjs?v=4';
+import {typeRuns,loadLessonFonts,KOREAN_FACE,NUMBER_SCALE} from './math-type.mjs?v=5';
+import {mathFragment} from './authored-math.mjs?v=1';
 // Lay out selectable text in the browser, then transfer its lines, rules and original figures to PPT.
 const FACE=KOREAN_FACE, PX=96, marks='①②③④⑤';
 // The question must end above the bottom band of the projector screen (91% of the height).
@@ -25,8 +26,9 @@ function styleText(el,text,math=true){
   const value=String(text);
   let i=0,plain='';
   function flush(){
-    for(const {text,options} of typeRuns(plain,math)){
+    for(const {text,options,number} of typeRuns(plain,math)){
       const span=node('span');span.style.fontFamily=options.fontFace;
+      if(number)span.style.fontSize=NUMBER_SCALE+'em';
       span.style.fontStyle=options.italic?'italic':'normal';span.dataset.face=options.fontFace;
       span.textContent=text;el.append(span);
     }
@@ -216,6 +218,7 @@ function addProseLines(slide, block, xy) {
       if(!script){line.top=Math.min(line.top,part.top);line.bottom=Math.max(line.bottom,part.bottom);}
       line.runs.push({text:part.text,options:{fontFace:el.dataset.face??FACE,
         italic:css.fontStyle==='italic',underline:Boolean(el.closest('u')),
+        ...(!script?{fontSize:parseFloat(css.fontSize)*.75}:{}),
         ...(script?{[script]:true}:{})}});
     }
   }
@@ -231,7 +234,7 @@ export async function addGothicQuestion(slide,q,loadImage){
     if(q.authoredQuiz){
       for(const line of g.stem.split('\n')){
         const block=node('div','min-height:1em');
-        styleText(block,line);
+        block.append(mathFragment(line));
         root.append(block);
       }
     }else await addContent(root,g,q.quiz_override,loadImage,q);
