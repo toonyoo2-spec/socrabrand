@@ -211,6 +211,46 @@ a.agi[href]:hover .t{text-decoration:underline}
 @media (max-width:960px){.cols{grid-template-columns:1fr}.cols-s{order:2}}
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--grid)}.kpi.meta2{grid-column:1/-1;align-items:flex-start;text-align:left;border-left:0}.box{padding:12px}.quick{flex-wrap:wrap}.quick input[name=t]{flex-basis:100%}.gf{flex-direction:column}.keys{display:none}.seg kbd{display:none}.ptab td.last{max-width:160px}}
 @media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .v{font-size:1.3rem}.bar{grid-template-columns:92px 1fr 88px;font-size:.78rem}.tl li{grid-template-columns:48px 1fr}}
+/* 인스타 v2 (12/1) */
+.ihead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ihead h2{margin:0 0 2px;font-size:1.15rem}.ihead .note{margin:0}
+.ijump{display:flex;gap:2px;flex-wrap:wrap}.ijump a{font-size:.78rem;color:#5b6660;text-decoration:none;padding:3px 8px;border-radius:6px}.ijump a:hover{background:#eef1ee;color:#1f2a24}
+.ikpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--border-color,#dce3dc);border-radius:10px;background:var(--surface,#fff);margin-bottom:14px;overflow:hidden}
+.ik{display:flex;flex-direction:column;gap:1px;padding:12px 14px;border-left:1px solid var(--grid);min-width:0}.ik:first-child{border-left:0}
+.ik .n{font-size:.74rem;font-weight:600;color:#6b766f}
+.ik b{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#1f2a24}
+.ik small{font-size:.7rem;color:#8a948e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl{font-size:.72rem;font-weight:600;color:#8a948e}.dl.up{color:#00683e}.dl.dn{color:#b42318}
+.spk{width:92px;height:26px;margin:4px 0 2px}
+#p-insta .box{margin-bottom:14px;scroll-margin-top:12px}#p-insta section{scroll-margin-top:12px}
+.dg{font-size:.84rem;line-height:1.5;margin:2px 0 10px;color:#1f2a24}.dg b{font-size:.72rem;color:#b42318;background:#fde8e6;border-radius:4px;padding:1px 6px;margin-right:8px}
+.wkp td,.wkp th{padding:7px 8px;white-space:normal}.wkp td.l,.wkp th.l{min-width:0}.mu{color:#8a948e}
+.act{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:9px;background:#eef1ee;color:#4b5650;white-space:nowrap}
+.act.a-up{background:#e3f3ea;color:#00683e}.act.a-new{background:#e6efff;color:#1d4fa8}.act.a-mid{background:#fff3d6;color:#8a5a00}.act.a-end{background:#eceeec;color:#7a847d}.act.a-ask{background:#fde8e6;color:#b42318}
+.dirx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 18px;margin-top:10px}
+.dirx details summary{font-size:.8rem;font-weight:600;color:#3d4a42;cursor:pointer;padding:4px 0}
+.prn{padding-left:18px;font-size:.8rem;color:#3d4a42}.prn li{margin:4px 0}.src{list-style:none;font-size:.78rem}.src li{margin:3px 0}.src a{color:var(--accent,#006b40)}
+.cyc{display:flex;flex-wrap:wrap;gap:4px}.cyc span{font-size:.74rem;background:#f3f6f3;border-radius:5px;padding:1px 6px}.cyc b{margin-right:4px}
+.chips.sm{margin:0 0 0 auto}.chips.sm button{font-size:.74rem;padding:2px 9px}
+.sct td,.sct th{padding:8px 8px}.sct td.l{min-width:0;white-space:normal}.sct small.why{display:block;font-size:.74rem;color:#6b766f;margin-top:2px;max-width:420px}
+.sct tr.ended td{color:#9aa59e}.sct tr.ended b{color:#7a847d}
+.sct td.last{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b766f}
+td.hi{font-weight:700;color:#1f2a24}
+.ib{display:grid;grid-template-columns:1fr 44px;gap:6px;align-items:center}.ib .t{position:relative;height:10px;background:var(--grid);border-radius:3px}
+.ib .t i{display:block;height:100%;background:#8fa79a;border-radius:3px}.ib .t i.hi{background:var(--accent,#006b40)}.ib .t i.lo{background:#c3cbc5}
+.ib .t em{position:absolute;top:-3px;bottom:-3px;width:1px;background:#1f2a24;opacity:.45}.ib>span{font-size:.8rem;text-align:right}
+.fmx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin-top:4px}
+.fm h3{font-size:.8rem;font-weight:600;color:#3d4a42;margin-bottom:4px}.fm.wide{grid-column:1/-1}
+.fr{display:grid;grid-template-columns:56px 1fr 92px;gap:8px;align-items:center;font-size:.8rem;margin:4px 0}.fr small{color:#9aa59e}
+.fr>span:last-child{text-align:right;white-space:nowrap}
+.fr .t{height:12px;background:var(--grid);border-radius:3px;overflow:hidden}.fr .t i{display:block;height:100%;background:#8fa79a;border-radius:3px}.fr .t i.r{background:var(--s2)}
+.seg2{display:flex;height:12px;border-radius:3px;overflow:hidden;gap:2px}.seg2 i{display:block;height:100%}.seg2 .fo{background:#b9c7be}.seg2 .nf{background:var(--s2)}
+.sm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sm3 .card{margin-top:10px}
+.exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 10px}
+.wkd{margin-top:12px}.wkd summary{font-size:.82rem;font-weight:600;color:#3d4a42;cursor:pointer}.wkt th{cursor:default}
+#post-t th[aria-sort=ascending]::after{content:" ▲";font-size:.6rem}#post-t th[aria-sort=descending]::after{content:" ▼";font-size:.6rem}
+@media (max-width:960px){.ikpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ik:nth-child(4){border-left:0}.ik:nth-child(n+4){border-top:1px solid var(--grid)}.sm3{grid-template-columns:1fr}.exg{grid-template-columns:1fr}}
+@media (max-width:600px){.ikpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ik{border-left:1px solid var(--grid)!important;border-top:1px solid var(--grid)}.ik:nth-child(odd){border-left:0!important}.ik:nth-child(-n+2){border-top:0}.ik b{font-size:1.25rem}.ijump{display:none}.chips.sm{margin:4px 0 0}.fr{grid-template-columns:44px 1fr 84px}.sct small.why{max-width:240px}}
 </style>
 </head>
 <body>
@@ -263,9 +303,9 @@ async function instagramPosts() {
   }
 }
 
-let posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs;
+let posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks;
 try {
-  [posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs] = await Promise.all([
+  [posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks] = await Promise.all([
     instagramPosts(),
     q("agency_brand_metrics?select=period,metric,subject,value,meta&order=period.asc&limit=2000"),
     q("agency_learnings?status=in.(active,watch)&select=learning,evidence,applies_to,status,confidence,updated_at&order=updated_at.desc&limit=40"),
@@ -275,25 +315,26 @@ try {
     qSafe("agency_experiments?select=id,title,lane,status,start_date,end_date,verdict,hypothesis,learning,problem,primary_metric,watch_metrics,decision_rule,next_plan&order=updated_at.desc&limit=60"),
     qSafe(`kwan_now?or=(done.eq.false,due_on.gte.${new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)})&select=key,project,title,due_on,stage,owner,next_step,blocker,link,done,synced_at&order=due_on.asc.nullslast&limit=300`),
     qSafe("kwan_asks?status=in.(열림,답함)&select=id,project,asked_on,due_on,question,context,options,answer,answered_at,status,link,grp,kwan_note&order=due_on.asc.nullslast,id.asc&limit=60"),
-    qSafe(`kwan_requests?status=in.(열림,반영)&created_at=gte.${new Date(Date.now() - 21 * 864e5).toISOString()}&select=id,target_key,project,target_title,action,new_date,body,status,created_at&limit=300`)
+    qSafe(`kwan_requests?status=in.(열림,반영)&created_at=gte.${new Date(Date.now() - 21 * 864e5).toISOString()}&select=id,target_key,project,target_title,action,new_date,body,status,created_at&limit=300`),
+    qSafe("kwan_playbook?select=*&order=version_on.desc,id.desc&limit=40")
   ]);
 } catch (e) { gate(e.message === "auth" ? "로그인이 만료되었습니다." : "데이터를 불러오지 못했습니다."); throw e; }
 if (!posts.length && !metrics.length && !learnings.length) { gate("이 계정에는 데이터 열람 권한이 없습니다."); throw 0; }
 
 /* 지표 이름을 사람 말로 */
-const METRIC_KO = [["real_comments_excl_keyword_dm", "실제 댓글(자동 DM 키워드 제외)"], ["non_follower_reach_pct", "비팔로워 비율(%)"], ["nonfollower_pct", "비팔로워 비율(%)"], ["profile_visits", "프로필 방문"], ["avg_watch_sec", "평균 시청(초)"], ["yt_subscribers", "유튜브 구독자"], ["participations", "참여 수"], ["audio_reuse", "오디오 재사용"], ["saves_rate", "저장률"], ["comments", "댓글"], ["follows", "팔로우"], ["shares", "공유"], ["saves", "저장"], ["views", "조회"], ["reach", "도달"]];
+const METRIC_KO = [["real_comments_excl_keyword_dm", "실제 댓글(자동 DM 키워드 제외)"], ["shares_per_1k", "공유/도달 1천"], ["story_replies", "스토리 답장"], ["non_follower_reach_pct", "비팔로워 비율(%)"], ["nonfollower_pct", "비팔로워 비율(%)"], ["profile_visits", "프로필 방문"], ["avg_watch_sec", "평균 시청(초)"], ["yt_subscribers", "유튜브 구독자"], ["participations", "참여 수"], ["audio_reuse", "오디오 재사용"], ["saves_rate", "저장률"], ["comments", "댓글"], ["follows", "팔로우"], ["shares", "공유"], ["saves", "저장"], ["views", "조회"], ["reach", "도달"]];
 const humanMetric = s => { let t = String(s ?? ""); METRIC_KO.forEach(([a, b]) => { t = t.split(a).join(b); }); return t.replace(/>=/g, " ≥ ").replace(/<(?=\d)/g, " < ").replace(/\s+/g, " ").trim(); };
 
 /* ---------- 공통 차트: 선 그래프(단일 축) + 호버 ---------- */
-function lineChart(card, series, { yFmt = v => fmt(v), yMax, height = 220 } = {}) {
-  const W = 760, H = height, L = 44, R = 92, T = 12, B = 26;
+function lineChart(card, series, { yFmt = v => fmt(v), yMax, yMin = 0, height = 220, width = 760 } = {}) {
+  const W = width, H = height, L = 44, R = width < 500 ? 70 : 92, T = 12, B = 26;
   const xs = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort();
   if (!xs.length) { card.insertAdjacentHTML("beforeend", `<p class="empty">데이터 없음</p>`); return; }
   const top = yMax ?? (Math.max(...series.flatMap(s => s.pts.map(p => p[1]))) * 1.1 || 1);
   const X = i => L + (xs.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (xs.length - 1));
-  const Y = v => T + (H - T - B) * (1 - v / top);
+  const Y = v => T + (H - T - B) * (1 - (v - yMin) / ((top - yMin) || 1));
   let g = "";
-  for (let i = 0; i <= 4; i++) { const v = top * i / 4, y = Y(v); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${yFmt(v)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = yMin + (top - yMin) * i / 4, y = Y(v); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${yFmt(v)}</text>`; }
   const step = Math.max(1, Math.ceil(xs.length / 8));
   xs.forEach((x, i) => { if ((i % step === 0 && xs.length - 1 - i >= step / 2) || i === xs.length - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${md(x)}</text>`; });
   let lines = "", labels = [];
@@ -369,133 +410,201 @@ app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   lineChart(c2, names.map((n, i) => ({ name: n, color: cols[i], pts: metrics.filter(m => m.metric === "naver_search_ratio" && m.subject === n).map(m => [m.period, +m.value]) })), { yMax: 100, height: 260 });
 }
 
-/* 인스타 대시보드 */
-// 카드뉴스 편성 칸(11/19~) + 이전 시리즈. 새 주제는 게시물 표에서 고르면 여기 없어도 목록에 남는다.
-const BASE_TOPICS = ["주말 나들이", "이럴 땐 어떡하지", "영어 어원", "REAL STEP", "학교·교육 정보", "자연·과학 왜?", "영어 퀴즈", "브랜드 광고"];
+/* 인스타 대시보드 v2 (12/1): 결정 순서 — 지표 → 운영 방향 → 시리즈 → 형식 → 실험 → 추이 → 게시물 */
+// 편성 칸(11/19~) + 이전 시리즈. 새 시리즈는 게시물 표에서 고르면 목록에 남는다.
+const BASE_TOPICS = ["주말 나들이", "이럴 땐 어떡하지", "방학·주말 미리 잡기", "학부모 질문에 답합니다", "에코 영어", "영어 어원", "REAL STEP", "학교·교육 정보", "자연·과학 왜?", "영어 퀴즈", "브랜드 광고"];
 const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).filter(Boolean)])];
 {
   const P = app.querySelector("#p-insta");
-  const rows = posts.map(p => { const m = p.metrics || {}; return { ...p, m, saveRate: m.reach ? m.saves / m.reach * 100 : null }; });
-  const cutoff = new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10);
-  const r4 = rows.filter(r => r.posted_date >= cutoff);
-  const weeks = {};
-  rows.forEach(r => { const w = weekOf(r.posted_date); (weeks[w] ||= []).push(r); });
+  // 형식이 비어 있으면(수집기가 못 읽은 글) 조회÷도달로 추정: 카드는 넘겨 보며 2배 안팎, 릴스는 1.5배 미만
+  const isReel = r => ["reel", "clips", "video"].includes(r.m.type) || (!r.m.type && r.m.reach > 0 && r.m.views / r.m.reach < 1.5);
+  const FMT = r => isReel(r) ? "릴스" : "카드";
+  const rows = posts.map(p => { const m = p.metrics || {}; return { ...p, m }; });
+  rows.forEach(r => { r.f = FMT(r); });
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const c28 = shiftDate(today, -28), c56 = shiftDate(today, -56);
+  const has = (r, k) => Number.isFinite(r.m[k]);
+  // 비율은 합계 ÷ 도달 합계 × 1000 (게시물 평균의 평균이 아님)
+  const per1k = (list, k) => { const g = list.filter(r => has(r, k) && has(r, "reach") && r.m.reach > 0); const rc = sum(g.map(r => r.m.reach)); return rc ? sum(g.map(r => r.m[k])) / rc * 1000 : null; };
+  const avgOf = (list, k) => avg(list.filter(r => has(r, k)).map(r => r.m[k]));
+  const fmtAvg = { 카드: null, 릴스: null };
+  ["카드", "릴스"].forEach(f => { fmtAvg[f] = avgOf(rows.filter(r => r.f === f), "reach"); });
+  rows.forEach(r => { r.idx = has(r, "reach") && fmtAvg[r.f] ? r.m.reach / fmtAvg[r.f] : null; r.sh1k = has(r, "shares") && r.m.reach ? r.m.shares / r.m.reach * 1000 : null; r.sv1k = has(r, "saves") && r.m.reach ? r.m.saves / r.m.reach * 1000 : null; });
+  const weeks = {}; rows.forEach(r => { (weeks[weekOf(r.posted_date)] ||= []).push(r); });
   const wk = Object.keys(weeks).sort();
-  const totals = [
-    ["views", "조회"], ["reach", "도달"], ["saves", "저장"], ["shares", "공유"],
-    ["comments", "댓글"], ["likes", "좋아요"], ["follows", "팔로우"], ["profile_visits", "프로필 방문"]
+  const wk8 = wk.slice(-8);
+
+  /* KPI 정의: 값 함수 + 방향(높을수록 좋음) */
+  const KPI = [
+    { k: "reach", n: "게시물당 도달", v: l => avgOf(l, "reach"), f: v => fmt(v) },
+    { k: "nf", n: "비팔로워 비율", v: l => avgOf(l, "nonfollower_pct"), f: v => fmt(v, 1) + "%" },
+    { k: "sh", n: "공유 / 도달 1천", v: l => per1k(l, "shares"), f: v => fmt(v, 1) },
+    { k: "sv", n: "저장 / 도달 1천", v: l => per1k(l, "saves"), f: v => fmt(v, 1) },
+    { k: "fo", n: "팔로우 / 도달 1천", v: l => per1k(l, "follows"), f: v => fmt(v, 2) }
   ];
-  const totalValue = (list, field) => {
-    const values = list.map(r => r.m[field]).filter(Number.isFinite);
-    return values.length ? sum(values) : null;
+  const spark = (vals, w = 92, h = 26) => {
+    const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
+    if (pts.length < 2) return "";
+    const mx = Math.max(...pts.map(p => p[1])), mn = Math.min(...pts.map(p => p[1])), span = mx - mn || 1;
+    const X = i => 2 + i * (w - 4) / Math.max(1, vals.length - 1), Y = v => h - 3 - (v - mn) / span * (h - 6);
+    const d = pts.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+    const l = pts.at(-1);
+    return `<svg class="spk" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--s1)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="2.6" fill="var(--s1)"/></svg>`;
   };
-  const percent = (value, digits) => value == null ? "—" : fmt(value, digits) + "%";
-  const totalCells = list => {
-    const measured = list.filter(r => Number.isFinite(r.m.saves) && Number.isFinite(r.m.reach) && r.m.reach > 0);
-    const saveRate = measured.length ? totalValue(measured, "saves") / totalValue(measured, "reach") * 100 : null;
-    const nonfollower = avg(list.map(r => r.m.nonfollower_pct).filter(Number.isFinite));
-    return `<td>${fmt(list.length)}</td>` + totals.map(([field]) => {
-      const value = `<td>${fmt(totalValue(list, field))}</td>`;
-      if (field === "reach") return value + `<td>${percent(nonfollower, 1)}</td>`;
-      if (field === "saves") return value + `<td>${percent(saveRate, 2)}</td>`;
-      return value;
-    }).join("");
-  };
+  const delta = (a, b) => a == null || b == null || !b ? null : (a - b) / b * 100;
+  const dTxt = d => d == null ? `<span class="dl">비교 없음</span>` : `<span class="dl ${Math.abs(d) < 5 ? "" : d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : d < 0 ? "▼" : ""} ${fmt(Math.abs(d))}%</span>`;
+  const cur = rows.filter(r => r.posted_date >= c28), prev = rows.filter(r => r.posted_date >= c56 && r.posted_date < c28);
+  const fol = metrics.filter(m => m.metric === "ig_followers").map(m => [m.period, +m.value]).sort((a, b) => a[0].localeCompare(b[0]));
+  const lastMeasuredI = rows.map(r => r.measured_at).filter(Boolean).sort().at(-1);
+
   P.innerHTML = `
-  <h2 style="margin-top:4px">주제별 성과</h2>
-  <p class="note">카드뉴스만(릴스 제외) · 카드 평균 도달 대비 1.2배 이상 강함, 0.85배 이하 약함 · 3편 미만 보류 · 오래된 글은 누적 기간이 길어 다소 유리.</p>
-  <div class="card" id="topic-bars"><h3>주제별 평균 도달</h3><p class="note" id="topic-avg"></p></div>
-  <div class="tablewrap"><table id="topic-table"><thead><tr><th class="l">주제</th><th>판정</th><th>편수</th><th>평균 도달</th><th>평균 조회</th><th>저장률</th><th>평균 저장</th><th>평균 공유</th><th>비팔로워</th><th>팔로우</th><th style="text-align:left">최근 편</th></tr></thead><tbody></tbody></table></div>
-  <h2>팔로워</h2>
-  <p class="note">주 1회 입력. 같은 날짜는 덮어씀.</p>
-  <div class="card" id="follow-card"><h3>팔로워 수</h3></div>
-  <form class="add" id="follow-form"><label>날짜<input type="date" name="d" required></label><label>팔로워 수<input type="number" name="v" min="0" required></label><button type="submit">저장</button><span class="msg"></span></form>
-  <h2>실험</h2>
-  <p class="note">시작 전 결과 지표·판정 기준·후속 확정, 종료 시 결과 기록.</p>
-  <div id="exp-list"></div>
-  <h2>전체 흐름</h2>
-  <p class="note">마지막 수집일 기준.</p>
-  <div class="tiles">
-    <div class="tile"><div class="k">최근 4주 게시물</div><div class="v">${r4.length}</div><div class="d">개</div></div>
-    <div class="tile"><div class="k">평균 도달(조회한 사람)</div><div class="v">${fmt(avg(r4.map(r => r.m.reach)))}</div><div class="d">게시물당</div></div>
-    <div class="tile"><div class="k">평균 비팔로워 비율</div><div class="v">${fmt(avg(r4.map(r => r.m.nonfollower_pct)), 1)}%</div><div class="d">새 사람에게 닿은 정도</div></div>
-    <div class="tile"><div class="k">평균 저장률</div><div class="v">${fmt(avg(r4.map(r => r.saveRate)), 2)}%</div><div class="d">저장 ÷ 도달</div></div>
-    <div class="tile"><div class="k">게시물발 팔로우</div><div class="v">${fmt(sum(r4.map(r => r.m.follows)))}</div><div class="d">4주 합계</div></div>
-  </div>
-  <div class="card" id="wk-nf" data-title="주별 평균 비팔로워 비율"><h3>주별 평균 비팔로워 비율</h3></div>
-  <div class="card" id="wk-save" data-title="주별 평균 저장률"><h3>주별 평균 저장률</h3></div>
-  <section class="weekly-summary" aria-labelledby="instagram-week-title">
-    <h2 id="instagram-week-title">주별 누적</h2>
-    <p class="note">월~일 게시물 기준. 도달은 게시물별 합계이며 중복이 포함됩니다. 비팔로워는 게시물 평균, 저장률은 확인된 저장 합계 ÷ 도달 합계입니다.</p>
-    <div class="tablewrap" role="region" aria-labelledby="instagram-week-title" tabindex="0">
-      <table aria-labelledby="instagram-week-title"><thead><tr>
-        <th scope="col">주간</th><th scope="col">게시물</th><th scope="col">조회</th><th scope="col">도달</th>
-        <th scope="col">비팔로워 평균</th><th scope="col">저장</th><th scope="col">저장률</th><th scope="col">공유</th>
-        <th scope="col">댓글</th><th scope="col">좋아요</th><th scope="col">팔로우</th><th scope="col">프로필 방문</th>
-      </tr></thead><tbody>
-        ${[...wk].reverse().map(w => `<tr><th scope="row"><time datetime="${w}">${calendarLabel(w)}</time>–${calendarLabel(shiftDate(w, 6))}</th>${totalCells(weeks[w])}</tr>`).join("") || '<tr><td class="l empty" colspan="12">수집된 게시물 없음</td></tr>'}
-      </tbody><tfoot><tr><th scope="row">전체 합계</th>${totalCells(rows)}</tr></tfoot></table>
-    </div>
+  <div class="ihead"><div><h2>인스타그램</h2><p class="note">최근 4주 게시물 기준 · 직전 4주 대비 · 막대·선은 주별 8주. 수집 ${lastMeasuredI ? md(lastMeasuredI) : "—"} · 최근 글은 누적 기간이 짧아 다소 낮게 나옴.</p></div>
+    <nav class="ijump">${[["i-dir", "운영 방향"], ["i-series", "시리즈"], ["i-fmt", "형식"], ["i-exp", "실험"], ["i-trend", "추이"], ["i-posts", "게시물"]].map(([id, n]) => `<a href="#${id}" data-j="${id}">${n}</a>`).join("")}</nav></div>
+  <div class="ikpis" id="i-kpi"></div>
+  <section class="box" id="i-dir"></section>
+  <section class="box" id="i-series"><header class="bh"><h2>시리즈 스코어카드</h2><span class="sub">도달 지수 = 같은 형식 평균 대비 · 비율은 도달 1천 명당 · 3편 미만은 판정 보류</span>
+    <div class="chips sm" id="ser-win"><button type="button" data-w="8" aria-pressed="true">최근 8주</button><button type="button" data-w="0" aria-pressed="false">전체</button></div></header>
+    <div class="tablewrap flat"><table class="sct"><thead><tr><th class="l">시리즈</th><th>운영</th><th>편수</th><th class="l" style="min-width:150px">도달 지수</th><th>공유/1k</th><th>저장/1k</th><th>팔로우/1k</th><th>비팔로워</th><th class="l">최근 편</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <h2>게시물별</h2><p class="note">열 제목 클릭 시 정렬.</p>
-  <div class="tablewrap"><table><thead><tr>
-    <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">주제</th><th data-k="views">조회</th><th data-k="reach">도달</th>
-    <th data-k="nonfollower_pct">비팔로워%</th><th data-k="saves">저장</th><th data-k="saveRate">저장률</th><th data-k="shares">공유</th>
-    <th data-k="comments">댓글</th><th data-k="likes">좋아요</th><th data-k="follows">팔로우</th><th data-k="profile_visits">프로필 방문</th></tr></thead><tbody></tbody></table></div>`;
-  const c1 = P.querySelector("#wk-nf"), c2 = P.querySelector("#wk-save");
-  lineChart(c1, [{ name: "비팔로워", color: "var(--s1)", pts: wk.map(w => [w, avg(weeks[w].map(r => r.m.nonfollower_pct))]).filter(p => p[1] != null) }], { yFmt: v => fmt(v, 0) + "%" });
-  lineChart(c2, [{ name: "저장률", color: "var(--accent,#006b40)", pts: wk.map(w => [w, avg(weeks[w].map(r => r.saveRate))]).filter(p => p[1] != null) }], { yFmt: v => fmt(v, 2) + "%" });
-  const tb = P.querySelector("th[data-k=posted_date]").closest("table").tBodies[0]; let key = "posted_date", dir = -1;
-  const val = (r, k) => k === "posted_date" || k === "title" || k === "bucket" ? r[k] : k === "saveRate" ? r.saveRate : r.m[k];
-  const bucketSelect = r => `<select data-id="${r.id}" aria-label="주제"><option value="">미분류</option>${TOPICS(rows).map(t => `<option${t === r.bucket ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
-  const draw = () => {
-    const s = [...rows].sort((a, b) => { const x = val(a, key), y = val(b, key); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir; });
-    tb.innerHTML = s.map(r => `<tr><td>${calendarLabel(r.posted_date)}</td><td class="l">${esc(r.title)}${r.m.type ? `<span class="tag">${{ carousel: "카드", photo: "사진", video: "영상", clips: "릴스", reel: "릴스" }[r.m.type] || esc(r.m.type)}</span>` : ""}</td><td>${bucketSelect(r)}</td>
-      <td>${fmt(r.m.views)}</td><td>${fmt(r.m.reach)}</td><td>${fmt(r.m.nonfollower_pct, 1)}</td><td>${fmt(r.m.saves)}</td><td>${fmt(r.saveRate, 2)}%</td>
-      <td>${fmt(r.m.shares)}</td><td>${fmt(r.m.comments)}</td><td>${fmt(r.m.likes)}</td><td>${fmt(r.m.follows)}</td><td>${fmt(r.m.profile_visits)}</td></tr>`).join("") || `<tr><td colspan="13" class="l empty">수집된 게시물 없음</td></tr>`;
+  <section class="box" id="i-fmt"><header class="bh"><h2>형식 비교</h2><span class="sub">최근 8주 · 카드는 저장, 릴스는 새 사람</span></header><div class="fmx"></div></section>
+  <section id="i-exp"><header class="bh" style="margin:24px 0 2px"><h2>실험</h2><span class="sub">시작 전 결과 지표·판정 기준·후속 확정, 종료 시 결과 기록</span></header><div id="exp-list"></div></section>
+  <section id="i-trend"><header class="bh" style="margin:24px 0 2px"><h2>추이</h2><span class="sub">게시 주 기준</span></header>
+    <div class="sm3"><div class="card" id="t-nf" data-title="비팔로워 비율"><h3>비팔로워 비율</h3></div><div class="card" id="t-sh" data-title="공유 / 도달 1천"><h3>공유 / 도달 1천</h3></div><div class="card" id="t-sv" data-title="저장 / 도달 1천"><h3>저장 / 도달 1천</h3></div></div>
+    <div class="card" id="follow-card" data-title="팔로워 수"><h3>팔로워 수</h3><p class="note">주 1회 입력 · 같은 날짜는 덮어씀</p></div>
+    <form class="add" id="follow-form"><label>날짜<input type="date" name="d" required></label><label>팔로워 수<input type="number" name="v" min="0" required></label><button type="submit">저장</button><span class="msg"></span></form>
+  </section>
+  <section id="i-posts"><header class="bh" style="margin:24px 0 2px"><h2>게시물</h2><span class="sub">열 제목 클릭 시 정렬 · 지수 = 같은 형식 평균 대비 도달</span>
+    <div class="chips sm" id="post-f"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="카드" aria-pressed="false">카드</button><button type="button" data-f="릴스" aria-pressed="false">릴스</button></div></header>
+    <div class="tablewrap"><table id="post-t"><thead><tr>
+      <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">시리즈</th><th data-k="reach">도달</th><th data-k="idx">지수</th>
+      <th data-k="nonfollower_pct">비팔로워</th><th data-k="sh1k">공유/1k</th><th data-k="sv1k">저장/1k</th><th data-k="follows">팔로우</th><th data-k="views">조회</th>
+      <th data-k="likes">좋아요</th><th data-k="comments">댓글</th><th data-k="profile_visits">프로필 방문</th></tr></thead><tbody></tbody></table></div>
+    <details class="wkd"><summary>주별 누적 표</summary><div class="tablewrap" tabindex="0"><table class="wkt"><thead><tr><th class="l">주간</th><th>게시물</th><th>조회</th><th>도달</th><th>비팔로워 평균</th><th>공유</th><th>저장</th><th>팔로우</th><th>프로필 방문</th></tr></thead><tbody>
+      ${[...wk].reverse().map(w => { const l = weeks[w]; const t = k => fmt(sum(l.map(r => r.m[k]).filter(Number.isFinite))); return `<tr><td class="l">${calendarLabel(w)}–${calendarLabel(shiftDate(w, 6))}</td><td>${l.length}</td><td>${t("views")}</td><td>${t("reach")}</td><td>${fmt(avgOf(l, "nonfollower_pct"), 1)}%</td><td>${t("shares")}</td><td>${t("saves")}</td><td>${t("follows")}</td><td>${t("profile_visits")}</td></tr>`; }).join("")}
+    </tbody></table></div></details>
+  </section>`;
+  P.querySelectorAll(".ijump a").forEach(a => a.onclick = e => { e.preventDefault(); P.querySelector("#" + a.dataset.j)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+  /* 1. 지표 띠 */
+  {
+    const tiles = KPI.map(x => {
+      const a = x.v(cur), b = x.v(prev);
+      const byF = ["카드", "릴스"].map(f => { const v = x.v(cur.filter(r => r.f === f)); return v == null ? "" : `${f} ${x.f(v)}`; }).filter(Boolean).join(" · ");
+      return `<div class="ik"><span class="n">${x.n}</span><b>${a == null ? "—" : x.f(a)}</b>${dTxt(delta(a, b))}${spark(wk8.map(w => x.v(weeks[w])))}<small>${byF || "&nbsp;"}</small></div>`;
+    });
+    const fl = fol.at(-1), fp = fol.length > 1 ? fol.at(-2) : null;
+    tiles.push(`<div class="ik"><span class="n">팔로워</span><b>${fl ? fmt(fl[1]) : "—"}</b>${fl && fp ? `<span class="dl ${fl[1] >= fp[1] ? "up" : "dn"}">${fl[1] >= fp[1] ? "+" : ""}${fmt(fl[1] - fp[1])} · ${md(fp[0])} 대비</span>` : `<span class="dl">입력 ${fol.length}회</span>`}${spark(fol.slice(-8).map(p => p[1]))}<small>${fl ? md(fl[0]) + " 입력" : `<a href="#follow-form" class="tb">입력하기</a>`}</small></div>`);
+    P.querySelector("#i-kpi").innerHTML = tiles.join("");
+  }
+
+  /* 2. 운영 방향 (버전 기록) */
+  const ACT = { "강화": "a-up", "신규": "a-new", "조정": "a-mid", "형식 이동": "a-mid", "유지": "a-keep", "교체": "a-mid", "종료": "a-end", "결정 대기": "a-ask" };
+  const actTag = a => a ? `<span class="act ${ACT[a] || ""}">${esc(a)}</span>` : "";
+  const pbs = (playbooks || []).filter(p => p.project === "ig_card").sort((a, b) => b.version_on.localeCompare(a.version_on) || b.id - a.id);
+  let pbSel = pbs.find(p => p.status === "현행") || pbs[0];
+  const drawDir = () => {
+    const B = P.querySelector("#i-dir");
+    if (!pbSel) { B.innerHTML = `<header class="bh"><h2>운영 방향</h2></header><p class="empty">기록 없음</p>`; return; }
+    const p = pbSel, r = p.reels || {};
+    B.innerHTML = `<header class="bh"><h2>운영 방향</h2><span class="c">${md(p.version_on)}</span>${p.status !== "현행" ? `<span class="act a-end">이전 버전</span>` : ""}
+      ${pbs.length > 1 ? `<select class="pst" id="pb-ver" aria-label="버전">${pbs.map(x => `<option value="${x.id}"${x.id === p.id ? " selected" : ""}>${md(x.version_on)} ${esc(x.status)}</option>`).join("")}</select>` : `<span class="sub">버전 1</span>`}</header>
+      ${p.diagnosis ? `<p class="dg"><b>진단</b>${esc(p.diagnosis)}</p>` : ""}
+      <div class="tablewrap flat"><table class="wkp"><thead><tr><th class="l" style="min-width:44px">요일</th><th class="l">지금</th><th class="l">다음</th><th>상태</th></tr></thead><tbody>
+        ${(p.weekly || []).map(x => `<tr><td class="l"><b>${esc(x.day)}</b></td><td class="l mu">${esc(x.now)}</td><td class="l">${esc(x.next)}</td><td>${actTag(x.state)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="dirx">
+        <details><summary>화요일 릴스 운영</summary><dl class="exkv">
+          ${[["칸", r.slot], ["시리즈", r.series], ["길이", r.length], ["시험", r.test], ["지표", r.metrics], ["판정", r.rule]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
+          ${(r.cycle || []).length ? `<dt>주기</dt><dd class="cyc">${r.cycle.map(([d, t]) => `<span><b>${esc(d)}</b>${esc(t)}</span>`).join("")}</dd>` : ""}</dl></details>
+        <details><summary>원칙 ${(p.principles || []).length}</summary><ol class="prn">${(p.principles || []).map(x => `<li><b>${esc(x.t)}</b> ${esc(x.d)}</li>`).join("")}</ol></details>
+        <details><summary>근거 ${(p.sources || []).length}</summary><ul class="src">${(p.sources || []).map(x => `<li>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</li>`).join("")}</ul></details>
+        ${p.changes ? `<details><summary>이번 버전에서 바뀐 것</summary><p class="mu" style="font-size:.8rem;margin-top:4px">${esc(p.changes)}</p></details>` : ""}
+      </div>`;
+    B.querySelector("#pb-ver")?.addEventListener("change", e => { pbSel = pbs.find(x => String(x.id) === e.target.value); drawDir(); drawSeries(); });
   };
-  tb.closest("table").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; draw(); });
-  // 주제 지정: 고르면 바로 저장하고 주제별 표를 다시 그린다
+  drawDir();
+
+  /* 3. 시리즈 스코어카드 */
+  let serWin = 8;
+  const ORDER = ["신규", "강화", "조정", "형식 이동", "유지", "종료"];
+  function drawSeries() {
+    const from = serWin ? shiftDate(today, -serWin * 7) : "0000";
+    const plan = Object.fromEntries((pbSel?.series || []).map(s => [s.name, s]));
+    const groups = {};
+    rows.filter(r => r.posted_date >= from).forEach(r => (groups[r.bucket || "미분류"] ||= []).push(r));
+    // 운영 방향에만 있고 아직 글이 없는 시리즈도 행으로 (신규 칸)
+    Object.keys(plan).forEach(n => { const alias = n.replace(/ \(릴스\)$/, ""); if (!groups[n] && !groups[alias]) groups[n] = []; });
+    const list = Object.entries(groups).map(([t, g]) => {
+      const pl = plan[t] || plan[t + " (릴스)"];
+      const fm = g.length ? (g.filter(r => r.f === "릴스").length > g.length / 2 ? "릴스" : "카드") : (/릴스/.test(t) ? "릴스" : "카드");
+      const idx = avg(g.map(r => r.idx).filter(v => v != null));
+      return { t, g, n: g.length, fm, idx, sh: per1k(g, "shares"), sv: per1k(g, "saves"), fo: per1k(g, "follows"), nf: avgOf(g, "nonfollower_pct"), last: [...g].sort((a, b) => b.posted_date.localeCompare(a.posted_date))[0], pl };
+    });
+    const base = { sh: per1k(rows.filter(r => r.posted_date >= from && r.f === "카드"), "shares"), sv: per1k(rows.filter(r => r.posted_date >= from && r.f === "카드"), "saves") };
+    list.sort((a, b) => { const oa = ORDER.indexOf(a.pl?.act), ob = ORDER.indexOf(b.pl?.act); return (oa < 0 ? 9 : oa) - (ob < 0 ? 9 : ob) || (b.idx ?? -1) - (a.idx ?? -1); });
+    const mxI = Math.max(1.6, ...list.map(x => x.idx || 0));
+    const hi = (v, b) => v != null && b && v >= b * 1.2 ? " class=\"hi\"" : "";
+    P.querySelector("#i-series tbody").innerHTML = list.map(x => `<tr${x.pl?.act === "종료" ? ' class="ended"' : ""}>
+      <td class="l"><b>${esc(x.t)}</b> <span class="tag">${x.fm}</span>${x.pl?.why ? `<small class="why">${esc(x.pl.why)}</small>` : ""}</td>
+      <td>${actTag(x.pl?.act) || `<span class="mu">—</span>`}</td>
+      <td>${x.n || `<span class="mu">0</span>`}</td>
+      <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판정 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ib"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
+      <td${x.fm === "카드" ? hi(x.sh, base.sh) : ""}>${fmt(x.sh, 1)}</td><td${x.fm === "카드" ? hi(x.sv, base.sv) : ""}>${fmt(x.sv, 1)}</td><td>${fmt(x.fo, 2)}</td><td>${x.nf == null ? "—" : fmt(x.nf, 1) + "%"}</td>
+      <td class="l last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="l empty">시리즈 지정 게시물 없음</td></tr>`;
+    P.querySelector("#i-series .sub").textContent = `도달 지수 = 같은 형식 평균 대비(세로선 = 1.0) · 굵게 = 카드 평균의 1.2배 이상 · 3편 미만 판정 보류`;
+  }
+  P.querySelectorAll("#ser-win button").forEach(b => b.onclick = () => { serWin = +b.dataset.w; P.querySelectorAll("#ser-win button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSeries(); });
+  drawSeries();
+
+  /* 4. 형식 비교 — small multiples */
+  {
+    const r8 = rows.filter(r => r.posted_date >= shiftDate(today, -56));
+    const F = ["카드", "릴스"].map(f => ({ f, l: r8.filter(r => r.f === f) }));
+    const M = [["게시물당 도달", l => avgOf(l, "reach"), v => fmt(v)], ["비팔로워 비율", l => avgOf(l, "nonfollower_pct"), v => fmt(v, 1) + "%"], ["공유 / 도달 1천", l => per1k(l, "shares"), v => fmt(v, 1)], ["저장 / 도달 1천", l => per1k(l, "saves"), v => fmt(v, 1)]];
+    P.querySelector("#i-fmt .fmx").innerHTML = M.map(([n, fn, ff]) => {
+      const vals = F.map(x => fn(x.l)); const mx = Math.max(...vals.filter(v => v != null), 0) || 1;
+      return `<div class="fm"><h3>${n}</h3>${F.map((x, i) => `<div class="fr" title="${x.f} ${x.l.length}편"><span>${x.f} <small>${x.l.length}</small></span><span class="t"><i class="${x.f === "릴스" ? "r" : ""}" style="width:${vals[i] == null ? 0 : vals[i] / mx * 100}%"></i></span><span>${vals[i] == null ? "—" : ff(vals[i])}</span></div>`).join("")}</div>`;
+    }).join("") + `<div class="fm wide"><h3>누구에게 닿았나 <small class="mu">팔로워 · 비팔로워</small></h3>${F.map(x => { const nf = avgOf(x.l, "nonfollower_pct"); return `<div class="fr"><span>${x.f}</span><span class="seg2">${nf == null ? `<i style="width:100%;background:var(--grid)"></i>` : `<i class="fo" style="width:${100 - nf}%"></i><i class="nf" style="width:${nf}%"></i>`}</span><span>${nf == null ? "—" : fmt(nf, 0) + "% 새 사람"}</span></div>`; }).join("")}<div class="legend"><span><i style="background:#b9c7be"></i>팔로워</span><span><i style="background:var(--s2)"></i>비팔로워</span></div></div>`;
+  }
+
+  /* 5. 추이 — 주별 small multiples */
+  {
+    const series = (k, fn) => wk.map(w => [w, fn(weeks[w])]).filter(p => p[1] != null);
+    lineChart(P.querySelector("#t-nf"), [{ name: "비팔로워", color: "var(--s1)", pts: series("nf", l => avgOf(l, "nonfollower_pct")) }], { yFmt: v => fmt(v, 0) + "%", height: 210, width: 380 });
+    lineChart(P.querySelector("#t-sh"), [{ name: "공유", color: "var(--s1)", pts: series("sh", l => per1k(l, "shares")) }], { yFmt: v => fmt(v, 1), height: 210, width: 380 });
+    lineChart(P.querySelector("#t-sv"), [{ name: "저장", color: "var(--s1)", pts: series("sv", l => per1k(l, "saves")) }], { yFmt: v => fmt(v, 1), height: 210, width: 380 });
+  }
+
+  /* 6. 게시물 */
+  const tb = P.querySelector("#post-t tbody"); let key = "posted_date", dir = -1, pf = "";
+  const val = (r, k) => ["posted_date", "title", "bucket"].includes(k) ? r[k] : ["idx", "sh1k", "sv1k"].includes(k) ? r[k] : r.m[k];
+  const bucketSelect = r => `<select data-id="${r.id}" aria-label="시리즈"><option value="">미분류</option>${TOPICS(rows).map(t => `<option${t === r.bucket ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const draw = () => {
+    const s = rows.filter(r => !pf || r.f === pf).sort((a, b) => { const x = val(a, key), y = val(b, key); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir; });
+    tb.innerHTML = s.map(r => `<tr><td>${calendarLabel(r.posted_date)}</td><td class="l">${esc(r.title)}<span class="tag">${r.f}</span></td><td>${bucketSelect(r)}</td>
+      <td>${fmt(r.m.reach)}</td><td class="${r.idx >= 1.2 ? "hi" : r.idx != null && r.idx <= 0.85 ? "mu" : ""}">${r.idx == null ? "—" : fmt(r.idx, 2) + "×"}</td><td>${r.m.nonfollower_pct == null ? "—" : fmt(r.m.nonfollower_pct, 1) + "%"}</td>
+      <td>${fmt(r.sh1k, 1)}</td><td>${fmt(r.sv1k, 1)}</td><td>${fmt(r.m.follows)}</td><td>${fmt(r.m.views)}</td><td>${fmt(r.m.likes)}</td><td>${fmt(r.m.comments)}</td><td>${fmt(r.m.profile_visits)}</td></tr>`).join("") || `<tr><td colspan="13" class="l empty">수집된 게시물 없음</td></tr>`;
+    P.querySelectorAll("#post-t th[data-k]").forEach(th => th.setAttribute("aria-sort", th.dataset.k === key ? (dir > 0 ? "ascending" : "descending") : "none"));
+  };
+  P.querySelectorAll("#post-t th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; draw(); });
+  P.querySelectorAll("#post-f button").forEach(b => b.onclick = () => { pf = b.dataset.f; P.querySelectorAll("#post-f button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
   tb.addEventListener("change", async e => {
     const sel = e.target.closest("select[data-id]"); if (!sel) return;
     const r = rows.find(x => String(x.id) === sel.dataset.id); if (!r) return;
     const before = r.bucket; r.bucket = sel.value || null; sel.disabled = true;
-    try { await w(`agency_content_log?id=eq.${r.id}`, "PATCH", { bucket: r.bucket }, "return=minimal"); drawTopics(); }
+    try { await w(`agency_content_log?id=eq.${r.id}`, "PATCH", { bucket: r.bucket }, "return=minimal"); drawSeries(); }
     catch (err) { r.bucket = before; sel.value = before || ""; alert("저장 실패 · " + err.message); }
     finally { sel.disabled = false; }
   });
   draw();
 
-  /* 주제별 성과 */
-  const isReel = r => ["reel", "clips", "video"].includes(r.m.type);
-  function drawTopics() {
-    const cards = rows.filter(r => !isReel(r) && Number.isFinite(r.m.reach));
-    const base = avg(cards.map(r => r.m.reach));
-    const groups = {};
-    cards.forEach(r => (groups[r.bucket || "미분류"] ||= []).push(r));
-    const list = Object.entries(groups).map(([t, g]) => {
-      const reach = avg(g.map(r => r.m.reach)), sv = sum(g.map(r => r.m.saves)), rc = sum(g.map(r => r.m.reach));
-      const ratio = base ? reach / base : null;
-      const verdict = t === "미분류" || g.length < 3 ? "보류" : ratio >= 1.2 ? "강함" : ratio <= 0.85 ? "약함" : "보통";
-      const last = [...g].sort((a, b) => b.posted_date.localeCompare(a.posted_date))[0];
-      return { t, n: g.length, reach, views: avg(g.map(r => r.m.views)), saveRate: rc ? sv / rc * 100 : null, saves: avg(g.map(r => r.m.saves)), shares: avg(g.map(r => r.m.shares)), nf: avg(g.map(r => r.m.nonfollower_pct)), follows: sum(g.map(r => r.m.follows)), ratio, verdict, last };
-    }).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0));
-    P.querySelector("#topic-avg").textContent = `카드 ${cards.length}편 평균 도달 ${fmt(base)} · 막대 끝 숫자는 평균 대비 배수`;
-    const max = Math.max(...list.map(x => x.reach || 0), 1);
-    const bars = P.querySelector("#topic-bars");
-    bars.querySelectorAll(".bar").forEach(b => b.remove());
-    bars.insertAdjacentHTML("beforeend", list.map(x => `<div class="bar"><span>${esc(x.t)} <span class="muted" style="color:var(--muted)">${x.n}</span></span><span class="t"><i class="${x.verdict === "강함" ? "hi" : x.verdict === "약함" ? "lo" : ""}" style="width:${(x.reach || 0) / max * 100}%"></i></span><span>${fmt(x.reach)} · ${x.ratio ? fmt(x.ratio, 1) + "배" : "—"}</span></div>`).join(""));
-    P.querySelector("#topic-table tbody").innerHTML = list.map(x => `<tr><td class="l">${esc(x.t)}</td><td><span class="verdict ${x.verdict}">${x.verdict}</span></td><td>${x.n}</td><td>${fmt(x.reach)}</td><td>${fmt(x.views)}</td><td>${fmt(x.saveRate, 2)}%</td><td>${fmt(x.saves, 1)}</td><td>${fmt(x.shares, 1)}</td><td>${fmt(x.nf, 1)}%</td><td>${fmt(x.follows)}</td><td class="last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="11" class="l empty">주제 지정 게시물 없음</td></tr>`;
-  }
-  drawTopics();
-
   /* 팔로워 */
   const fc = P.querySelector("#follow-card");
   const followerPts = () => metrics.filter(m => m.metric === "ig_followers").map(m => [m.period, +m.value]).sort((a, b) => a[0].localeCompare(b[0]));
-  const drawFollow = () => { fc.querySelectorAll("svg,.tip,.empty").forEach(n => n.remove()); const pts = followerPts(); if (!pts.length) { fc.insertAdjacentHTML("beforeend", `<p class="empty">입력 없음</p>`); return; } lineChart(fc, [{ name: "팔로워", color: "var(--accent,#006b40)", pts }], { height: 200 }); };
+  const drawFollow = () => { fc.querySelectorAll("svg,.tip,.empty").forEach(n => n.remove()); const pts = followerPts(); if (!pts.length) { fc.insertAdjacentHTML("beforeend", `<p class="empty">입력 없음</p>`); return; } const lo = Math.min(...pts.map(p => p[1])), hi2 = Math.max(...pts.map(p => p[1])), pad = Math.max(20, (hi2 - lo) * 0.3); lineChart(fc, [{ name: "팔로워", color: "var(--accent,#006b40)", pts }], { height: 180, yMin: Math.floor((lo - pad) / 10) * 10, yMax: Math.ceil((hi2 + pad) / 10) * 10 }); };
   drawFollow();
   const ff = P.querySelector("#follow-form");
-  ff.d.value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  ff.d.value = today;
   ff.onsubmit = async e => {
     e.preventDefault(); const msg = ff.querySelector(".msg");
     const row = { period: ff.d.value, metric: "ig_followers", subject: "realacademy_official", value: Number(ff.v.value), source: "kwan" };
@@ -507,18 +616,19 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     } catch (err) { msg.textContent = "저장 실패 · " + err.message; }
   };
 
-  /* 실험 (11/30 v3: 기준·상태를 여기서 바로) */
+  /* 실험 (진행 → 채택 순, 판정일 지난 것 먼저) */
   const expBox = P.querySelector("#exp-list");
   let expF = "on";
   const ST = { proposed: "제안", picked: "채택", running: "진행", done: "종료", dropped: "제외" };
-  const LANE = { reels: "릴스", meme: "밈", animation: "애니", song: "노래", youtube: "유튜브", cardnews: "카드뉴스", ai_video: "AI 영상", collab: "참여형" };
+  const LANE = { reels: "릴스", meme: "밈", animation: "애니", song: "노래", youtube: "유튜브", cardnews: "카드뉴스", ai_video: "AI 영상", collab: "참여형", engagement: "관계" };
+  const SRANK = { running: 0, picked: 1, proposed: 2, done: 3, dropped: 4 };
   const drawExp = () => {
     const groupsF = { on: ["picked", "running"], pro: ["proposed"], end: ["done", "dropped"] };
-    const list = experiments.filter(x => groupsF[expF].includes(x.status));
+    const list = experiments.filter(x => groupsF[expF].includes(x.status)).sort((a, b) => SRANK[a.status] - SRANK[b.status]);
     const cnt = k => experiments.filter(x => groupsF[k].includes(x.status)).length;
     expBox.innerHTML = `<div class="chips">${[["on", "진행"], ["pro", "제안"], ["end", "종료"]].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === expF}">${n} <span style="opacity:.6">${cnt(k)}</span></button>`).join("")}</div>
-    ${list.map(x => `<div class="exc" data-id="${x.id}">
-      <div class="exh"><b>${esc(x.title)}</b><span class="xs x-${esc(x.status)}">${ST[x.status] || esc(x.status)}</span>${x.lane ? `<span class="tag">${esc(LANE[x.lane] || x.lane)}</span>` : ""}</div>
+    <div class="exg">${list.map(x => `<div class="exc" data-id="${x.id}">
+      <div class="exh"><b>${esc(x.title)}</b><span class="xs x-${esc(x.status)}">${ST[x.status] || esc(x.status)}</span>${x.lane ? `<span class="tag">${esc(LANE[x.lane] || x.lane)}</span>` : ""}${x.start_date ? `<span class="sub mu" style="font-size:.72rem">${md(x.start_date)} 시작</span>` : ""}</div>
       ${x.hypothesis ? `<p class="exhyp">${esc(x.hypothesis)}</p>` : ""}
       <dl class="exkv"><dt>문제</dt><dd>${x.problem ? esc(x.problem) : `<span class="miss">미정</span>`}</dd><dt>결과 지표</dt><dd>${x.primary_metric ? esc(humanMetric(x.primary_metric)) : `<span class="miss">미정</span>`}</dd><dt>보조 지표</dt><dd>${x.watch_metrics ? esc(humanMetric(x.watch_metrics)) : `<span class="miss">미정</span>`}</dd><dt>판정 기준</dt><dd>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="miss">미정</span>`}</dd><dt>후속</dt><dd>${x.next_plan ? esc(x.next_plan) : `<span class="miss">미정</span>`}</dd>${x.verdict || x.learning ? `<dt>결과</dt><dd>${esc([x.verdict, x.learning].filter(Boolean).join(" · "))}</dd>` : ""}</dl>
       <div class="exa">${x.status === "proposed" ? `<button type="button" class="pb" data-to="picked">채택</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "picked" ? `<button type="button" class="pb" data-to="running">시작</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "running" ? `<button type="button" class="pb" data-act="end">종료 · 결과 입력</button>` : ""}${["done", "dropped"].includes(x.status) ? `<button type="button" class="tb" data-to="proposed">재검토</button>` : ""}<button type="button" class="tb" data-act="edit">기준 편집</button><span class="msg"></span></div>
@@ -532,7 +642,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
         <label class="wide endonly" hidden>배운 것<input name="learning" maxlength="400" value="${esc(x.learning || "")}"></label>
         <button type="submit">저장</button>
       </form>
-    </div>`).join("") || `<p class="empty">해당 없음</p>`}`;
+    </div>`).join("") || `<p class="empty">해당 없음</p>`}</div>`;
     expBox.querySelectorAll(".chips button").forEach(b => b.onclick = () => { expF = b.dataset.f; drawExp(); });
     expBox.querySelectorAll(".exc").forEach(card => {
       const id = +card.dataset.id, x = experiments.find(e => e.id === id), f = card.querySelector(".exf"), msg = card.querySelector(".msg");
