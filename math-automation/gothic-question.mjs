@@ -228,8 +228,15 @@ export async function addGothicQuestion(slide,q,loadImage){
   const root=node('div','position:fixed;top:0;left:-5000px;visibility:hidden;width:'+W+'px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:700 50px "'+FACE+'",sans-serif;line-height:1.38;letter-spacing:0;');
   document.body.append(root);
   try{
-    await addContent(root,g,q.quiz_override,loadImage,q);
-    let size=50;
+    if(q.authoredQuiz){
+      for(const line of g.stem.split('\n')){
+        const block=node('div','min-height:1em');
+        styleText(block,line);
+        root.append(block);
+      }
+    }else await addContent(root,g,q.quiz_override,loadImage,q);
+    let size=q.authoredQuiz ? 60 : 50;
+    root.style.fontSize=size+'px';
     while(root.getBoundingClientRect().height>H && size>21){root.style.fontSize=(--size)+'px';}
     if(root.getBoundingClientRect().height>H||root.scrollWidth>W+1)throw Error(q.label+' · 한 장에 문항을 배치할 수 없습니다.');
     const border=root.getBoundingClientRect();

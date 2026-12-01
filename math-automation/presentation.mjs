@@ -1,5 +1,5 @@
 import {typeRuns,loadLessonFonts,KOREAN_FACE} from './math-type.mjs?v=4';
-import {addGothicQuestion} from './gothic-question.mjs?v=8';
+import {addGothicQuestion} from './gothic-question.mjs?v=9';
 import {fillTemplate} from './template-slides.mjs?v=5';
 import { closingRegion } from './closing-regions.mjs';
 import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=1';
@@ -296,14 +296,18 @@ async function addBookProblem(slide, question, loadImage) {
     w:canvas.width * ratio, h:canvas.height * ratio});
 }
 
-function placeQuiz(slide, quiz, largeQuiz=false) {
+async function placeQuiz(slide, quiz, largeQuiz=false) {
   const options = quiz.kind === 'choice' ? quiz.choices.split('\n') : [];
   if (quiz.kind === 'choice' && (![4,5].includes(options.length) || options.some(choice => !choice.trim()) || !(Number(quiz.answer)>=1 && Number(quiz.answer)<=options.length))) {
     throw Error('객관식 문항의 보기 4개와 정답을 확인해 주세요.');
   }
   const choices = options.length ? '\n\n' + options.map((choice, index) => (index + 1) + '. ' + choice).join('\n')
     : quiz.kind === 'ox' ? '\n\nO   /   X' : '';
-  slide.addText(equationRuns(quiz.prompt + choices), {
+  const body=quiz.prompt + choices;
+  const stacked=body.replace(/\(([^()\r\n]+)\)[⁄/]\(([^()\r\n]+)\)/g,'{$1/$2}');
+  if(stacked!==body){
+    await addGothicQuestion(slide,{authoredQuiz:true,label:'직접 출제',gothic_content:{stem:stacked}});
+  }else slide.addText(equationRuns(body), {
     x: SLIDE_MARGIN, y: BODY_TOP + .42, w: largeQuiz ? 14.4 : BODY_WIDTH, h: largeQuiz ? 7.85 : BODY_HEIGHT, color: 'FFFFFF', margin: 0, valign: 'top', fontFace: FONT,
     fontSize: largeQuiz ? 36 : 26, bold: true, lang: 'ko-KR', fit: 'shrink', breakLine: false,
   });
@@ -377,7 +381,7 @@ export async function buildPresentation({
     const slide = await frame(deck, q?.pptOnly ? q.stageLabel : q?.stage_mode==='practice' ? '실전 스테이지' : (q ? (q.quizOne ? '퀴즈앤 1' : '퀴즈앤 2') : '퀴즈앤 1'),
       number+'번'+(source?' · '+source:''), !q || q.quizOne ? 'teacher' : 'appendix',undefined,conceptFive);
     if (q && (!quiz || quiz.book_quiz)) await addBookProblem(slide,q,loadImage);
-    else placeQuiz(slide,{kind:'choice',...quiz},conceptFive);
+    else await placeQuiz(slide,{kind:'choice',...quiz},conceptFive);
     if (q && quiz?.book_quiz) slide.addNotes('퀴즈 '+number+'번 · 정답 '+quiz.answer);
   }
   for(const q of homework){const slide=await frame(deck,'숙제 풀이',bookSource(q,false),'lesson',q.book); await addBookProblem(slide,q,loadImage);}
