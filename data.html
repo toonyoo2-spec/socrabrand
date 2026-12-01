@@ -251,6 +251,21 @@ td.hi{font-weight:700;color:#1f2a24}
 #post-t th[aria-sort=ascending]::after{content:" ▲";font-size:.6rem}#post-t th[aria-sort=descending]::after{content:" ▼";font-size:.6rem}
 @media (max-width:960px){.ikpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ik:nth-child(4){border-left:0}.ik:nth-child(n+4){border-top:1px solid var(--grid)}.sm3{grid-template-columns:1fr}.exg{grid-template-columns:1fr}}
 @media (max-width:600px){.ikpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ik{border-left:1px solid var(--grid)!important;border-top:1px solid var(--grid)}.ik:nth-child(odd){border-left:0!important}.ik:nth-child(-n+2){border-top:0}.ik b{font-size:1.25rem}.ijump{display:none}.chips.sm{margin:4px 0 0}.fr{grid-template-columns:44px 1fr 84px}.sct small.why{max-width:240px}}
+/* 성공 공식 (12/1) */
+.ikpis.bk5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.prog{display:block;height:5px;background:var(--grid);border-radius:3px;margin:6px 0 3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent,#006b40)}
+.bft td,.bft th,.bat td,.bat th{padding:8px 8px}.bft td.l,.bat td.l{min-width:0;white-space:normal}
+b.pos{color:#00683e}b.neg{color:#b42318}
+.cib{display:grid;grid-template-columns:1fr 78px;gap:6px;align-items:center}.cib small{font-size:.72rem;color:#8a948e;text-align:right}
+.cib .t{position:relative;height:10px;background:#f1f4f1;border-radius:3px}
+.cib .t em{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#1f2a24;opacity:.45}
+.cib .t i{position:absolute;top:2px;height:6px;background:#b9c3bc;border-radius:3px}.cib .t i.pos{background:var(--accent,#006b40)}.cib .t i.neg{background:#d9534f}
+.cib .t b{position:absolute;top:-1px;width:2px;height:12px;background:#1f2a24;transform:translateX(-1px)}
+.fr2{grid-template-columns:78px 1fr 84px}.fr2 .t{position:relative;overflow:visible}.fr2 .t i{background:#8fa79a}.fr2 .t i.hi{background:var(--accent,#006b40)}.fr2 .t i.lo{background:#c3cbc5}.fr2 .t em{position:absolute;top:-3px;bottom:-3px;width:1px;background:#1f2a24;opacity:.45}
+.bat tr.pend td{color:#9aa59e}.bat small.why{display:block;font-size:.72rem;color:#8a948e;margin-top:1px}
+#p-bench .box{margin-bottom:14px}.mth summary{font-weight:700;font-size:.9rem;cursor:pointer}.mth .exkv{grid-template-columns:72px 1fr;margin-top:8px}
+@media (max-width:960px){.ikpis.bk5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.ikpis.bk5{grid-template-columns:repeat(2,minmax(0,1fr))}.cib{grid-template-columns:1fr}.cib small{text-align:left}}
 </style>
 </head>
 <body>
@@ -303,9 +318,9 @@ async function instagramPosts() {
   }
 }
 
-let posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks;
+let posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks, benchAcc, benchPosts;
 try {
-  [posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks] = await Promise.all([
+  [posts, metrics, learnings, watch, projects, logs, experiments, nowRows, asks, reqs, playbooks, benchAcc, benchPosts] = await Promise.all([
     instagramPosts(),
     q("agency_brand_metrics?select=period,metric,subject,value,meta&order=period.asc&limit=2000"),
     q("agency_learnings?status=in.(active,watch)&select=learning,evidence,applies_to,status,confidence,updated_at&order=updated_at.desc&limit=40"),
@@ -316,7 +331,9 @@ try {
     qSafe(`kwan_now?or=(done.eq.false,due_on.gte.${new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)})&select=key,project,title,due_on,stage,owner,next_step,blocker,link,done,synced_at&order=due_on.asc.nullslast&limit=300`),
     qSafe("kwan_asks?status=in.(열림,답함)&select=id,project,asked_on,due_on,question,context,options,answer,answered_at,status,link,grp,kwan_note&order=due_on.asc.nullslast,id.asc&limit=60"),
     qSafe(`kwan_requests?status=in.(열림,반영)&created_at=gte.${new Date(Date.now() - 21 * 864e5).toISOString()}&select=id,target_key,project,target_title,action,new_date,body,status,created_at&limit=300`),
-    qSafe("kwan_playbook?select=*&order=version_on.desc,id.desc&limit=40")
+    qSafe("kwan_playbook?select=*&order=version_on.desc,id.desc&limit=40"),
+    qSafe("ig_bench_accounts?select=*&order=handle.asc&limit=200"),
+    qSafe("ig_bench_posts?select=handle,posted_on,format,duration_sec,likes,comments,reposts,shares,caption_len,hashtags,collab,q_first,num_first,cta_comment,cta_save,cta_link,mention,korean,first_len,collected_on&order=id.asc&limit=5000")
   ]);
 } catch (e) { gate(e.message === "auth" ? "로그인이 만료되었습니다." : "데이터를 불러오지 못했습니다."); throw e; }
 if (!posts.length && !metrics.length && !learnings.length) { gate("이 계정에는 데이터 열람 권한이 없습니다."); throw 0; }
@@ -370,13 +387,15 @@ app.innerHTML = `
   <button role="tab" data-p="brand" aria-selected="false">브랜드 검색</button>
   <button role="tab" data-p="learn" aria-selected="false">관찰 기록</button>
   <button role="tab" data-p="comp" aria-selected="false">경쟁사</button>
+  <button role="tab" data-p="bench" aria-selected="false">성공 공식</button>
 </nav>
 <section class="panel on" id="p-home"></section>
 <section class="panel" id="p-proj"></section>
 <section class="panel" id="p-brand"></section>
 <section class="panel" id="p-insta"></section>
 <section class="panel" id="p-learn"></section>
-<section class="panel" id="p-comp"></section>`;
+<section class="panel" id="p-comp"></section>
+<section class="panel" id="p-bench"></section>`;
 app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   app.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   app.querySelectorAll("section.panel").forEach(s => s.classList.toggle("on", s.id === "p-" + b.dataset.p));
@@ -669,6 +688,90 @@ const TODAY = daysAgo(0);
 const dday = s => { if (!s) return ""; const n = Math.round((new Date(s) - new Date(TODAY)) / 864e5); return n === 0 ? "오늘" : n === 1 ? "내일" : n > 0 ? `D-${n}` : `+${-n}일`; };
 const dlabel = s => s ? `${calendarLabel(s)} ${dow(s)}` : "";
 const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+/* 성공 공식 (12/1): 브랜드 계정 벤치마크 — 계정 중앙값 대비 배수로 특징별 성과 비교 */
+{
+  const P = app.querySelector("#p-bench");
+  const A = benchAcc || [], Raw = benchPosts || [];
+  const todayB = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const cut = shiftDate(todayB, -3); // 3일 미만 글은 숫자가 쌓이는 중이라 제외
+  const accBy = Object.fromEntries(A.map(a => [a.handle, a]));
+  const median = arr => { const s = arr.filter(Number.isFinite).sort((a, b) => a - b); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const byH = {}; Raw.forEach(p => (byH[p.handle] ||= []).push(p));
+  const medL = Object.fromEntries(Object.entries(byH).map(([h, l]) => [h, median(l.filter(p => p.posted_on <= cut).map(p => p.likes))]));
+  const X = Raw.filter(p => p.posted_on <= cut && Number.isFinite(p.likes) && medL[p.handle] > 0).map(p => ({ ...p, lr: Math.log(Math.max(p.likes, 1) / medL[p.handle]) }));
+  const gm = l => l.length ? Math.exp(l.reduce((s, p) => s + p.lr, 0) / l.length) : null;
+  // 부트스트랩 90% 구간: 있음 배수 ÷ 없음 배수
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const boot = (a, b) => { if (a.length < 5 || b.length < 5) return null; const R = []; for (let k = 0; k < 400; k++) { let sa = 0, sb = 0; for (let i = 0; i < a.length; i++) sa += a[(rnd() * a.length) | 0].lr; for (let i = 0; i < b.length; i++) sb += b[(rnd() * b.length) | 0].lr; R.push(Math.exp(sa / a.length - sb / b.length)); } R.sort((x, y) => x - y); return [R[20], R[379]]; };
+  const FEAT = [
+    ["q_first", "캡션 첫 줄에 질문(?)", p => p.q_first],
+    ["num_first", "캡션 첫 줄에 숫자", p => p.num_first],
+    ["first_mid", "첫 줄 20~49자", p => p.first_len >= 20 && p.first_len < 50],
+    ["cta_comment", "댓글 유도(이벤트 포함)", p => p.cta_comment],
+    ["cta_save", "저장 유도", p => p.cta_save],
+    ["cta_link", "링크 유도(프로필 링크 등)", p => p.cta_link],
+    ["mention", "다른 계정 멘션(협업·작가 크레딧)", p => p.mention],
+    ["collab", "공동 게시(콜라보)", p => p.collab],
+    ["tags3", "해시태그 3개 이상", p => p.hashtags >= 3],
+    ["reel", "릴스(카드·사진 대비)", p => p.format === "reel"],
+    ["carousel", "캐러셀(릴스·사진 대비)", p => p.format === "carousel"]
+  ];
+  const rows = FEAT.map(([k, n, f]) => { const a = X.filter(p => f(p) === true), b = X.filter(p => f(p) !== true); const ga = gm(a), gb = gm(b); const ci = boot(a, b); const lift = ga && gb ? ga / gb : null; const sure = ci && (ci[0] > 1 || ci[1] < 1); return { k, n, na: a.length, nb: b.length, ga, gb, lift, ci, sure }; }).sort((x, y) => (y.lift ?? 0) - (x.lift ?? 0));
+  const BUCK = [
+    ["릴스 길이", X.filter(p => p.format === "reel" && Number.isFinite(p.duration_sec)), p => p.duration_sec < 10 ? "10초 미만" : p.duration_sec < 20 ? "10~19초" : p.duration_sec < 40 ? "20~39초" : p.duration_sec < 90 ? "40~89초" : "90초 이상", ["10초 미만", "10~19초", "20~39초", "40~89초", "90초 이상"]],
+    ["캡션 길이", X.filter(p => Number.isFinite(p.caption_len)), p => p.caption_len < 100 ? "100자 미만" : p.caption_len < 300 ? "100~299자" : p.caption_len < 700 ? "300~699자" : "700자 이상", ["100자 미만", "100~299자", "300~699자", "700자 이상"]],
+    ["캡션 첫 줄 길이", X.filter(p => Number.isFinite(p.first_len)), p => p.first_len < 20 ? "20자 미만" : p.first_len < 50 ? "20~49자" : "50자 이상", ["20자 미만", "20~49자", "50자 이상"]],
+    ["형식", X, p => ({ reel: "릴스", carousel: "캐러셀", photo: "사진" }[p.format] || "기타"), ["릴스", "캐러셀", "사진"]]
+  ];
+  const done = A.filter(a => a.status === "수집 완료"), fix = A.filter(a => /틀림|없음|다시 찾기/.test(a.note || ""));
+  const lastC = Raw.map(p => p.collected_on).filter(Boolean).sort().at(-1);
+  const mx = Math.max(2, ...rows.map(r => Math.max(r.lift || 0, r.ci ? r.ci[1] : 0, r.lift ? 1 / r.lift : 0)));
+  const pos = v => Math.max(0, Math.min(100, 50 + Math.log(v) / Math.log(mx) * 50));
+  const fx = v => v == null ? "—" : fmt(v, 2) + "×";
+  const benchLogs = (logs || []).filter(l => l.project === "ig_bench");
+  const TIER_ORDER = ["교육·키즈", "육아·가족", "일반 브랜드"];
+
+  P.innerHTML = `
+  <div class="ihead"><div><h2>인스타 성공 공식</h2><p class="note">잘 운영되는 브랜드 계정의 최근 30편을 모아, 어떤 특징이 그 계정 평소 성과보다 좋아요를 더 받는지 비교. 성과 = 좋아요 ÷ 그 계정 중앙값(계정 크기 차이 제거). 최근 3일 글 제외.</p></div></div>
+  <div class="ikpis bk5">
+    <div class="ik"><span class="n">수집 계정</span><b>${done.length}<small class="mu" style="font-size:.9rem"> / ${A.length}</small></b><span class="prog"><i style="width:${A.length ? done.length / A.length * 100 : 0}%"></i></span><small>목표 50개</small></div>
+    <div class="ik"><span class="n">분석 게시물</span><b>${fmt(X.length)}</b><small>수집 ${fmt(Raw.length)}편 중</small></div>
+    <div class="ik"><span class="n">확실한 특징</span><b>${rows.filter(r => r.sure).length}</b><small>90% 구간이 1을 벗어남</small></div>
+    <div class="ik"><span class="n">아이디 확인 필요</span><b>${fix.length}</b><small>${fix.slice(0, 3).map(a => esc(a.name)).join(" · ") || "&nbsp;"}</small></div>
+    <div class="ik"><span class="n">마지막 수집</span><b>${lastC ? md(lastC) : "—"}</b><small>연구용 계정 · 읽기만</small></div>
+  </div>
+  <section class="box"><header class="bh"><h2>특징별 효과</h2><span class="sub">있을 때 배수 ÷ 없을 때 배수 · 막대 = 90% 구간(부트스트랩) · 가운데 선 = 차이 없음</span></header>
+    <div class="tablewrap flat"><table class="bft"><thead><tr><th class="l">특징</th><th>효과</th><th class="l" style="min-width:220px">90% 구간</th><th>판정</th><th>있음</th><th>없음</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td class="l">${esc(r.n)}</td><td><b class="${r.sure ? (r.lift > 1 ? "pos" : "neg") : ""}">${r.lift == null ? "—" : Math.abs(r.lift - 1) < 0.005 ? "±0%" : (r.lift >= 1 ? "+" : "−") + fmt(Math.abs(r.lift - 1) * 100) + "%"}</b></td>
+        <td class="l">${r.ci ? `<div class="cib"><span class="t"><em></em><i class="${r.sure ? (r.lift > 1 ? "pos" : "neg") : ""}" style="left:${pos(r.ci[0])}%;width:${Math.max(1, pos(r.ci[1]) - pos(r.ci[0]))}%"></i><b style="left:${pos(r.lift)}%"></b></span><small>${fmt(r.ci[0], 2)}~${fmt(r.ci[1], 2)}</small></div>` : `<span class="mu">편수 부족</span>`}</td>
+        <td>${r.na < 30 ? `<span class="act a-end">근거 부족</span>` : r.sure ? `<span class="act ${r.lift > 1 ? "a-up" : "a-ask"}">${r.lift > 1 ? "효과 있음" : "역효과"}</span>` : `<span class="act">불확실</span>`}</td>
+        <td>${r.na}편 · ${fx(r.ga)}</td><td>${r.nb}편 · ${fx(r.gb)}</td></tr>`).join("") || `<tr><td colspan="6" class="l empty">수집 전</td></tr>`}
+    </tbody></table></div>
+    <p class="note" style="margin-top:8px">배수는 계정 중앙값 대비 기하평균. 상관관계라 원인이 아님 — 상위 특징은 우리 계정 실험으로 다시 확인. 댓글 유도에는 경품 이벤트가 섞여 있음.</p>
+  </section>
+  <section class="box"><header class="bh"><h2>구간별 성과</h2><span class="sub">계정 중앙값 대비 배수 · 1.0 = 평소</span></header>
+    <div class="fmx">${BUCK.map(([t, list, fn, order]) => { const g = {}; list.forEach(p => (g[fn(p)] ||= []).push(p)); const vals = order.map(o => [o, g[o] || []]); const m2 = Math.max(1.5, ...vals.map(([, l]) => gm(l) || 0)); return `<div class="fm"><h3>${t}</h3>${vals.map(([o, l]) => { const v = gm(l); return `<div class="fr fr2" title="${l.length}편"><span>${o}</span><span class="t"><i class="${v >= 1.2 ? "hi" : v != null && v < 0.85 ? "lo" : ""}" style="width:${v == null ? 0 : v / m2 * 100}%"></i><em style="left:${1 / m2 * 100}%"></em></span><span>${v == null ? "—" : fmt(v, 2) + "×"} <small>${l.length}</small></span></div>`; }).join("")}</div>`; }).join("")}</div>
+  </section>
+  <section class="box"><header class="bh"><h2>계정</h2><span class="sub">좋아요/팔로워 = 최근 30편 중앙 좋아요 ÷ 팔로워</span></header>
+    <div class="tablewrap flat"><table class="bat"><thead><tr><th class="l">계정</th><th>분야</th><th>팔로워</th><th>편수</th><th>중앙 좋아요</th><th>좋아요/팔로워</th><th>릴스 비중</th><th class="l">상태</th></tr></thead><tbody>
+      ${[...A].sort((a, b) => (a.status === "수집 완료" ? 0 : 1) - (b.status === "수집 완료" ? 0 : 1) || TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || (a.country || "").localeCompare(b.country || "") || (b.followers || 0) - (a.followers || 0)).map(a => { const l = byH[a.handle] || []; const ml = medL[a.handle]; const reel = l.length ? l.filter(p => p.format === "reel").length / l.length * 100 : null; const bad = /틀림|없음|다시 찾기/.test(a.note || ""); return `<tr class="${a.status === "수집 완료" ? "" : "pend"}"><td class="l"><b>${esc(a.name || a.handle)}</b> <span class="mu" style="font-size:.74rem">@${esc(a.handle)}</span>${a.why ? `<small class="why">${esc(a.why)}</small>` : ""}</td><td><span class="tag">${a.country === "KR" ? "국내" : "해외"}</span> <span class="tag">${esc(a.tier || "")}</span></td><td>${a.followers ? fmt(a.followers) : "—"}</td><td>${l.length || "—"}</td><td>${ml == null ? "—" : fmt(ml)}</td><td>${ml != null && a.followers ? fmt(ml / a.followers * 100, 2) + "%" : "—"}</td><td>${reel == null ? "—" : fmt(reel) + "%"}</td><td class="l">${a.status === "수집 완료" ? `<span class="act a-up">수집 완료</span>` : bad ? `<span class="act a-ask">아이디 확인</span>` : `<span class="act">대기</span>`} <small class="mu">${a.collected_on ? md(a.collected_on) : ""}</small></td></tr>`; }).join("")}
+    </tbody></table></div>
+  </section>
+  <section class="box"><header class="bh"><h2>기록</h2><span class="c">${benchLogs.length}</span></header>
+    <ul class="tl">${benchLogs.map(l => `<li><time>${md(l.happened_on)}</time><div>${kindTag(l.kind)}<b>${esc(l.title)}</b>${l.detail ? `<small>${esc(l.detail)}</small>` : ""}</div></li>`).join("") || `<li class="empty">기록 없음</li>`}</ul>
+  </section>
+  <details class="box mth"><summary>방법과 한계</summary>
+    <dl class="exkv">
+      <dt>표본</dt><dd>국내·해외 교육·키즈, 육아·가족, 일반 브랜드 50개 계정 × 최근 30편(고정 글 제외). 하루 10개 계정.</dd>
+      <dt>수집</dt><dd>연구용 계정(Chrome 'KWAN' 프로필)으로 게시물 화면을 열어 읽기만. 팔로우·좋아요·댓글 없음. 내부 API 미사용.</dd>
+      <dt>읽는 값</dt><dd>좋아요·댓글·리포스트·공유(릴스만 표시)·릴스 길이·캡션 길이·해시태그·첫 줄 특징(질문·숫자·길이)·댓글/저장/링크 유도·멘션·공동 게시.</dd>
+      <dt>계산</dt><dd>게시물마다 ln(좋아요 ÷ 계정 중앙값). 특징 있음/없음의 평균 차이를 배수로, 400회 재표본으로 90% 구간. 30편 미만은 근거 부족.</dd>
+      <dt>한계</dt><dd>저장 수는 비공개. 공유는 릴스만 보임. 상관관계라 원인 아님. 이벤트 글(경품)이 댓글·좋아요를 부풀림. 계정마다 표본 시기가 다름.</dd>
+      <dt>파일</dt><dd>수집 기준: 에이전시/인스타_성공공식_수집기준.md · 스크립트: 에이전시/ig_bench_수집스크립트.js</dd>
+    </dl>
+  </details>`;
+}
+
 /* 알림 띠 + 실행 취소 */
 const toast = (() => { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); let t; return (msg, undo) => { clearTimeout(t); el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button">실행 취소</button>` : ""}`; el.classList.add("on"); if (undo) el.querySelector("button").onclick = async () => { el.classList.remove("on"); try { await undo(); } catch (e) { toast("취소 실패 · " + e.message); } }; t = setTimeout(() => el.classList.remove("on"), 6000); }; })();
 {
