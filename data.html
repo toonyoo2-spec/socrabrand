@@ -236,9 +236,9 @@ a.agi[href]:hover .t{text-decoration:underline}
 .sct tr.ended td{color:#9aa59e}.sct tr.ended b{color:#7a847d}
 .sct td.last{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b766f}
 td.hi{font-weight:700;color:#1f2a24}
-.ib{display:grid;grid-template-columns:1fr 44px;gap:6px;align-items:center}.ib .t{position:relative;height:10px;background:var(--grid);border-radius:3px}
-.ib .t i{display:block;height:100%;background:#8fa79a;border-radius:3px}.ib .t i.hi{background:var(--accent,#006b40)}.ib .t i.lo{background:#c3cbc5}
-.ib .t em{position:absolute;top:-3px;bottom:-3px;width:1px;background:#1f2a24;opacity:.45}.ib>span{font-size:.8rem;text-align:right}
+.ixb{display:grid;grid-template-columns:1fr 44px;gap:6px;align-items:center}.ixb .t{position:relative;height:10px;background:var(--grid);border-radius:3px}
+.ixb .t i{display:block;height:100%;background:#8fa79a;border-radius:3px}.ixb .t i.hi{background:var(--accent,#006b40)}.ixb .t i.lo{background:#c3cbc5}
+.ixb .t em{position:absolute;top:-3px;bottom:-3px;width:1px;background:#1f2a24;opacity:.45}.ixb>span{font-size:.8rem;text-align:right}
 .fmx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin-top:4px}
 .fm h3{font-size:.8rem;font-weight:600;color:#3d4a42;margin-bottom:4px}.fm.wide{grid-column:1/-1}
 .fr{display:grid;grid-template-columns:56px 1fr 92px;gap:8px;align-items:center;font-size:.8rem;margin:4px 0}.fr small{color:#9aa59e}
@@ -266,6 +266,65 @@ b.pos{color:#00683e}b.neg{color:#b42318}
 #p-bench .box{margin-bottom:14px}.mth summary{font-weight:700;font-size:.9rem;cursor:pointer}.mth .exkv{grid-template-columns:72px 1fr;margin-top:8px}
 @media (max-width:960px){.ikpis.bk5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.ikpis.bk5{grid-template-columns:repeat(2,minmax(0,1fr))}.cib{grid-template-columns:1fr}.cib small{text-align:left}}
+/* 프로 콘솔 (12/1): 좌측 내비 + 통일 카드 · Sprout·Stripe·Linear 계열 */
+:root{--bg:#f3f4f1;--surface:#fff;--surface-2:#f7f8f6;--border-color:#e2e6e1;--grid:#edf0ec;--text-primary:#17201b;--text-secondary:#56625b;--muted:#8a948e;--accent:#0b6b45;--side:#14201a;--sh:0 1px 2px rgba(16,24,20,.04),0 1px 3px rgba(16,24,20,.05);--radius:12px}
+body{background:var(--bg);font-size:14px}
+main#app.shellmode{max-width:none;padding:0}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:#c9d3cc;display:flex;flex-direction:column;padding:18px 12px;gap:6px;overflow-y:auto}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:#fff;padding:4px 8px 16px}
+.logo .lm{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2bb673,#0b6b45);display:grid;place-items:center;font-weight:800;color:#fff}
+.logo b{display:block;font-size:.92rem;letter-spacing:-.01em}.logo small{display:block;font-size:.68rem;color:#7f8d85}
+.shellmode nav.tabs{display:flex;flex-direction:column;gap:2px;border:0;margin:0;overflow:visible}
+.shellmode .ng{font-size:.66rem;font-weight:700;letter-spacing:.08em;color:#6f7d75;padding:14px 10px 6px;text-transform:uppercase}
+.shellmode nav.tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:0;color:#c9d3cc;font-weight:500;font-size:.86rem}
+.shellmode nav.tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.85}
+.shellmode nav.tabs button:hover{background:rgba(255,255,255,.06);color:#fff}
+.shellmode nav.tabs button[aria-selected=true]{background:rgba(43,182,115,.16);color:#fff;border:0;box-shadow:inset 2px 0 0 #2bb673}
+.sidefoot{margin-top:auto;font-size:.72rem;color:#7f8d85;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px}
+.sidefoot a{color:#a8d8bd;text-decoration:none}
+.dotlive{display:inline-block;width:6px;height:6px;border-radius:50%;background:#2bb673;margin-right:6px;box-shadow:0 0 0 3px rgba(43,182,115,.18)}
+.mainc{padding:22px 28px 80px;min-width:0;max-width:1320px}
+.shellmode header.top{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--border-color)}
+.shellmode header.top h1{font-size:1.45rem;font-weight:750;letter-spacing:-.025em}
+.psub{font-size:.82rem;color:var(--text-secondary);margin-top:2px}
+.shellmode .ihead h2{display:none}.shellmode .ihead{margin-bottom:12px}
+/* 카드 통일 */
+.box,.card,.tile,.exc,.tablewrap:not(.flat),form.add,.kpis,.ikpis,.alert.soft{border-color:var(--border-color)!important;box-shadow:var(--sh);border-radius:var(--radius)}
+.box{padding:16px 18px}
+.bh h2,.card h3{font-size:.92rem;font-weight:700;letter-spacing:-.01em}
+.bh .sub,.note{color:var(--muted)}
+/* 지표 띠 */
+.kpi b,.ik b{font-size:1.65rem;font-weight:750;letter-spacing:-.03em}
+.kpi span,.ik .n{font-size:.72rem;font-weight:600;color:var(--text-secondary);letter-spacing:.01em}
+.dl{display:inline-flex;align-items:center;gap:2px;width:fit-content;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#eef1ee;color:#5b6660}
+.dl.up{background:#e3f4ea;color:#0b6b45}.dl.dn{background:#fde9e7;color:#b42318}
+/* 표 */
+table{font-size:.83rem}
+th{background:var(--surface-2);font-size:.74rem;font-weight:650;color:var(--text-secondary);letter-spacing:.01em;border-bottom:1px solid var(--border-color)}
+td{border-bottom:1px solid var(--grid)}
+tbody tr:last-child td{border-bottom:0}
+tr:hover td{background:#f9faf8}
+/* 배지·칩 */
+.act,.xs,.verdict,.st,.tag{border-radius:6px}
+.chips button{border-radius:8px}
+.chips button[aria-pressed=true]{background:var(--text-primary)}
+/* 버튼 */
+form.add button,.btn{border-radius:8px}
+.pb{border-radius:8px}
+/* 모바일: 사이드바 → 상단 가로 띠 */
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}
+  .logo{padding:0 6px 0 0}.logo span:last-child{display:none}
+  .shellmode nav.tabs{flex-direction:row;gap:4px}
+  .shellmode .ng,.sidefoot{display:none}
+  .shellmode nav.tabs button{white-space:nowrap;padding:7px 10px;font-size:.8rem}
+  .shellmode nav.tabs button svg{display:none}
+  .shellmode nav.tabs button[aria-selected=true]{box-shadow:none}
+  .mainc{padding:16px 16px 70px}
+  .shellmode header.top{flex-direction:column;align-items:flex-start;gap:4px}
+}
 </style>
 </head>
 <body>
@@ -378,28 +437,45 @@ function lineChart(card, series, { yFmt = v => fmt(v), yMax, yMin = 0, height = 
 
 /* ---------- 화면 ---------- */
 const lastMeasured = posts.map(p => p.measured_at).filter(Boolean).sort().at(-1);
+const ICON = {
+  home: '<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  proj: '<path d="M4 6h16M4 12h10M4 18h7"/>',
+  insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>',
+  bench: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  brand: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  comp: '<path d="M4 19V9l5-4 5 4v10M14 19v-6l3-2.5 3 2.5v6M2 19h20"/>',
+  learn: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'
+};
+const NAV = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
+const SUB = { home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+app.classList.add("shellmode");
 app.innerHTML = `
-<header class="top"><h1>대시보드</h1><span class="meta">인스타 업데이트 ${lastMeasured ? md(lastMeasured) : "—"} · <a href="/">메인으로</a></span></header>
-<nav class="tabs" role="tablist">
-  <button role="tab" data-p="home" aria-selected="true">한눈에</button>
-  <button role="tab" data-p="insta" aria-selected="false">인스타 대시보드</button>
-  <button role="tab" data-p="proj" aria-selected="false">프로젝트 기록</button>
-  <button role="tab" data-p="brand" aria-selected="false">브랜드 검색</button>
-  <button role="tab" data-p="learn" aria-selected="false">관찰 기록</button>
-  <button role="tab" data-p="comp" aria-selected="false">경쟁사</button>
-  <button role="tab" data-p="bench" aria-selected="false">성공 공식</button>
-</nav>
-<section class="panel on" id="p-home"></section>
-<section class="panel" id="p-proj"></section>
-<section class="panel" id="p-brand"></section>
-<section class="panel" id="p-insta"></section>
-<section class="panel" id="p-learn"></section>
-<section class="panel" id="p-comp"></section>
-<section class="panel" id="p-bench"></section>`;
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="/"><span class="lm">S</span><span><b>Socra Brand</b><small>Brand team console</small></span></a>
+    <nav class="tabs" role="tablist" aria-label="화면">
+      ${NAV.map(([g, items]) => `<div class="ng">${g}</div>` + items.map(([k, n]) => `<button role="tab" data-p="${k}" aria-selected="${k === "home"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${n}</span></button>`).join("")).join("")}
+    </nav>
+    <div class="sidefoot"><span class="dotlive"></span>인스타 수집 ${lastMeasured ? md(lastMeasured) : "—"}<a href="agency.html">에이전시 →</a></div>
+  </aside>
+  <div class="mainc">
+    <header class="top"><div><h1 id="ptitle">한눈에</h1><p class="psub" id="psub">${SUB.home}</p></div><span class="meta">${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ".")} · <a href="/">메인으로</a></span></header>
+    <section class="panel on" id="p-home"></section>
+    <section class="panel" id="p-proj"></section>
+    <section class="panel" id="p-brand"></section>
+    <section class="panel" id="p-insta"></section>
+    <section class="panel" id="p-learn"></section>
+    <section class="panel" id="p-comp"></section>
+    <section class="panel" id="p-bench"></section>
+  </div>
+</div>`;
 app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   app.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   app.querySelectorAll("section.panel").forEach(s => s.classList.toggle("on", s.id === "p-" + b.dataset.p));
+  app.querySelector("#ptitle").textContent = b.querySelector("span").textContent;
+  app.querySelector("#psub").textContent = SUB[b.dataset.p] || "";
   history.replaceState(null, "", b.dataset.p === "home" ? location.pathname : "#" + b.dataset.p);
+  window.scrollTo({ top: 0 });
 });
 // 늘 '한눈에'로 연다. 다른 탭은 주소 뒤 #insta 처럼 붙이면 바로 열린다
 { const t = location.hash.slice(1); if (t) app.querySelector(`nav.tabs button[data-p="${CSS.escape(t)}"]`)?.click(); }
@@ -567,7 +643,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
       <td class="l"><b>${esc(x.t)}</b> <span class="tag">${x.fm}</span>${x.pl?.why ? `<small class="why">${esc(x.pl.why)}</small>` : ""}</td>
       <td>${actTag(x.pl?.act) || `<span class="mu">—</span>`}</td>
       <td>${x.n || `<span class="mu">0</span>`}</td>
-      <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판정 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ib"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
+      <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판정 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ixb"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
       <td${x.fm === "카드" ? hi(x.sh, base.sh) : ""}>${fmt(x.sh, 1)}</td><td${x.fm === "카드" ? hi(x.sv, base.sv) : ""}>${fmt(x.sv, 1)}</td><td>${fmt(x.fo, 2)}</td><td>${x.nf == null ? "—" : fmt(x.nf, 1) + "%"}</td>
       <td class="l last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="l empty">시리즈 지정 게시물 없음</td></tr>`;
     P.querySelector("#i-series .sub").textContent = `도달 지수 = 같은 형식 평균 대비(세로선 = 1.0) · 굵게 = 카드 평균의 1.2배 이상 · 3편 미만 판정 보류`;
