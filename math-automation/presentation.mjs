@@ -1,5 +1,5 @@
 import {typeRuns,loadLessonFonts,KOREAN_FACE,NUMBER_SCALE} from './math-type.mjs?v=5';
-import {addGothicQuestion} from './gothic-question.mjs?v=10';
+import {addGothicQuestion} from './gothic-question.mjs?v=11';
 import {fillTemplate} from './template-slides.mjs?v=5';
 import { closingRegion } from './closing-regions.mjs';
 import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=2';

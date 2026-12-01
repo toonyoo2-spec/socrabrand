@@ -98,8 +98,20 @@ async function figureSource(image, bounds){
       data[i+3]=Math.min(255,1.65*Math.max(alpha[j],x?alpha[j-1]:0,x<c.width-1?alpha[j+1]:0,alpha[j-c.width]??0,alpha[j+c.width]??0));
       data[i]=data[i+1]=data[i+2]=255;
     }
-    ctx.putImageData(pixels,0,0);
+  }else{
+    // Preserve hue, reverse paper/ink brightness, and composite onto the slide background.
+    for(let i=0;i<data.length;i+=4){
+      const high=Math.max(data[i],data[i+1],data[i+2]),low=Math.min(data[i],data[i+1],data[i+2]);
+      const ink=255-low;
+      if(!ink){data[i+3]=0;continue;}
+      for(let channel=0;channel<3;channel++){
+        const coverage=(255-high+data[i+channel]-low)/ink;
+        data[i+channel]=Math.round(255*Math.pow(coverage,.72));
+      }
+      data[i+3]=Math.round(data[i+3]*Math.pow(ink/255,.72));
+    }
   }
+  ctx.putImageData(pixels,0,0);
   const img=node('img','vertical-align:middle;max-width:92%;height:auto;max-height:4.1em;object-fit:contain;margin:0 .16em');
   img.src=c.toDataURL('image/png');await img.decode();
   img.style.width='min('+Math.min(750,c.width*.50)+'px, '+(4.1*c.width/c.height)+'em)';
@@ -150,6 +162,10 @@ async function addContent(root,g,quiz,loadImage,q){
   }
   try{
     const stem=node('div','line-height:1.38;margin-bottom:.36em');await rich(stem,g.stem);root.append(stem);
+    const trailing=stem.lastElementChild;
+    if(trailing?.tagName==='IMG' && stem.querySelectorAll('img').length===1){
+      trailing.style.cssText='display:block;width:auto;height:auto;max-width:70%;max-height:7em;object-fit:contain;margin:.35em 0 0';
+    }
     if(g.body){const body=node('div','font-size:.84em;line-height:1.38;margin-bottom:.3em');await layoutBody(body,g.body);root.append(body);}
     const choices=displayedChoices(g,quiz);
     if(choices.length){

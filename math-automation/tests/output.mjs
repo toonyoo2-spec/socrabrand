@@ -9,6 +9,17 @@ try{
    const {hasIncompleteMath}=await import('../math-symbols.mjs');
    const {quizPlan}=await import('../quizn-export.mjs');
    const {buildPresentation,quizExcel,bookQuizPreview}=await import('../presentation.mjs');
+   // A tiny colored patch used to disable inversion for an entire textbook figure.
+   const {addGothicQuestion}=await import('../gothic-question.mjs');
+   const fixture=document.createElement('canvas');fixture.width=fixture.height=120;
+   const ink=fixture.getContext('2d');ink.fillStyle='white';ink.fillRect(0,0,120,120);
+   ink.fillStyle='black';ink.fillRect(10,20,90,4);ink.fillStyle='#ad7900';ink.fillRect(30,60,20,16);
+   const blob=await new Promise(resolve=>fixture.toBlob(resolve));
+   let figure;
+   await addGothicQuestion({addText(){},addImage(image){figure=image;}},{gothic_content:{stem:'도형 [[그림1]]',figures:[[0,0,1,1]],choices:[]}},()=>blob);
+   const img=new Image();img.src=figure.data;await img.decode();ink.clearRect(0,0,120,120);ink.drawImage(img,0,0);
+   const px=(x,y)=>ink.getImageData(x,y,1,1).data;
+   if(px(2,2)[3]!==0 || px(50,21)[0]<245 || px(50,21)[3]<245 || px(35,64)[0]<=px(35,64)[2])throw Error('컬러 도형의 배경·선·강조색 출력 오류');
    const mixed='(10)⁄(2), -3, 0, (15)/(4), 6, -(25)⁄(5), -(17)⁄(6)';
    const quizzes=[
      {slot:1,kind:'short',prompt:'자연수가 아닌 정수는 몇 개인가?\n'+mixed,answer:'3개'},
