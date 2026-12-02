@@ -18,9 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --ignore-scripts playwright-core@1.55.0
+      - run: npm install --no-save --ignore-scripts playwright-core@1.55.0 eslint@8.57.1
+      - run: npx --no-install eslint --no-eslintrc --env browser,es2022 --parser-options '{"sourceType":"module","ecmaVersion":"latest"}' --rule 'no-undef:error' math-automation/*.mjs
       - run: |
           python3 -m http.server 8879 --bind 127.0.0.1 >/dev/null 2>&1 &
           trap 'kill $!' EXIT
           curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:8879/math-automation/tests/fixture.html >/dev/null
           node math-automation/tests/output.mjs
+          node math-automation/tests/dashboard.mjs
