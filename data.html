@@ -548,7 +548,7 @@ try {
 if (!posts.length && !metrics.length && !learnings.length) { gate("이 계정에는 데이터 열람 권한이 없습니다."); throw 0; }
 
 /* 지표 이름을 사람 말로 */
-const METRIC_KO = [["real_comments_excl_keyword_dm", "실제 댓글(자동 DM 키워드 제외)"], ["shares_per_1k", "공유/도달 1천"], ["story_replies", "스토리 답장"], ["non_follower_reach_pct", "비팔로워 비율(%)"], ["nonfollower_pct", "비팔로워 비율(%)"], ["profile_visits", "프로필 방문"], ["avg_watch_sec", "평균 시청(초)"], ["yt_subscribers", "유튜브 구독자"], ["participations", "참여 수"], ["audio_reuse", "오디오 재사용"], ["saves_rate", "저장률"], ["comments", "댓글"], ["follows", "팔로우"], ["shares", "공유"], ["saves", "저장"], ["views", "조회"], ["reach", "도달"]];
+const METRIC_KO = [["real_comments_excl_keyword_dm", "실제 댓글(자동 DM 키워드 제외)"], ["shares_per_1k", "1천 명당 공유"], ["story_replies", "스토리 답장"], ["non_follower_reach_pct", "처음 보는 사람 비율(%)"], ["nonfollower_pct", "처음 보는 사람 비율(%)"], ["profile_visits", "프로필 방문"], ["avg_watch_sec", "평균 시청(초)"], ["yt_subscribers", "유튜브 구독자"], ["participations", "참여 수"], ["audio_reuse", "오디오 재사용"], ["saves_rate", "저장률"], ["comments", "댓글"], ["follows", "팔로우"], ["shares", "공유"], ["saves", "저장"], ["views", "조회"], ["reach", "도달"]];
 const humanMetric = s => { let t = String(s ?? ""); METRIC_KO.forEach(([a, b]) => { t = t.split(a).join(b); }); return t.replace(/>=/g, " ≥ ").replace(/<(?=\d)/g, " < ").replace(/\s+/g, " ").trim(); };
 
 /* ---------- 공통 차트: 선 그래프(단일 축) + 호버 ---------- */
@@ -684,10 +684,10 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   /* KPI 정의: 값 함수 + 방향(높을수록 좋음) */
   const KPI = [
     { k: "reach", n: "게시물당 도달", v: l => avgOf(l, "reach"), f: v => fmt(v) },
-    { k: "nf", n: "비팔로워 비율", v: l => avgOf(l, "nonfollower_pct"), f: v => fmt(v, 1) + "%" },
-    { k: "sh", n: "공유 / 도달 1천", v: l => per1k(l, "shares"), f: v => fmt(v, 1) },
-    { k: "sv", n: "저장 / 도달 1천", v: l => per1k(l, "saves"), f: v => fmt(v, 1) },
-    { k: "fo", n: "팔로우 / 도달 1천", v: l => per1k(l, "follows"), f: v => fmt(v, 2) }
+    { k: "nf", n: "처음 보는 사람 비율", v: l => avgOf(l, "nonfollower_pct"), f: v => fmt(v, 1) + "%" },
+    { k: "sh", n: "1천 명당 공유", v: l => per1k(l, "shares"), f: v => fmt(v, 1) },
+    { k: "sv", n: "1천 명당 저장", v: l => per1k(l, "saves"), f: v => fmt(v, 1) },
+    { k: "fo", n: "1천 명당 팔로우", v: l => per1k(l, "follows"), f: v => fmt(v, 2) }
   ];
   const spark = (vals, w = 92, h = 26) => {
     const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
@@ -705,28 +705,28 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   const lastMeasuredI = rows.map(r => r.measured_at).filter(Boolean).sort().at(-1);
 
   P.innerHTML = `
-  <div class="ihead"><div><h2>인스타그램</h2><p class="note">최근 4주 게시물 기준 · 직전 4주 대비 · 막대·선은 주별 8주. 수집 ${lastMeasuredI ? md(lastMeasuredI) : "—"} · 최근 글은 누적 기간이 짧아 다소 낮게 나옴.</p></div>
+  <div class="ihead"><div><h2>인스타그램</h2><p class="note">최근 4주 게시물을 그 전 4주와 비교. 작은 그래프는 최근 8주의 주별 흐름. 수집 ${lastMeasuredI ? md(lastMeasuredI) : "—"}. 최근 글은 숫자가 덜 쌓여 낮게 보일 수 있음.</p></div>
     <nav class="ijump">${[["i-dir", "운영 방향"], ["i-series", "시리즈"], ["i-fmt", "형식"], ["i-exp", "실험"], ["i-trend", "추이"], ["i-posts", "게시물"]].map(([id, n]) => `<a href="#${id}" data-j="${id}">${n}</a>`).join("")}</nav></div>
   <div class="ikpis" id="i-kpi"></div>
   <section class="box" id="i-dir"></section>
-  <section class="box" id="i-series"><header class="bh"><h2>시리즈 스코어카드</h2><span class="sub">도달 지수 = 같은 형식 평균 대비 · 비율은 도달 1천 명당 · 3편 미만은 판정 보류</span>
+  <section class="box" id="i-series"><header class="bh"><h2>시리즈 성적표</h2><span class="sub">도달 지수는 같은 형식(카드 또는 릴스) 평균을 1로 본 값. 3편이 안 되면 판단하지 않음.</span>
     <div class="chips sm" id="ser-win"><button type="button" data-w="8" aria-pressed="true">최근 8주</button><button type="button" data-w="0" aria-pressed="false">전체</button></div></header>
-    <div class="tablewrap flat"><table class="sct"><thead><tr><th class="l">시리즈</th><th>운영</th><th>편수</th><th class="l" style="min-width:150px">도달 지수</th><th>공유/1k</th><th>저장/1k</th><th>팔로우/1k</th><th>비팔로워</th><th class="l">최근 편</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap flat"><table class="sct"><thead><tr><th class="l">시리즈</th><th>운영</th><th>편수</th><th class="l" style="min-width:150px">도달 지수</th><th>1천 명당 공유</th><th>1천 명당 저장</th><th>1천 명당 팔로우</th><th>처음 보는 사람</th><th class="l">최근 편</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <section class="box" id="i-fmt"><header class="bh"><h2>형식 비교</h2><span class="sub">최근 8주 · 카드는 저장, 릴스는 새 사람</span></header><div class="fmx"></div></section>
-  <section id="i-exp"><header class="bh" style="margin:24px 0 2px"><h2>실험</h2><span class="sub">시작 전 결과 지표·판정 기준·후속 확정, 종료 시 결과 기록</span></header><div id="exp-list"></div></section>
-  <section id="i-trend"><header class="bh" style="margin:24px 0 2px"><h2>추이</h2><span class="sub">게시 주 기준</span></header>
-    <div class="sm3"><div class="card" id="t-nf" data-title="비팔로워 비율"><h3>비팔로워 비율</h3></div><div class="card" id="t-sh" data-title="공유 / 도달 1천"><h3>공유 / 도달 1천</h3></div><div class="card" id="t-sv" data-title="저장 / 도달 1천"><h3>저장 / 도달 1천</h3></div></div>
-    <div class="card" id="follow-card" data-title="팔로워 수"><h3>팔로워 수</h3><p class="note">주 1회 입력 · 같은 날짜는 덮어씀</p></div>
+  <section class="box" id="i-fmt"><header class="bh"><h2>형식 비교</h2><span class="sub">최근 8주. 카드는 저장을, 릴스는 처음 보는 사람을 봄</span></header><div class="fmx"></div></section>
+  <section id="i-exp"><header class="bh" style="margin:24px 0 2px"><h2>실험</h2><span class="sub">시작 전에 무엇으로 판단할지 정하고, 끝나면 결과를 적음</span></header><div id="exp-list"></div></section>
+  <section id="i-trend"><header class="bh" style="margin:24px 0 2px"><h2>추이</h2><span class="sub">올린 주 기준</span></header>
+    <div class="sm3"><div class="card" id="t-nf" data-title="처음 보는 사람 비율"><h3>처음 보는 사람 비율</h3></div><div class="card" id="t-sh" data-title="1천 명당 공유"><h3>1천 명당 공유</h3></div><div class="card" id="t-sv" data-title="1천 명당 저장"><h3>1천 명당 저장</h3></div></div>
+    <div class="card" id="follow-card" data-title="팔로워 수"><h3>팔로워 수</h3><p class="note">주 1회 입력. 같은 날짜로 다시 넣으면 바뀜</p></div>
     <form class="add" id="follow-form"><label>날짜<input type="date" name="d" required></label><label>팔로워 수<input type="number" name="v" min="0" required></label><button type="submit">저장</button><span class="msg"></span></form>
   </section>
-  <section id="i-posts"><header class="bh" style="margin:24px 0 2px"><h2>게시물</h2><span class="sub">열 제목 클릭 시 정렬 · 지수 = 같은 형식 평균 대비 도달</span>
+  <section id="i-posts"><header class="bh" style="margin:24px 0 2px"><h2>게시물</h2><span class="sub">열 제목을 누르면 정렬. 지수는 같은 형식 평균을 1로 본 도달</span>
     <div class="chips sm" id="post-f"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="카드" aria-pressed="false">카드</button><button type="button" data-f="릴스" aria-pressed="false">릴스</button></div></header>
     <div class="tablewrap"><table id="post-t"><thead><tr>
       <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">시리즈</th><th data-k="reach">도달</th><th data-k="idx">지수</th>
-      <th data-k="nonfollower_pct">비팔로워</th><th data-k="sh1k">공유/1k</th><th data-k="sv1k">저장/1k</th><th data-k="follows">팔로우</th><th data-k="views">조회</th>
+      <th data-k="nonfollower_pct">처음 보는 사람</th><th data-k="sh1k">1천 명당 공유</th><th data-k="sv1k">1천 명당 저장</th><th data-k="follows">팔로우</th><th data-k="views">조회</th>
       <th data-k="likes">좋아요</th><th data-k="comments">댓글</th><th data-k="profile_visits">프로필 방문</th></tr></thead><tbody></tbody></table></div>
-    <details class="wkd"><summary>주별 누적 표</summary><div class="tablewrap" tabindex="0"><table class="wkt"><thead><tr><th class="l">주간</th><th>게시물</th><th>조회</th><th>도달</th><th>비팔로워 평균</th><th>공유</th><th>저장</th><th>팔로우</th><th>프로필 방문</th></tr></thead><tbody>
+    <details class="wkd"><summary>주별 누적 표</summary><div class="tablewrap" tabindex="0"><table class="wkt"><thead><tr><th class="l">주간</th><th>게시물</th><th>조회</th><th>도달</th><th>처음 보는 사람 평균</th><th>공유</th><th>저장</th><th>팔로우</th><th>프로필 방문</th></tr></thead><tbody>
       ${[...wk].reverse().map(w => { const l = weeks[w]; const t = k => fmt(sum(l.map(r => r.m[k]).filter(Number.isFinite))); return `<tr><td class="l">${calendarLabel(w)}–${calendarLabel(shiftDate(w, 6))}</td><td>${l.length}</td><td>${t("views")}</td><td>${t("reach")}</td><td>${fmt(avgOf(l, "nonfollower_pct"), 1)}%</td><td>${t("shares")}</td><td>${t("saves")}</td><td>${t("follows")}</td><td>${t("profile_visits")}</td></tr>`; }).join("")}
     </tbody></table></div></details>
   </section>`;
@@ -761,7 +761,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
       </tbody></table></div>
       <div class="dirx">
         <details><summary>화요일 릴스 운영</summary><dl class="exkv">
-          ${[["칸", r.slot], ["시리즈", r.series], ["길이", r.length], ["시험", r.test], ["지표", r.metrics], ["판정", r.rule]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
+          ${[["칸", r.slot], ["시리즈", r.series], ["길이", r.length], ["시험", r.test], ["지표", r.metrics], ["판단", r.rule]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
           ${(r.cycle || []).length ? `<dt>주기</dt><dd class="cyc">${r.cycle.map(([d, t]) => `<span><b>${esc(d)}</b>${esc(t)}</span>`).join("")}</dd>` : ""}</dl></details>
         <details><summary>원칙 ${(p.principles || []).length}</summary><ol class="prn">${(p.principles || []).map(x => `<li><b>${esc(x.t)}</b> ${esc(x.d)}</li>`).join("")}</ol></details>
         <details><summary>근거 ${(p.sources || []).length}</summary><ul class="src">${(p.sources || []).map(x => `<li>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</li>`).join("")}</ul></details>
@@ -795,10 +795,10 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
       <td class="l"><b>${esc(x.t)}</b> <span class="tag">${x.fm}</span>${x.pl?.why ? `<small class="why">${esc(x.pl.why)}</small>` : ""}</td>
       <td>${actTag(x.pl?.act) || `<span class="mu">—</span>`}</td>
       <td>${x.n || `<span class="mu">0</span>`}</td>
-      <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판정 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ixb"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
+      <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판단 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ixb"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
       <td${x.fm === "카드" ? hi(x.sh, base.sh) : ""}>${fmt(x.sh, 1)}</td><td${x.fm === "카드" ? hi(x.sv, base.sv) : ""}>${fmt(x.sv, 1)}</td><td>${fmt(x.fo, 2)}</td><td>${x.nf == null ? "—" : fmt(x.nf, 1) + "%"}</td>
-      <td class="l last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="l empty">시리즈 지정 게시물 없음</td></tr>`;
-    P.querySelector("#i-series .sub").textContent = `도달 지수 = 같은 형식 평균 대비(세로선 = 1.0) · 굵게 = 카드 평균의 1.2배 이상 · 3편 미만 판정 보류`;
+      <td class="l last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="l empty">시리즈를 고른 게시물 없음</td></tr>`;
+    P.querySelector("#i-series .sub").textContent = `도달 지수는 같은 형식 평균을 1로 본 값(세로선이 1). 굵은 숫자는 카드 평균의 1.2배 이상. 3편이 안 되면 판단하지 않음.`;
   }
   P.querySelectorAll("#ser-win button").forEach(b => b.onclick = () => { serWin = +b.dataset.w; P.querySelectorAll("#ser-win button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSeries(); });
   drawSeries();
@@ -807,17 +807,17 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   {
     const r8 = rows.filter(r => r.posted_date >= shiftDate(today, -56));
     const F = ["카드", "릴스"].map(f => ({ f, l: r8.filter(r => r.f === f) }));
-    const M = [["게시물당 도달", l => avgOf(l, "reach"), v => fmt(v)], ["비팔로워 비율", l => avgOf(l, "nonfollower_pct"), v => fmt(v, 1) + "%"], ["공유 / 도달 1천", l => per1k(l, "shares"), v => fmt(v, 1)], ["저장 / 도달 1천", l => per1k(l, "saves"), v => fmt(v, 1)]];
+    const M = [["게시물당 도달", l => avgOf(l, "reach"), v => fmt(v)], ["처음 보는 사람 비율", l => avgOf(l, "nonfollower_pct"), v => fmt(v, 1) + "%"], ["1천 명당 공유", l => per1k(l, "shares"), v => fmt(v, 1)], ["1천 명당 저장", l => per1k(l, "saves"), v => fmt(v, 1)]];
     P.querySelector("#i-fmt .fmx").innerHTML = M.map(([n, fn, ff]) => {
       const vals = F.map(x => fn(x.l)); const mx = Math.max(...vals.filter(v => v != null), 0) || 1;
       return `<div class="fm"><h3>${n}</h3>${F.map((x, i) => `<div class="fr" title="${x.f} ${x.l.length}편"><span>${x.f} <small>${x.l.length}</small></span><span class="t"><i class="${x.f === "릴스" ? "r" : ""}" style="width:${vals[i] == null ? 0 : vals[i] / mx * 100}%"></i></span><span>${vals[i] == null ? "—" : ff(vals[i])}</span></div>`).join("")}</div>`;
-    }).join("") + `<div class="fm wide"><h3>누구에게 닿았나 <small class="mu">팔로워 · 비팔로워</small></h3>${F.map(x => { const nf = avgOf(x.l, "nonfollower_pct"); return `<div class="fr"><span>${x.f}</span><span class="seg2">${nf == null ? `<i style="width:100%;background:var(--grid)"></i>` : `<i class="fo" style="width:${100 - nf}%"></i><i class="nf" style="width:${nf}%"></i>`}</span><span>${nf == null ? "—" : fmt(nf, 0) + "% 새 사람"}</span></div>`; }).join("")}<div class="legend"><span><i style="background:#b9c7be"></i>팔로워</span><span><i style="background:var(--s2)"></i>비팔로워</span></div></div>`;
+    }).join("") + `<div class="fm wide"><h3>누구에게 닿았나 <small class="mu">팔로워와 처음 보는 사람</small></h3>${F.map(x => { const nf = avgOf(x.l, "nonfollower_pct"); return `<div class="fr"><span>${x.f}</span><span class="seg2">${nf == null ? `<i style="width:100%;background:var(--grid)"></i>` : `<i class="fo" style="width:${100 - nf}%"></i><i class="nf" style="width:${nf}%"></i>`}</span><span>${nf == null ? "—" : fmt(nf, 0) + "% 처음 보는 사람"}</span></div>`; }).join("")}<div class="legend"><span><i style="background:#b9c7be"></i>팔로워</span><span><i style="background:var(--s2)"></i>처음 보는 사람</span></div></div>`;
   }
 
   /* 5. 추이 — 주별 small multiples */
   {
     const series = (k, fn) => wk.map(w => [w, fn(weeks[w])]).filter(p => p[1] != null);
-    lineChart(P.querySelector("#t-nf"), [{ name: "비팔로워", color: "var(--s1)", pts: series("nf", l => avgOf(l, "nonfollower_pct")) }], { yFmt: v => fmt(v, 0) + "%", height: 210, width: 380 });
+    lineChart(P.querySelector("#t-nf"), [{ name: "처음 보는 사람", color: "var(--s1)", pts: series("nf", l => avgOf(l, "nonfollower_pct")) }], { yFmt: v => fmt(v, 0) + "%", height: 210, width: 380 });
     lineChart(P.querySelector("#t-sh"), [{ name: "공유", color: "var(--s1)", pts: series("sh", l => per1k(l, "shares")) }], { yFmt: v => fmt(v, 1), height: 210, width: 380 });
     lineChart(P.querySelector("#t-sv"), [{ name: "저장", color: "var(--s1)", pts: series("sv", l => per1k(l, "saves")) }], { yFmt: v => fmt(v, 1), height: 210, width: 380 });
   }
@@ -877,15 +877,15 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     <div class="exg">${list.map(x => `<div class="exc" data-id="${x.id}">
       <div class="exh"><b>${esc(x.title)}</b><span class="xs x-${esc(x.status)}">${ST[x.status] || esc(x.status)}</span>${x.lane ? `<span class="tag">${esc(LANE[x.lane] || x.lane)}</span>` : ""}${x.start_date ? `<span class="sub mu" style="font-size:.72rem">${md(x.start_date)} 시작</span>` : ""}</div>
       ${x.hypothesis ? `<p class="exhyp">${esc(x.hypothesis)}</p>` : ""}
-      <dl class="exkv"><dt>문제</dt><dd>${x.problem ? esc(x.problem) : `<span class="miss">미정</span>`}</dd><dt>결과 지표</dt><dd>${x.primary_metric ? esc(humanMetric(x.primary_metric)) : `<span class="miss">미정</span>`}</dd><dt>보조 지표</dt><dd>${x.watch_metrics ? esc(humanMetric(x.watch_metrics)) : `<span class="miss">미정</span>`}</dd><dt>판정 기준</dt><dd>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="miss">미정</span>`}</dd><dt>후속</dt><dd>${x.next_plan ? esc(x.next_plan) : `<span class="miss">미정</span>`}</dd>${x.verdict || x.learning ? `<dt>결과</dt><dd>${esc([x.verdict, x.learning].filter(Boolean).join(" · "))}</dd>` : ""}</dl>
+      <dl class="exkv"><dt>문제</dt><dd>${x.problem ? esc(x.problem) : `<span class="miss">미정</span>`}</dd><dt>볼 숫자</dt><dd>${x.primary_metric ? esc(humanMetric(x.primary_metric)) : `<span class="miss">미정</span>`}</dd><dt>같이 볼 숫자</dt><dd>${x.watch_metrics ? esc(humanMetric(x.watch_metrics)) : `<span class="miss">미정</span>`}</dd><dt>판단 기준</dt><dd>${x.decision_rule ? esc(humanMetric(x.decision_rule)) : `<span class="miss">미정</span>`}</dd><dt>다음 할 일</dt><dd>${x.next_plan ? esc(x.next_plan) : `<span class="miss">미정</span>`}</dd>${x.verdict || x.learning ? `<dt>결과</dt><dd>${esc([x.verdict, x.learning].filter(Boolean).join(" · "))}</dd>` : ""}</dl>
       <div class="exa">${x.status === "proposed" ? `<button type="button" class="pb" data-to="picked">채택</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "picked" ? `<button type="button" class="pb" data-to="running">시작</button><button type="button" class="tb" data-to="dropped">제외</button>` : ""}${x.status === "running" ? `<button type="button" class="pb" data-act="end">종료 · 결과 입력</button>` : ""}${["done", "dropped"].includes(x.status) ? `<button type="button" class="tb" data-to="proposed">재검토</button>` : ""}<button type="button" class="tb" data-act="edit">기준 편집</button><span class="msg"></span></div>
       <form class="add exf" hidden>
         <label class="wide">문제<input name="problem" maxlength="300" value="${esc(x.problem || "")}"></label>
-        <label>결과 지표<input name="primary_metric" maxlength="120" value="${esc(x.primary_metric || "")}" placeholder="비팔로워 비율"></label>
-        <label>보조 지표<input name="watch_metrics" maxlength="200" value="${esc(x.watch_metrics || "")}" placeholder="공유, 팔로우"></label>
-        <label class="wide">판정 기준<input name="decision_rule" maxlength="300" value="${esc(x.decision_rule || "")}" placeholder="성공 30% 이상 · 중단 10% 미만 · 7일 후"></label>
-        <label class="wide">후속 (성공 시 / 실패 시)<input name="next_plan" maxlength="300" value="${esc(x.next_plan || "")}"></label>
-        <label class="wide endonly" hidden>결과<input name="verdict" maxlength="200" value="${esc(x.verdict || "")}" placeholder="성공 · 비팔로워 34%"></label>
+        <label>볼 숫자<input name="primary_metric" maxlength="120" value="${esc(x.primary_metric || "")}" placeholder="처음 보는 사람 비율"></label>
+        <label>같이 볼 숫자<input name="watch_metrics" maxlength="200" value="${esc(x.watch_metrics || "")}" placeholder="공유, 팔로우"></label>
+        <label class="wide">판단 기준<input name="decision_rule" maxlength="300" value="${esc(x.decision_rule || "")}" placeholder="7일 뒤 30% 이상이면 성공, 10% 미만이면 중단"></label>
+        <label class="wide">다음 할 일 (성공하면, 실패하면)<input name="next_plan" maxlength="300" value="${esc(x.next_plan || "")}"></label>
+        <label class="wide endonly" hidden>결과<input name="verdict" maxlength="200" value="${esc(x.verdict || "")}" placeholder="성공, 처음 보는 사람 34%"></label>
         <label class="wide endonly" hidden>배운 것<input name="learning" maxlength="400" value="${esc(x.learning || "")}"></label>
         <button type="submit">저장</button>
       </form>
