@@ -659,7 +659,7 @@ app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
 
 /* 인스타 대시보드 v2 (12/1): 결정 순서 — 지표 → 운영 방향 → 시리즈 → 형식 → 실험 → 추이 → 게시물 */
 // 편성 칸(11/19~) + 이전 시리즈. 새 시리즈는 게시물 표에서 고르면 목록에 남는다.
-const BASE_TOPICS = ["주말 나들이", "이럴 땐 어떡하지", "방학·주말 미리 잡기", "학부모 질문에 답합니다", "에코 영어", "영어 어원", "REAL STEP", "학교·교육 정보", "자연·과학 왜?", "영어 퀴즈", "브랜드 광고"];
+const BASE_TOPICS = ["REAL STEP", "REAL TALK · 에코 영어 (릴스)", "REAL PLAN", "이번 주말 뭐하지?", "이럴 땐 어떡하지?", "영어 어원", "학교·교육 정보", "자연·과학 왜?", "영어 퀴즈", "브랜드 광고"];
 const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).filter(Boolean)])];
 {
   const P = app.querySelector("#p-insta");
