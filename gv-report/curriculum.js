@@ -11,7 +11,7 @@
   var E = { d: ["드릴링", "단어만 바꿔 같은 패턴을 반복하며 문장 구조를 몸에 익히는 연습"], c: ["체이닝", "짧은 문장에 표현을 하나씩 덧붙여 점점 긴 문장을 완성해가는 연습"] };
   var M = { "초급": "나를 소개하며 첫 대화를 시작하는 단계", "중급": "주제를 정해 묻고 답하며 대화를 이어가는 단계", "고급": "다양한 주제에 대해서 자유롭게 대화하는 단계" };
   /* 라이브 시간표: QR 대신 노션 시간표로 여는 버튼 하나 (12/2 A안 채택). 휴대폰에서 QR을 찍을 수 없어서 바꿨다 */
-  var TT_URL = "https://realacademy.link/4fmQkg9?r=qr";
+  var TT_URL = "https://socraai.notion.site/3a45bc5f6307800c8e62e5e6c916182a";
   var ARR = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function tt() { return '<a class="cu-ttl" href="' + TT_URL + '" target="_blank" rel="noopener noreferrer"><span><b>학기별 수업 시간표 보기</b><small>노션에서 열려요</small></span>' + ARR + "</a>"; }
   var X = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
