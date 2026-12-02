@@ -429,6 +429,7 @@ form.add button,.btn{border-radius:8px}
   body{background:#fff}
 }
 #p-brief #brief-print{color:var(--text-primary);background:var(--surface);border:1px solid var(--border-color);font-weight:600}#p-brief #brief-print:hover{background:var(--surface-2)}
+#p-brief .frs{display:block;width:fit-content;margin:3px 0 0;padding:1px 7px;border-radius:5px;background:#fdf3df;color:#9a5b00;font-size:.68rem;font-style:normal;font-weight:600;vertical-align:1px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -947,7 +948,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
       ${st ? `<div class="skm">${st.n}편 · <span class="tA">잘 됨 ${st.a}</span> · <span class="tC">거의 없음 ${st.c}</span></div>` : ""}
       <p>${esc(s.why)}</p></li>`; };
   const bar = v => `<span class="rb"><i style="width:${Math.max(2, Math.min(100, v / maxReact * 100)).toFixed(0)}%"></i></span><b class="rv">${fmt(v, 1)}</b>`;
-  const postRow = r => `<li><span class="pd">${calendarLabel(r.posted_date)}</span><span class="pt">${esc(clean(r.title))}${r.fresh ? `<em class="fr">집계 중</em>` : ""}</span><span class="ps">${esc(r.bucket || "미분류")}</span>${bar(r.react)}</li>`;
+  const postRow = r => `<li><span class="pd">${calendarLabel(r.posted_date)}</span><span class="pt">${esc(clean(r.title))}${r.fresh ? `<em class="frs">올린 지 ${Math.max(0, Math.round((Date.parse(today) - Date.parse(r.posted_date)) / 864e5))}일 · 더 오를 수 있음</em>` : ""}</span><span class="ps">${esc(r.bucket || "미분류")}</span>${bar(r.react)}</li>`;
   const band = (k, list, crit, extra = "") => `<div class="band b${k}">
       <div class="bl"><div class="bk"><span class="bdot"></span>${esc(bname(k))}</div><div class="bn">${list.length}<small>편</small></div><div class="bc">${crit}</div>
         <p class="btr">${esc(M.bundles?.[k]?.trait || "")}</p>
@@ -1010,7 +1011,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
       <header class="bh"><h2>미팅에서 정할 것</h2><span class="sub">이미 정한 것은 아래 회색 칸</span></header>
       <ol class="dl2">${(M.decide || []).map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}${openAsk.map(a => `<li><b>${esc(a.question)}</b><span>${a.due_on ? "답 기한 " + calendarLabel(a.due_on) : ""}</span></li>`).join("")}</ol>
       <ul class="done2">${(M.decided || []).map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join("")}</ul>
-      <div class="bfoot"><span>숫자는 인스타 인사이트 수집일 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '집계 중'은 올린 지 3일이 안 된 글</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
+      <div class="bfoot"><span>숫자는 인스타 인사이트 수집일 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '올린 지 N일'은 3일이 안 된 글이라 숫자가 더 오를 수 있음</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
     </section>
   </div>`;
   P.querySelector("#brief-print").onclick = () => window.print();
