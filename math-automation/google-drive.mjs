@@ -2,7 +2,6 @@ const scope = 'https://www.googleapis.com/auth/drive';
 const pptxMime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 const slidesMime = 'application/vnd.google-apps.presentation';
 const folderMime = 'application/vnd.google-apps.folder';
-const projectionLayout = 'badge-projection-5';
 const driveApi = 'https://www.googleapis.com/drive/v3/';
 let ready;
 
@@ -128,95 +127,30 @@ function slidesEditUrl(file) {
   return 'https://docs.google.com/presentation/d/' + file.id + '/edit';
 }
 
-const savedSlideIds = new Map();
-function savedId(key) {
-  try { return savedSlideIds.get(key) || globalThis.sessionStorage?.getItem(key); }
-  catch { return savedSlideIds.get(key); }
-}
-function rememberId(key, file) {
-  const url = slidesEditUrl(file);
-  savedSlideIds.set(key,file.id);
-  try { globalThis.sessionStorage?.setItem(key,file.id); } catch { /* In-memory fallback. */ }
-  return url;
-}
-
-// A deck someone edited after export is replaced by a new file and the edited one goes to the
-// trash (recoverable for 30 days) instead of being overwritten in place. Files saved before
-// socraMathSavedAt existed fall back to who edited last.
-function editedAfterExport(file) {
-  const saved = Date.parse(file.appProperties?.socraMathSavedAt ?? '');
-  if (Number.isFinite(saved)) return Date.parse(file.modifiedTime) - saved > 5 * 60 * 1000;
-  return file.lastModifyingUser?.me === false;
-}
-
-async function retireSlides(headers, file, name) {
-  const update = body => fetch(driveApi + 'files/' + fileId(file.id) + '?supportsAllDrives=true', {
-    method:'PATCH', headers:{...headers, 'Content-Type':'application/json'}, body:JSON.stringify(body) });
-  const untag = { socraMathSubmission:null, socraMathLayout:null, socraMathSavedAt:null };
-  if ((await update({ trashed:true, appProperties:untag })).ok) return;
-  // Without permission to trash (another owner), keep it out of the way under a clear name.
-  const day = new Date().toLocaleDateString('ko-KR', { month:'2-digit', day:'2-digit' }).replace(/\s/g,'');
-  const renamed = await update({ name:name + ' (이전본 ' + day + ')', appProperties:untag });
-  if (!renamed.ok) throw Error('새 슬라이드는 저장했지만 이전 슬라이드를 정리하지 못했습니다. 폴더에서 이전 파일을 지워 주세요.');
-}
-
-export async function saveSlidesToStaffDrive(connection, blob, name, submission, folder, beforeWrite = async () => {}, layout = projectionLayout, priorReceipt) {
-  const parent = fileId(folder.id);
-  const headers={...connection.headers};
-  if (folder.resourceKey) headers['X-Goog-Drive-Resource-Keys']=parent+'/'+folder.resourceKey;
-  if (!folder.canAddChildren) throw Error('이 폴더에는 파일을 저장할 수 없습니다.');
-  const key = 'socra-slide/' + parent + '/' + fileId(submission);
-  const candidates = [{id:savedId(key),submission}, priorReceipt].filter(candidate=>candidate?.id);
-  let confirmed;
-  for (const hint of candidates) {
-    const response = await fetch(driveApi+'files/'+fileId(hint.id)+'?supportsAllDrives=true&fields=id,parents,mimeType,trashed,appProperties,modifiedTime,lastModifyingUser(me)',{headers,cache:'no-store'});
-    if (response.status===404) continue;
-    const file = await checkGoogleResponse(response,'기존 슬라이드의 저장 위치를 확인하지 못했습니다.');
-    if (file.trashed || file.mimeType!==slidesMime || !file.parents?.includes(parent) || file.appProperties?.socraMathSubmission!==hint.submission) continue;
-    if (hint.submission===submission && file.appProperties.socraMathLayout===layout) return rememberId(key,file);
-    confirmed=file;
-    break;
-  }
-  const submissionFilter = sid => "appProperties has { key='socraMathSubmission' and value='" + fileId(sid) + "' }";
-  const searchIds = [...new Set([submission,priorReceipt?.submission].filter(Boolean))];
-  const lookup = new URLSearchParams({
-    ...folderQuery(folder),
-    q: "trashed = false and '" + parent + "' in parents and mimeType = '" + slidesMime +
-      "' and (" + [...searchIds.map(submissionFilter), "name = '" + name.replace(/\\/g,'\\\\').replace(/'/g,"\\'") + "'"].join(' or ') + ")",
-    fields: 'nextPageToken,files(id,name,mimeType,appProperties,modifiedTime,lastModifyingUser(me))', pageSize: '100',
-  });
-  const { files } = await fetch(driveApi + 'files?' + lookup, { headers, cache: 'no-store' })
-    .then(response => checkGoogleResponse(response, '내 드라이브에서 저장 여부를 확인하지 못했습니다.'));
-  const current = files.find(file => file.appProperties?.socraMathSubmission === submission && file.appProperties?.socraMathLayout === layout);
-  if (current) return rememberId(key,current);
-  const predecessors = {
-    'han-quiz-ppt-3':['han-lesson-intro-2','han-lesson-intro-1','han-lesson-only-1'],
-    'beam-lesson-intro-3':['beam-lesson-intro-2','beam-lesson-intro-1'],
-    'han-lesson-intro-1':['han-lesson-only-1'],
-  };
-  const family = layout.split('@')[0];
-  const knownLayouts = [...(predecessors[family] ?? []), family, projectionLayout];
-  if (family.startsWith('lx-lora-v5-')) knownLayouts.push(family.replace('lx-lora-v5-','lx-lora-v4-'),family.replace('lx-lora-v5-','lx-lora-v4-').replace(/-numeric-product$/,''));
-  if (family==='han-lora-v7') knownLayouts.push('han-lora-v6');
-  if (family.startsWith('lx-lora-v3-')) knownLayouts.push(family.replace('lx-lora-v3-','lx-gothic-v2-'),family.replace('lx-lora-v3-','lx-sample-v1-'));
-  if (family==='han-lora-v5') knownLayouts.push('han-gothic-v4','han-quiz-ppt-3',...Object.values(predecessors).flat());
-  if (family.startsWith('lx-gothic-v2-')) knownLayouts.push(family.replace('lx-gothic-v2-','lx-sample-v1-'));
-  if (family.startsWith('lx-') || family==='han-gothic-v4') knownLayouts.push('han-quiz-ppt-3','beam-lesson-intro-3',...Object.values(predecessors).flat());
-  const ours = files.filter(file => knownLayouts.includes(file.appProperties?.socraMathLayout?.split('@')[0]) || (priorReceipt?.submission && file.appProperties?.socraMathSubmission===priorReceipt.submission));
-  // A same-named deck without our tag was made or copied by hand; it is replaced too.
-  const sameName = files.filter(file => file.name === name && !file.appProperties?.socraMathSubmission);
-  const pool = [...new Map([...ours, ...(confirmed ? [confirmed] : []), ...sameName].map(file => [file.id, file])).values()];
-  const existing = pool.find(file => file.appProperties?.socraMathSubmission && !editedAfterExport(file)) ?? null;
-  const retired = pool.filter(file => file !== existing);
+// Retrying the same transfer reuses its result. A new generation always creates
+// a separate Drive file, so every earlier document and its edits keep their URL.
+export async function saveSlidesToStaffDrive(connection, blob, name, submission, folder, beforeWrite, generation, allocateVersion) {
+  const parent=fileId(folder.id), headers={...connection.headers};
+  if(folder.resourceKey) headers['X-Goog-Drive-Resource-Keys']=parent+'/'+folder.resourceKey;
+  if(!folder.canAddChildren) throw Error('이 폴더에는 파일을 저장할 수 없습니다.');
+  const bytes=new TextEncoder().encode(JSON.stringify([parent,submission,generation]));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const key=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  const files=await drivePages({headers},'files',{
+    ...folderQuery(folder),q:"trashed = false and '"+parent+"' in parents and mimeType = '"+slidesMime+"' and appProperties has { key='socraMathGeneration' and value='"+key+"' }",
+    fields:'nextPageToken,files(id,mimeType)',pageSize:'100'
+  },'files');
+  if(files.length) return slidesEditUrl(files[0]);
   if (typeof blob === 'function') blob = await blob();
   await beforeWrite();
-  const path = 'https://www.googleapis.com/upload/drive/v3/files' + (existing ? '/' + fileId(existing.id) : '');
+  const version=await allocateVersion(key);
+  const path='https://www.googleapis.com/upload/drive/v3/files';
   const start = await fetch(path + '?uploadType=resumable&supportsAllDrives=true&fields=id,mimeType', {
-    method: existing ? 'PATCH' : 'POST',
+    method:'POST',
     headers: { ...headers, 'Content-Type': 'application/json',
       'X-Upload-Content-Type': pptxMime, 'X-Upload-Content-Length': String(blob.size) },
-    body: JSON.stringify({ name, mimeType: slidesMime, ...(existing ? {} : { parents:[parent] }),
-      appProperties: { socraMathSubmission: submission, socraMathLayout: layout, socraMathSavedAt: new Date().toISOString() } }),
+    body: JSON.stringify({name:name+'_v'+version,mimeType:slidesMime,parents:[parent],
+      appProperties:{socraMathSubmission:submission,socraMathGeneration:key,socraMathVersion:String(version)}}),
   });
   if (!start.ok) throw Error('Google Drive에서 저장을 시작하지 못했습니다.');
   const session = start.headers.get('location');
@@ -229,7 +163,5 @@ export async function saveSlidesToStaffDrive(connection, blob, name, submission,
   const uploaded = await fetch(location.href, {
     method: 'PUT', headers: { ...headers, 'Content-Type': pptxMime }, body: blob,
   }).then(response => checkGoogleResponse(response, '내 Google Drive에 프레젠테이션을 저장하지 못했습니다.'));
-  // Only after the new deck is saved: retire the edited or duplicate ones.
-  for (const old of retired) await retireSlides(headers, old, name);
-  return rememberId(key,uploaded);
+  return slidesEditUrl(uploaded);
 }

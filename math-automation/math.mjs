@@ -5,7 +5,7 @@ import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
 import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=37';
 import {mathFragment} from './authored-math.mjs?v=1';
 import { numericTimes, normalizeQuizNotation } from './math-notation.mjs?v=1';
-import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, saveSlidesToStaffDrive } from './google-drive.mjs?v=17';
+import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, saveSlidesToStaffDrive } from './google-drive.mjs?v=18';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
 import { hasIncompleteMath, mountMathSymbols } from './math-symbols.mjs?v=6';
 
@@ -310,7 +310,7 @@ async function loadProgress() {
       progressRows('math_teacher_quizzes', filter, 'course_id,lesson,slot'),
       progressRows(resourceSelections, filter, 'course_id,lesson,slot,stage_mode'),
       submissionHistory(filter),
-      state.staff ? progressRows('math_transfer_state', filter, 'course_id,lesson,channel,completed_id,result_url,claim_until') : [],
+      state.staff ? progressRows('math_transfer_state', filter, 'course_id,lesson,channel,completed_id,completed_at,result_url,claim_until') : [],
       state.staff ? table('math_transfer_plans', { course_id:filter, work_day:'eq.'+workDay(), select:'course_id,lesson,channel,allow_repeat_id' }) : [],
     ]);
     if (generation !== progressGeneration || version !== state.courseVersion || state.stage !== 'delivery') return;
@@ -1500,7 +1500,7 @@ async function transferData(course) {
   const [lessons, submissions, receipts, plans, settings] = await Promise.all([
     table('math_lessons',{...filter,select:'course_id,lesson,topic,live_date,curriculum_url,quiz_mode',order:'lesson'}),
     table('math_transfer_versions',{...filter,select:'lesson,id'}),
-    table('math_transfer_state',{...filter,select:'course_id,lesson,channel,completed_id,result_url,claim_until,destination'}),
+    table('math_transfer_state',{...filter,select:'course_id,lesson,channel,completed_id,completed_at,result_url,claim_until,destination'}),
     table('math_transfer_plans',{...filter,work_day:'eq.'+workDay(),select:'course_id,lesson,channel,allow_repeat_id'}),
     table('math_transfer_settings',{...filter,select:'sheet_url,folder_url,revision'})
   ]);
@@ -1774,8 +1774,10 @@ async function downloadLessonPpt() {
   try {
     const [saved]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+id,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
     if (!saved) throw Error('제출본을 찾지 못했습니다.');
-    const name=deckTitle(row)+'.pptx';
-    downloadFile(await slideBlob(row,saved),name);
+    const blob=await slideBlob(row,saved);
+    const version=await rpc('math_ppt_version',{p_submission:id,p_key:crypto.randomUUID()});
+    const name=deckTitle(row)+'_v'+version+'.pptx';
+    downloadFile(blob,name);
     notice.textContent=name+' 다운로드를 시작했습니다.';
   } catch(error) {notice.textContent='PPT를 받지 못했습니다. '+error.message;}
   finally {button.disabled=!state.submitted;}
@@ -1842,11 +1844,9 @@ async function transferOne(task,connection,sheet,folder,folderUrl) {
       const layout=review?.status==='passed' && Object.keys(review.crop_fixes ?? {}).length
         ? quizLayout+'@'+Date.parse(review.updated_at) : quizLayout;
       const prev=row.receipts.slides;
-      const [prior]=prev?.completed_id ? await table('math_staff_exports',{course_id:'eq.'+row.course.id,submission_id:'eq.'+prev.completed_id,select:'drive_url'}) : [];
-      const priorId=prior?.drive_url?.match(/^https:\/\/docs\.google\.com\/presentation\/d\/([A-Za-z0-9_-]+)\/edit/)?.[1];
       const homework=await homeworkRows(row);
       const revision=layout+'@nov30-'+homework.map(q=>q.slot+'-'+q.question_id).join('.');
-      url=await saveSlidesToStaffDrive(connection,()=>slideBlob(row,submission,homework),deckTitle(row),sid,folder,check,revision,{id:priorId,submission:prev?.completed_id});
+      url=await saveSlidesToStaffDrive(connection,()=>slideBlob(row,submission,homework),deckTitle(row),sid,folder,check,[revision,prev?.completed_at??null],key=>rpc('math_ppt_version',{p_submission:sid,p_key:key}));
       destination=folderUrl;
     }
     if (!await rpc('math_finish_transfer',{...args,p_url:url,p_destination:destination})) throw Error('Google 결과의 완료 기록을 확인해 주세요.');

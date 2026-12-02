@@ -71,3 +71,4 @@ try{
  assert.ok(result.image.every(n=>n>64));
  console.log('Verified authored math preview, native PPTX geometry, QuizN cells, image output and validation.');
 }finally{await browser.close();}
+await import('./ppt-versions.mjs');
