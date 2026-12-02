@@ -598,7 +598,7 @@ const ICON = {
   learn: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'
 };
 const NAV = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
-const SUB = { brief: "주간 미팅용 한 장 · 바꾸는 것 · 반응 묶음 · 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+const SUB = { brief: "주간 미팅용 요약. 바꾸는 것, 반응별 글, 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
 app.classList.add("shellmode");
 app.innerHTML = `
 <div class="shell">
@@ -932,7 +932,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
   const cardReach = avg(cards.map(r => r.m.reach));
   const nfAvg = l => avg(l.map(r => r.m.nonfollower_pct).filter(Number.isFinite));
   const maxReact = Math.max(...R.map(r => r.react), 1);
-  const BN = { A: "반응 잘 나온 묶음", B: "그럭저럭", C: "반응 거의 없음", R: "릴스" };
+  const BN = { A: "반응 잘 나온 글", B: "보통", C: "반응 거의 없음", R: "릴스" };
   const bname = k => M.bundles?.[k]?.name || BN[k];
   const comp = l => Object.entries(l.reduce((o, r) => (o[r.bucket || "미분류"] = (o[r.bucket || "미분류"] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
   // 시리즈별 묶음 분포 — '바꾸는 것' 근거 숫자
@@ -969,18 +969,18 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
         <div><b>${R.length}</b><span>지금까지 올린 글${first ? ` (${calendarLabel(first)}~)` : ""}</span><small>카드 ${cards.length} · 릴스 ${reels.length}</small></div>
         <div class="gA"><b>${tierL("A").length}</b><span>반응 잘 나온 카드</span><small>${comp(tierL("A")).slice(0, 2).map(([n, c]) => `${esc(n)} ${c}`).join(" · ")}</small></div>
         <div class="gC"><b>${tierL("C").length}</b><span>반응 거의 없는 카드</span><small>전체 카드의 ${fmt(tierL("C").length / Math.max(1, cards.length) * 100)}%</small></div>
-        <div><b>${fmt(nfAvg(cards))}<i>%</i> → ${fmt(nfAvg(reels))}<i>%</i></b><span>처음 보는 사람 비율</span><small>카드 → 릴스</small></div>
+        <div><b>${fmt(nfAvg(cards))}<i>%</i> → ${fmt(nfAvg(reels))}<i>%</i></b><span>처음 보는 사람 비율</span><small>카드, 릴스 순</small></div>
       </div>
-      <p class="bhow">반응 점수 = 도달 1천 명당 (저장 + 공유). 좋아요보다 '다시 보려고 저장'·'남에게 보냄'이 인스타 추천에 크게 반영됨. 같은 계정 안에서만 비교.</p>
+      <p class="bhow">반응 점수는 도달 1천 명당 저장 수와 공유 수를 더한 값. 인스타는 좋아요보다 저장과 공유를 추천에 더 크게 반영함. 우리 계정 글끼리만 비교.</p>
     </section>
 
     <section class="box">
-      <header class="bh"><h2>무엇을 바꾸나</h2><span class="sub">시리즈별 · 숫자는 지금까지 카드 묶음 분포</span></header>
+      <header class="bh"><h2>무엇을 바꾸나</h2><span class="sub">시리즈별 정리. 숫자는 지금까지 올린 카드의 반응 결과</span></header>
       <div class="sk4">${COLS.map(([c, n, d, f]) => { const l = SR.filter(f); return `<div class="skc ${c}"><div class="skh"><b>${n}</b><span>${d} · ${l.length}</span></div><ul>${l.map(sItem).join("") || `<li class="none">없음</li>`}</ul></div>`; }).join("")}</div>
     </section>
 
     <section class="box">
-      <header class="bh"><h2>지금까지 올린 글, 반응별 묶음</h2><span class="sub">카드 ${cards.length}편을 반응 점수로 나눔 · 막대 = 반응 점수 · 릴스는 일이 달라 따로</span></header>
+      <header class="bh"><h2>지금까지 올린 글, 반응별 묶음</h2><span class="sub">카드 ${cards.length}편을 반응 점수로 나눔. 막대 길이가 반응 점수. 릴스는 목적이 달라 따로 봄</span></header>
       ${band("A", tierL("A"), TIER[0][2])}
       ${band("B", tierL("B"), TIER[1][2])}
       ${band("C", tierL("C"), TIER[2][2])}
@@ -990,7 +990,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
     <section class="box">
       <header class="bh"><h2>화요일 릴스 · ${esc(RL.season?.name || "에코 영어")}</h2><span class="sub">${esc(RL.season?.who || "")} · ${esc(RL.length || "")}</span></header>
       <p class="rlead">${esc(RL.series || "")}</p>
-      <div class="tablewrap flat"><table class="ept"><thead><tr><th>편</th><th>게시(안)</th><th class="l">제목</th><th class="l">첫 화면 A / B</th><th class="l">끝 퀴즈 (다음 편으로 이어짐)</th><th class="l">지금</th></tr></thead><tbody>
+      <div class="tablewrap flat"><table class="ept"><thead><tr><th>편</th><th>올리는 날(안)</th><th class="l">제목</th><th class="l">첫 화면 A / B</th><th class="l">끝 퀴즈 (다음 편으로 이어짐)</th><th class="l">지금</th></tr></thead><tbody>
         ${EP.map(e => `<tr><td><b>${e.n}</b></td><td>${esc(e.date)} 화</td><td class="l">${esc(e.title)}</td><td class="l"><code>${esc(e.ab)}</code></td><td class="l"><code>${esc(e.quiz)}</code></td><td class="l"><span class="st">${esc(e.state)}</span></td></tr>`).join("")}
       </tbody></table></div>
       <div class="rgrid">
@@ -1002,15 +1002,15 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
     </section>
 
     <section class="box">
-      <header class="bh"><h2>새 주간 편성</h2><span class="sub">지금 → 다음</span></header>
+      <header class="bh"><h2>새 주간 편성</h2><span class="sub">지금과 다음</span></header>
       <div class="wkg">${W.map(w => `<div class="wd s-${esc(w.state)}"><div class="wdh"><b>${esc(w.day)}</b><span class="wst">${esc(w.state)}</span></div><div class="wnow">${w.now && w.now !== "—" ? esc(w.now) : "비어 있음"}</div><div class="wnext">${esc(w.next)}</div></div>`).join("")}</div>
     </section>
 
     <section class="box dec">
-      <header class="bh"><h2>미팅에서 정할 것</h2><span class="sub">정해진 것은 아래 회색</span></header>
+      <header class="bh"><h2>미팅에서 정할 것</h2><span class="sub">이미 정한 것은 아래 회색 칸</span></header>
       <ol class="dl2">${(M.decide || []).map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}${openAsk.map(a => `<li><b>${esc(a.question)}</b><span>${a.due_on ? "답 기한 " + calendarLabel(a.due_on) : ""}</span></li>`).join("")}</ol>
       <ul class="done2">${(M.decided || []).map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join("")}</ul>
-      <div class="bfoot"><span>숫자 기준: 인스타 인사이트 수집 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '집계 중'은 게시 3일 미만</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
+      <div class="bfoot"><span>숫자는 인스타 인사이트 수집일 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '집계 중'은 올린 지 3일이 안 된 글</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
     </section>
   </div>`;
   P.querySelector("#brief-print").onclick = () => window.print();
