@@ -492,9 +492,7 @@ function renderStaffProgress() {
     courseCell.className = 'course-cell';
     const actions = element('div', undefined, 'course-actions');
     courseCell.append(actions);
-    open.setAttribute('aria-pressed',String(practiceEditorSlot === slot));
-  open.setAttribute('aria-controls','practice-editor');
-  methods.append(open);
+    actions.append(open);
     const download = element('button','퀴즈앤','quiz-download');
     download.type='button';
     download.setAttribute('aria-label',className(row.course)+' '+row.lesson.lesson+'강 퀴즈앤 엑셀 받기');
