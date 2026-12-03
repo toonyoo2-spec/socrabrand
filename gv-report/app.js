@@ -520,7 +520,7 @@
     }
     if (t.closest("#consultBtn, #extendBtn, #miniBar a, #recCta")) return; /* 새 탭에서 상담 예약, 사전 연장 신청 페이지 */
     if (t.closest("#praiseSend")) { toast("지금은 미리보기예요. 실제 리포트에서는 칭찬 카드가 아이에게 전달돼요."); return; }
-    if (wide.matches) { var it = t.closest("#report [data-item]"); if (it) { $("fbPanel").classList.add("open"); loadFb(); pickSection(it.getAttribute("data-item"), true); fbText.focus(); } }
+    if (wide.matches && !document.documentElement.classList.contains("pv")) { var it = t.closest("#report [data-item]"); if (it) { $("fbPanel").classList.add("open"); loadFb(); pickSection(it.getAttribute("data-item"), true); fbText.focus(); } }
   });
   /* 휴대폰에서 좌우로 밀어 탭 넘기기 (KWAN 11/26). 가로 이동이 세로보다 확실히 클 때만, 처음·마지막 탭에서는 멈춘다 */
   var sw = null;
