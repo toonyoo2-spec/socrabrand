@@ -496,3 +496,5 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 .concept-preview .concept-yellow{color:#ffe83d}.concept-preview .concept-white{color:white}.concept-preview .example{background:#111}
 .concept-panel input[type=checkbox]{width:auto;margin-right:.4rem}
 @media(max-width:700px){.concept-columns{grid-template-columns:1fr}}
+
+.concept-preview p.example{color:#fff}.concept-preview p.example strong{color:#ffe83d}

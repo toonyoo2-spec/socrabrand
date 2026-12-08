@@ -1,6 +1,6 @@
 import {connectStaffGoogle} from './google-drive.mjs?v=19';
 import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=1';
-import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor} from './concept-layout.mjs?v=1';
+import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor} from './concept-layout.mjs?v=2';
 
 function el(tag,text){
   const node=document.createElement(tag);if(text)node.textContent=text;return node;
@@ -56,7 +56,10 @@ export function openConcept(row){
       review.checked=false;preview.replaceChildren();c.items=null;error.textContent='';
       try{
         c.items=planConcept(input.value,region,pageSize(deck),measure);
-        for(const r of c.items){const line=el('p',r.text);line.className=r.fg==='FFE83D'?'concept-yellow':'concept-white';if(r.bg==='111111')line.classList.add('example');preview.append(line);}
+        for(const r of c.items){const line=el('p',r.text);line.className=r.fg==='FFE83D'?'concept-yellow':'concept-white';if(r.bg==='111111'){
+          line.classList.add('example');const marker=r.text.match(/^예(?:시|제)?[:：]?/)[0];
+          line.replaceChildren(el('strong',marker),document.createTextNode(r.text.slice(marker.length)));
+        }preview.append(line);}
       }catch(e){if(input.value.trim())error.textContent=e.message;}
       refresh();
     }

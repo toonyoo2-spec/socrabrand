@@ -67,7 +67,13 @@ export function requestsFor(pageId,imageId,region,items){
   for(const r of items){
     const id=shape(r,r.bg);out.push({insertText:{objectId:id,text:r.text,insertionIndex:0}},
     {updateTextStyle:{objectId:id,textRange:{type:'ALL'},style:{fontFamily:'Noto Sans KR',fontSize:{magnitude:r.font,unit:'PT'},bold:true,foregroundColor:{opaqueColor:color(r.fg)}},fields:'fontFamily,fontSize,bold,foregroundColor'}},
-    {updateParagraphStyle:{objectId:id,textRange:{type:'ALL'},style:{lineSpacing:100,spaceAbove:{magnitude:0,unit:'PT'},spaceBelow:{magnitude:0,unit:'PT'}},fields:'lineSpacing,spaceAbove,spaceBelow'}});
+    {updateParagraphStyle:{objectId:id,textRange:{type:'ALL'},style:{alignment:'START',lineSpacing:100,spaceAbove:{magnitude:0,unit:'PT'},spaceBelow:{magnitude:0,unit:'PT'}},fields:'alignment,lineSpacing,spaceAbove,spaceBelow'}});
+    if(r.bg==='111111'){
+      const label=r.text.match(/^예(?:시|제)?[:：]?/);
+      if(label && label[0].length<r.text.length)out.push({updateTextStyle:{objectId:id,
+        textRange:{type:'FIXED_RANGE',startIndex:label[0].length,endIndex:r.text.length},
+        style:{foregroundColor:{opaqueColor:color('FFFFFF')}},fields:'foregroundColor'}});
+    }
   }
   return out;
 }
