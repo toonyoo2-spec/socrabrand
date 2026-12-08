@@ -1,11 +1,12 @@
+import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
-import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=37';
+import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=38';
 import {mathFragment} from './authored-math.mjs?v=1';
-import { numericTimes, normalizeQuizNotation } from './math-notation.mjs?v=1';
-import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, saveSlidesToStaffDrive } from './google-drive.mjs?v=18';
+import { numericTimes } from './math-notation.mjs?v=1';
+import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=19';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
 import { hasIncompleteMath, mountMathSymbols } from './math-symbols.mjs?v=6';
 
@@ -68,7 +69,7 @@ async function request(path, options = {}) {
   if (token !== state.token) throw new ApiError(401, '로그인 상태가 바뀌었습니다.');
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    const allowed = ['필수 수업 문항을 모두 선택해 주세요.', '퀴즈앤 또는 문제 출제 문항을 모두 선택해 주세요.',
+    const allowed = ['다른 PPT를 생성하고 있습니다. 잠시 후 다시 시도해 주세요.','다른 버전이 생성되었습니다. 새로고침해 주세요.','필수 수업 문항을 모두 선택해 주세요.', '퀴즈앤 또는 문제 출제 문항을 모두 선택해 주세요.',
       '이 회차에 맞는 문항을 선택해 주세요.', '퀴즈앤 직접 출제 문항 5개를 먼저 저장해 주세요.',
       '이 문항은 교재 정답을 확인하고 있습니다. 다른 문항을 골라 주세요.'];
     const constraint = (data.message ?? '').includes('math_quiz_exactly_four_choices');
@@ -1697,7 +1698,7 @@ function stageImage(pick,lesson,withAsset) {
   return {...withAsset(pick),stage_mode:mode,stageLabel:stageTitle(mode),quizOne:quizModes[mode].number==='①'};
 }
 
-async function slideBlob(row, submission, selectedHomework) {
+async function slideBlob(row, submission, selectedHomework,onPageKeys) {
   const {course,lesson} = row;
   const appendix = submission.stage_questions ?? [];
   const review=submission.math_submission_reviews;
@@ -1708,7 +1709,7 @@ async function slideBlob(row, submission, selectedHomework) {
   const next = (currentCourse()?.id===course.id ? state.lessons.find(l=>l.lesson===lesson.lesson+1) : null)
     ?? (template ? (await table('math_lessons',{course_id:'eq.'+course.id,lesson:'eq.'+(lesson.lesson+1),select:'topic',limit:1}))[0] : null);
   const templateBytes=template ? await (await request('/storage/v1/object/authenticated/math-ppt-templates/'+course.id+'/'+template+'-v1.pptx')).arrayBuffer() : null;
-  return buildPresentation({title:deckTitle(row),intro:lessonIntro(course,lesson),templateBytes,topic:lesson.topic,nextTopic:next?.topic,picks:submission.selections.map(pick=>{
+  return buildPresentation({onPageKeys,title:deckTitle(row),intro:lessonIntro(course,lesson),templateBytes,topic:lesson.topic,nextTopic:next?.topic,picks:submission.selections.map(pick=>{
       const item=withAsset(pick), bounds=approved?.[pick.question_id];
       return bounds ? {...item,projection_layout:{bounds}} : item;
     }),
@@ -1766,6 +1767,26 @@ function downloadFile(blob,filename) {
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
+async function lessonPackage(row,submission,floor=0) {
+  let keys;
+  const full=await slideBlob(row,submission,undefined,value=>{keys=value;});
+  const deck=await inspectSlides(full,keys);
+  const args={p_submission:submission.id,p_manifest:deck.manifest,p_floor:floor};
+  let plan=await rpc('math_slide_package',args);
+  if(plan.legacy){
+    const pages=await chooseLegacyPages(deck,deckTitle(row),plan.legacy+1);
+    plan=await rpc('math_slide_package',{...args,p_pages:pages});
+  }
+  const {changed,removed}=compareSlides(deck.manifest,plan.previous);
+  const deletion=removed.length?'이전본에서 수동으로 뺄 쪽: '+removed.join(', ')+'쪽.':'';
+  if(!changed.length) throw Error('추가·수정된 슬라이드가 없습니다. '+deletion);
+  if(!Number.isSafeInteger(plan.version) || plan.version<1) throw Error('PPT 버전 번호를 확인해 주세요.');
+  const pages=changed.map(k=>deck.manifest[k].page);
+  const summary=(plan.repeat?'동일한 버전 · ':'')+(plan.version===1?'전체 '+pages.length+'장':'수업용 PPT의 '+pages.join(', ')+'쪽')+(deletion?' · '+deletion:'');
+  const blob=await extractSlides(deck,changed);
+  return {version:plan.version,blob,summary,deliver:()=>rpc('math_slide_package',{...args,p_deliver:plan.version})};
+}
+
 async function downloadLessonPpt() {
   const button=$('lesson-ppt'), notice=$('submit-feedback');
   if (button.disabled || !state.submitted) return;
@@ -1774,11 +1795,11 @@ async function downloadLessonPpt() {
   try {
     const [saved]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+id,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
     if (!saved) throw Error('제출본을 찾지 못했습니다.');
-    const blob=await slideBlob(row,saved);
-    const version=await rpc('math_ppt_version',{p_submission:id,p_key:crypto.randomUUID()});
-    const name=deckTitle(row)+'_v'+version+'.pptx';
-    downloadFile(blob,name);
-    notice.textContent=name+' 다운로드를 시작했습니다.';
+    const pack=await lessonPackage(row,saved);
+    const name=deckTitle(row)+'_v'+pack.version+'.pptx';
+    downloadFile(pack.blob,name);
+    await pack.deliver();
+    notice.textContent=name+' 다운로드 · '+pack.summary;
   } catch(error) {notice.textContent='PPT를 받지 못했습니다. '+error.message;}
   finally {button.disabled=!state.submitted;}
 }
@@ -1820,7 +1841,7 @@ function deckTitle({course,lesson}) {
 async function transferOne(task,connection,sheet,folder,folderUrl) {
   const {row,channel}=task, sid=row.submission.id, claim=crypto.randomUUID();
   const args={p_course:row.course.id,p_lesson:row.lesson.lesson,p_channel:channel,p_submission:sid,p_claim:claim};
-  const check=async()=>{const result=await rpc('math_claim_transfer',{...args,p_planned:true});if(result!=='ready') throw Error(actionMessages[result] || '반영 권한을 확인해 주세요.');};
+  const check=async()=>{const result=await rpc(channel==='slides'?'math_claim_transfer_v2':'math_claim_transfer',{...args,p_planned:true});if(result!=='ready') throw Error(actionMessages[result] || '반영 권한을 확인해 주세요.');};
   await check();
   try {
     const [submission]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+sid,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
@@ -1835,18 +1856,12 @@ async function transferOne(task,connection,sheet,folder,folderUrl) {
       if (!cells) throw Error('기존 셀 변경을 취소했습니다.');
       url=cells.url;destination=sheet;
     } else {
-      const review=submission.math_submission_reviews;
-      const template=submissionTemplate(row.course,submission,row.lesson.quiz_mode);
-      const baseLayout=template ? 'lx-lora-v5-'+template : 'han-lora-v7';
-      const rewritten = [...(submission.quizzes ?? []), ...(submission.stage_questions ?? []).map(p => p.quiz_override)]
-        .some(q => normalizeQuizNotation(q) !== q);
-      const quizLayout = rewritten ? baseLayout+'-numeric-product' : baseLayout;
-      const layout=review?.status==='passed' && Object.keys(review.crop_fixes ?? {}).length
-        ? quizLayout+'@'+Date.parse(review.updated_at) : quizLayout;
-      const prev=row.receipts.slides;
-      const homework=await homeworkRows(row);
-      const revision=layout+'@nov30-'+homework.map(q=>q.slot+'-'+q.question_id).join('.');
-      url=await saveSlidesToStaffDrive(connection,()=>slideBlob(row,submission,homework),deckTitle(row),sid,folder,check,[revision,prev?.completed_at??null],key=>rpc('math_ppt_version',{p_submission:sid,p_key:key}));
+      const title=deckTitle(row);
+      const floor=await highestDriveVersion(connection,folder,title);
+      const pack=await lessonPackage(row,submission,floor);
+      url=await saveSlidesToStaffDrive(connection,pack.blob,title,sid,folder,check,row.course.id,pack.version,pack.summary);
+      await pack.deliver();
+      task.slideSummary='_v'+pack.version+' · '+pack.summary;
       destination=folderUrl;
     }
     if (!await rpc('math_finish_transfer',{...args,p_url:url,p_destination:destination})) throw Error('Google 결과의 완료 기록을 확인해 주세요.');
@@ -1890,7 +1905,7 @@ async function runTransfers() {
           folder=await folders.get(dest.url);
         }
         const url=await transferOne(task,connection,sheet,folder,dest?.url);
-        const link=element('a','완료 · 열기');link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);
+        const link=element('a',task.slideSummary || '완료 · 열기');link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);
         if (task.channel==='slides') {
           const folderLink=element('a','저장 폴더');
           folderLink.href=dest.url; folderLink.target='_blank'; folderLink.rel='noopener noreferrer';

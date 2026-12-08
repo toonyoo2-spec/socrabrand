@@ -356,7 +356,7 @@ async function assertSlidesFonts(bytes) {
 }
 
 export async function buildPresentation({
-  title, intro, templateBytes, topic, nextTopic, onSlideOrder, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
+  title, intro, templateBytes, topic, nextTopic, onSlideOrder, onPageKeys, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
 }, loadImage) {
   await loadLessonFonts();
   const Pptx = await loadPptx();
@@ -388,6 +388,12 @@ export async function buildPresentation({
   const generated=await deck.write({outputType:'arraybuffer',compression:true});
   await assertSlidesFonts(generated);
   if(templateBytes) return fillTemplate(templateBytes,generated,picks,orderedQuizItems(quizzes,appendix),topic,nextTopic,title,onSlideOrder,homework,conceptFive);
+  onPageKeys?.([
+    ...(intro?.scenes ?? intro?.images ?? []).map((s,i)=>'intro-'+(s.art ?? i)),
+    ...picks.map(q=>'pick-'+q.slot),
+    ...orderedQuizItems(quizzes,appendix).map(q=>'quiz-'+q.group+'-'+q.slot),
+    ...homework.map(q=>'homework-'+q.slot)
+  ]);
   return new Blob([generated],{type:MIME});
 }
 

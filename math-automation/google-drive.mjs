@@ -127,13 +127,33 @@ function slidesEditUrl(file) {
   return 'https://docs.google.com/presentation/d/' + file.id + '/edit';
 }
 
+export async function highestDriveVersion(connection,folder,title) {
+  const parent=fileId(folder.id), headers={...connection.headers};
+  if(folder.resourceKey) headers['X-Goog-Drive-Resource-Keys']=parent+'/'+folder.resourceKey;
+  const files=await drivePages({headers},'files',{
+    ...folderQuery(folder),q:"trashed = false and '"+parent+"' in parents and name contains '"+title+"'",
+    fields:'nextPageToken,files(name,mimeType)',pageSize:'100'
+  },'files');
+  let highest=0;
+  for(const file of files){
+    if(![pptxMime,slidesMime].includes(file.mimeType)) continue;
+    const base=file.name.replace(/\.pptx$/i,'');
+    if(base===title) highest=Math.max(highest,1);
+    if(base.startsWith(title+'_v')){
+      const suffix=base.slice(title.length+2);
+      if(/^[1-9][0-9]*$/.test(suffix)) highest=Math.max(highest,Number(suffix));
+    }
+  }
+  return highest;
+}
+
 // Retrying the same transfer reuses its result. A new generation always creates
 // a separate Drive file, so every earlier document and its edits keep their URL.
-export async function saveSlidesToStaffDrive(connection, blob, name, submission, folder, beforeWrite, generation, allocateVersion) {
+export async function saveSlidesToStaffDrive(connection, blob, name, submission, folder, beforeWrite, generation, version, description) {
   const parent=fileId(folder.id), headers={...connection.headers};
   if(folder.resourceKey) headers['X-Goog-Drive-Resource-Keys']=parent+'/'+folder.resourceKey;
   if(!folder.canAddChildren) throw Error('이 폴더에는 파일을 저장할 수 없습니다.');
-  const bytes=new TextEncoder().encode(JSON.stringify([parent,submission,generation]));
+  const bytes=new TextEncoder().encode(JSON.stringify([parent,name,version,generation]));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   const key=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
   const files=await drivePages({headers},'files',{
@@ -143,13 +163,13 @@ export async function saveSlidesToStaffDrive(connection, blob, name, submission,
   if(files.length) return slidesEditUrl(files[0]);
   if (typeof blob === 'function') blob = await blob();
   await beforeWrite();
-  const version=await allocateVersion(key);
+  if(!Number.isSafeInteger(version) || version<1) throw Error('PPT 버전 번호를 확인해 주세요.');
   const path='https://www.googleapis.com/upload/drive/v3/files';
   const start = await fetch(path + '?uploadType=resumable&supportsAllDrives=true&fields=id,mimeType', {
     method:'POST',
     headers: { ...headers, 'Content-Type': 'application/json',
       'X-Upload-Content-Type': pptxMime, 'X-Upload-Content-Length': String(blob.size) },
-    body: JSON.stringify({name:name+'_v'+version,mimeType:slidesMime,parents:[parent],
+    body: JSON.stringify({name:name+'_v'+version,description,mimeType:slidesMime,parents:[parent],
       appProperties:{socraMathSubmission:submission,socraMathGeneration:key,socraMathVersion:String(version)}}),
   });
   if (!start.ok) throw Error('Google Drive에서 저장을 시작하지 못했습니다.');

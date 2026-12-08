@@ -477,3 +477,8 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 #practice-editor .answer-mark { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 10px; border:1px solid var(--border); border-radius:8px; cursor:pointer; }
 #practice-editor .answer-mark:has(:checked) { background:var(--selected); border-color:var(--green); color:var(--green-deep); }
 #practice-editor .answer-mark input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--green); }
+
+.slide-migration { max-width:min(42rem,90vw); }
+.slide-migration fieldset { max-height:45vh; overflow:auto; margin:1rem 0; }
+.slide-migration fieldset label { display:flex; align-items:center; gap:.6rem; padding:.35rem; }
+.slide-migration input[type=checkbox] { width:1rem; height:1rem; flex:none; }

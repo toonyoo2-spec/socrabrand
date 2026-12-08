@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {saveSlidesToStaffDrive} from '../google-drive.mjs';
 const originalFetch=globalThis.fetch;
 const files=[];
-const versions=new Map();
 let pending;
 try{
  globalThis.fetch=async(url,options)=>{
@@ -21,9 +20,7 @@ try{
    }
    throw Error('Unexpected Drive mutation: '+options.method+' '+u.pathname);
  };
- const save=generation=>saveSlidesToStaffDrive({headers:{}},new Blob(['generated']),'개념탄탄 1강','submission',{id:'folder',canAddChildren:true},async()=>{},generation,async key=>{
-   if(!versions.has(key))versions.set(key,versions.size+1);return versions.get(key);
- });
+ const save=generation=>saveSlidesToStaffDrive({headers:{}},new Blob(['generated']),'개념탄탄 1강','submission',{id:'folder',canAddChildren:true},async()=>{},generation,generation==='initial'?1:2);
  const first=await save('initial');files[0].content='선생님 수동 교정';
  const second=await save('revision');assert.notEqual(first,second);
  assert.equal(await save('revision'),second);

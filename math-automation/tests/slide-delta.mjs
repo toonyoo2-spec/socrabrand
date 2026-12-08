@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const browser=await chromium.launch({channel:'chrome'});
+try {
+ const page=await browser.newPage();
+ await page.goto((process.env.MATH_TEST_BASE || 'http://127.0.0.1:8879')+'/math-automation/tests/fixture.html');
+ const result=await page.evaluate(async()=>{
+   const {buildPresentation}=await import('../presentation.mjs');
+   const {inspectSlides,compareSlides,extractSlides}=await import('../slide-delta.mjs');
+   async function make(prompts,answer='하나'){
+     let keys;
+     const blob=await buildPresentation({title:'검증',picks:[],appendix:[],quizzes:prompts.map((prompt,i)=>({slot:i+1,kind:'short',prompt,answer:i===1?answer:'하나'})),onPageKeys:k=>{keys=k;}});
+     return inspectSlides(blob,keys);
+   }
+   const one=await make(['첫 질문','두 번째 질문','세 번째 질문']);
+   const same=await make(['첫 질문','두 번째 질문','세 번째 질문']);
+   const two=await make(['첫 질문','수정한 질문','세 번째 질문']);
+   const three=await make(['첫 질문','수정한 질문','세 번째 질문'],'둘');
+   const four=await make(['첫 질문','수정한 질문'],'둘');
+   const diff=(a,b)=>compareSlides(a.manifest,b.manifest);
+   const changes=diff(two,one);
+   const output=await extractSlides(two,changes.changed);
+   const zip=await window.JSZip.loadAsync(await output.arrayBuffer());
+   const sliced=await inspectSlides(output);
+   return {same:diff(same,one),changes,answer:diff(three,two),removed:diff(four,three),
+     count:sliced.pages.length,title:sliced.pages[0].title,files:Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n))};
+ });
+ assert.deepEqual(result.same,{changed:[],removed:[]});
+ assert.deepEqual(result.changes,{changed:['quiz-1-2'],removed:[]});
+ assert.deepEqual(result.answer,result.changes);
+ assert.deepEqual(result.removed,{changed:[],removed:[3]});
+ assert.equal(result.count,1);assert.match(result.title,/수정한 질문/);assert.deepEqual(result.files,['ppt/slides/slide2.xml']);
+ console.log('Verified full deck, unchanged retry, one-slide revision, notes revision, deletion and physical package extraction.');
+} finally {await browser.close();}
