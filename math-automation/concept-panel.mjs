@@ -17,7 +17,7 @@ export function openConcept(row){
   intro.append(el('p',row.course.instructor+' · '+(row.course.track==='concept'?'개념탄탄':'실력탄탄')+' '+row.lesson.lesson+'강'),title);
   const url=el('input');url.type='url';url.placeholder='https://docs.google.com/presentation/d/…';
   const range=el('input');range.placeholder='예: 1,2 또는 8-15';
-  const load=button('변환하기'),ocr=button('선택한 캡처 문자 읽기'),apply=button('이 PPT에 반영'),close=button('닫기');
+  const load=button('변환하기'),apply=button('이 PPT에 반영'),close=button('닫기');
   const status=el('p'),body=el('div'),feedback=el('p'),backup=el('p');
   status.setAttribute('role','status');feedback.setAttribute('role','status');
   heading.append(intro,close);
@@ -25,7 +25,7 @@ export function openConcept(row){
   const entryActions=el('div');entryActions.className='concept-entry-actions';
   load.type='submit';load.className=apply.className='button primary';entryActions.append(load);
   fields.append(label('Google 슬라이드 URL',url),label('변환할 쪽',range),entryActions);
-  const toolbar=el('div');toolbar.className='concept-actions';toolbar.append(ocr,apply);
+  const toolbar=el('div');toolbar.className='concept-actions';toolbar.append(apply);
   dialog.append(heading,fields,status,body,feedback,backup,toolbar);document.body.append(dialog);
   let deck=null,connection=null,cards=[],busy=false,finished=false;
   const ctx=document.createElement('canvas').getContext('2d');
@@ -33,9 +33,8 @@ export function openConcept(row){
   function refresh(){
     fields.inert=body.inert=busy;close.disabled=busy;
     const enabled=cards.filter(c=>c.selected.checked);
-    toolbar.hidden=ocr.hidden=apply.hidden=!cards.length||finished;
-    ocr.disabled=busy||!enabled.length;
-    apply.disabled=busy||!enabled.length||enabled.some(c=>!c.reviewed.checked||!c.items);
+    toolbar.hidden=!cards.length||finished;
+    apply.disabled=busy||!enabled.length||enabled.some(c=>!c.items);
   }
   function reset(){
     deck=null;cards=[];finished=false;body.replaceChildren();status.textContent=feedback.textContent='';backup.replaceChildren();refresh();
@@ -48,28 +47,35 @@ export function openConcept(row){
     try{await fn();}catch(error){feedback.textContent=error.message;}
     finally{busy=false;refresh();}
   }
-  function addCard(page,number,image,region,selected){
-    const card=el('section'),check=el('input'),review=el('input'),input=el('textarea'),preview=el('div'),error=el('p');
-    card.className='concept-card';check.type=review.type='checkbox';check.checked=selected;input.rows=5;
+  async function addCard(page,number,image,region,onlyImage){
+    const card=el('section'),check=el('input'),preview=el('div');
+    card.className='concept-card';check.type='checkbox';check.checked=onlyImage;
+    card.append(onlyImage?el('h3',number+'쪽'):label(number+'쪽 · 이 캡처 반영',check));
     const im=el('img');im.src=image.image.contentUrl;im.alt=number+'쪽 원본 캡처';im.referrerPolicy='no-referrer';
     const columns=el('div');columns.className='concept-columns';
     const original=el('div');original.append(el('strong','원본 캡처'),im);
     const edited=el('div');preview.className='concept-preview';
-    edited.append(label('변환 문구 · 문단마다 줄바꿈',input),preview,error,label('문구·수식과 배치를 확인했습니다',review));
-    columns.append(original,edited);card.append(label(number+'쪽 · 이 캡처 변환',check),columns);body.append(card);
-    const c={page,number,image,im,region,selected:check,reviewed:review,input,items:null};cards.push(c);
-    function render(){
-      review.checked=false;preview.replaceChildren();c.items=null;error.textContent='';
-      try{
-        c.items=planConcept(input.value,region,pageSize(deck),measure);
-        for(const r of c.items){const line=el('p',r.text);line.className=r.fg==='FFE83D'?'concept-yellow':'concept-white';if(r.bg==='111111'){
-          line.classList.add('example');const marker=r.text.match(/^예(?:시|제)?[:：]?/)[0];
-          line.replaceChildren(el('strong',marker),document.createTextNode(r.text.slice(marker.length)));
-        }preview.append(line);}
-      }catch(e){if(input.value.trim())error.textContent=e.message;}
-      refresh();
+    edited.append(el('strong','빔용 슬라이드 미리보기'),preview);
+    columns.append(original,edited);card.append(columns);body.append(card);
+    const c={page,image,region,selected:check,items:null};cards.push(c);
+    check.onchange=refresh;
+    try{
+      const blob=await sourceBlob(image.image,connection,deck,number,region);
+      const local=URL.createObjectURL(blob);im.onload=im.onerror=()=>URL.revokeObjectURL(local);im.src=local;
+      const text=await recognize(connection,blob);
+      const items=planConcept(text,region,pageSize(deck),measure);
+      for(const item of items){
+        const line=el('p',item.text);line.className=item.fg==='FFE83D'?'concept-yellow':'concept-white';
+        if(item.bg==='111111'){
+          line.classList.add('example');const marker=item.text.match(/^예(?:시|제)?[:：]?/)[0];
+          line.replaceChildren(el('strong',marker),document.createTextNode(item.text.slice(marker.length)));
+        }
+        preview.append(line);
+      }
+      c.items=items;
+    }catch(e){
+      check.checked=false;check.disabled=true;edited.append(el('p','반영 제외 · '+e.message));
     }
-    input.oninput=render;review.onchange=refresh;check.onchange=refresh;
   }
   fields.onsubmit=event=>{event.preventDefault();return act(async()=>{
     reset();const id=deckId(url.value);
@@ -85,27 +91,18 @@ export function openConcept(row){
         return [{image,region}];
       });
       if(!candidates.length)body.append(el('p',n+'쪽 · 단독으로 교체할 수 있는 캡처가 없습니다.'));
-      for(const c of candidates)addCard(page,n,c.image,c.region,candidates.length===1);
+      for(const c of candidates){
+        status.textContent=n+'쪽 캡처를 빔용 슬라이드로 변환하고 있습니다…';
+        await addCard(page,n,c.image,c.region,candidates.length===1);
+      }
     }
-    status.textContent=deck.title+' · 변환할 캡처를 선택하세요. 그림과 수식은 원본과 대조해 주세요.';
+    const ready=cards.filter(c=>c.items).length;
+    status.textContent=deck.title+' · 변환된 캡처 '+ready+'개';
   });
   };
-  ocr.onclick=()=>act(async()=>{
-    const errors=[];
-    for(const c of cards.filter(c=>c.selected.checked&&!c.input.value.trim())){
-      feedback.textContent='캡처에서 문자를 읽고 있습니다…';
-      try{
-        const blob=await sourceBlob(c.image.image,connection,deck,c.number,c.region);
-        const local=URL.createObjectURL(blob);c.im.onload=()=>URL.revokeObjectURL(local);c.im.src=local;
-        c.input.value=await recognize(connection,blob);c.input.oninput();
-      }
-      catch(e){errors.push(e.message);}
-    }
-    feedback.textContent=errors.length?'일부 캡처를 읽지 못했습니다. 직접 입력하거나 선택을 해제해 주세요. '+errors[0]:'원본과 문구를 비교하고 각 캡처의 확인란을 선택해 주세요.';
-  });
   apply.onclick=()=>act(async()=>{
     const chosen=cards.filter(c=>c.selected.checked);
-    if(!chosen.length||chosen.some(c=>!c.reviewed.checked||!c.items))throw Error('선택한 캡처를 확인해 주세요.');
+    if(!chosen.length||chosen.some(c=>!c.items))throw Error('선택한 캡처를 확인해 주세요.');
     const requests=chosen.flatMap(c=>requestsFor(c.page.objectId,c.image.objectId,c.region,c.items));
     await applyConcept(connection,deck,requests,id=>backup.replaceChildren(link('변환 전 백업 열기',id)));
     finished=true;body.replaceChildren();cards=[];feedback.replaceChildren(el('span',chosen.length+'개 캡처를 반영했습니다. '),link('수업용 PPT 열기',deck.presentationId));
