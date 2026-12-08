@@ -18,7 +18,7 @@ const badges = {
   exam: { fill:'141C28', line:'37587A', divider:'53769A', width:2.198, height:.38 },
   closing: { fill:'231B33', line:'60527E', divider:'8874A8', width:2.074, height:.42 },
 };
-function loadPptx() {
+export function loadPptx() {
   if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
   library ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');

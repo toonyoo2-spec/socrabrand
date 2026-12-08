@@ -29,8 +29,18 @@ try{
     const board=page.locator('#progress-tracks');
     await board.getByRole('button',{name:'실력탄탄 2강 열기',exact:true}).waitFor();
     assert.equal(await board.locator('tbody tr').count(),4);
+    const buttons=board.getByRole('button',{name:'개념 변환',exact:true});
+    assert.equal(await buttons.count(),name==='한태인'?4:0);
+    if(name==='한태인'){
+      for(const btn of await buttons.all()){
+        assert.match(await btn.evaluate(b=>b.previousElementSibling.textContent),/숙제 선정/);
+        await btn.click();await page.locator('dialog[open]').getByPlaceholder('예: 1,2 또는 8-15').waitFor();
+        await page.getByRole('button',{name:'닫기',exact:true}).click();
+      }
+    }
     await page.locator('#progress-week').selectOption('2');
     await board.getByRole('button',{name:'개념탄탄 3강 열기'}).waitFor();
+    assert.equal(await buttons.count(),name==='한태인'?2:0);
     await page.locator('#progress-week').selectOption('1');
     await page.locator('#progress-transfer').click();await page.locator('#transfer-dialog[open] #transfer-preview tr').first().waitFor();
     await page.locator('#transfer-cancel').click();

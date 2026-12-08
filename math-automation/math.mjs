@@ -1,3 +1,4 @@
+import {openConcept} from './concept-panel.mjs?v=1';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
@@ -503,6 +504,10 @@ function renderStaffProgress() {
     if(row.course.id!=='rpm-application-han') actions.append(download);
     const homework=element('button','숙제 선정'); homework.type='button'; actions.append(homework);
     homework.onclick=()=>editHomework(row,homework);
+    if(row.course.instructor==='한태인'){
+      const convert=element('button','개념 변환');convert.type='button';
+      convert.onclick=()=>openConcept(row);actions.append(convert);
+    }
     const counts = tr.insertCell();
     counts.className = 'progress-counts';
     counts.append(element('span',lessonProgressLabel(row.lessonProgress)));

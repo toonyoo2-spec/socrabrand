@@ -28,3 +28,4 @@ jobs:
           node math-automation/tests/dashboard.mjs
           node math-automation/tests/ppt-versions.mjs
           node math-automation/tests/slide-delta.mjs
+          node math-automation/tests/concept-conversion.mjs
