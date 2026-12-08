@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {deckId,pageNumbers,planConcept,requestsFor} from '../concept-layout.mjs';
+import {deckId,pageNumbers,planConcept,requestsFor,conceptOnly,beamPages,beamRequests} from '../concept-layout.mjs';
 import {applyConcept} from '../concept-google.mjs';
 assert.deepEqual(pageNumbers('1,2, 2-5, 8~9',12),[1,2,3,4,5,8,9]);
 for(const bad of ['0','1,','3-2','13','x'])assert.throws(()=>pageNumbers(bad,12));
@@ -28,3 +28,17 @@ await assert.rejects(run('r1',403));assert.equal(calls.length,2);
 await run('r1');assert.equal(calls.length,3);
 assert.equal(calls[2].body.writeControl.requiredRevisionId,'r1');
 console.log('Passed page ranges, layout, selected image, backup and concurrent edits.');
+
+const conceptPage={objectId:'lesson_8',pageElements:[
+  {objectId:'template',shape:{text:{textElements:[{textRun:{content:'개념 부분\n'}}]}}},
+  {objectId:'first',image:{}},{objectId:'second',image:{}}
+]};
+assert.equal(conceptOnly(conceptPage),true);
+assert.equal(conceptOnly({...conceptPage,pageElements:[...conceptPage.pageElements,{objectId:'manual',shape:{text:{textElements:[{textRun:{content:'수업 메모'}}]}}}]}),false);
+const content=Array.from({length:20},(_,i)=>'개념 '+i);
+const output=beamPages(content.join('\n'),{w:720,h:405},s=>s.length*15);
+assert.ok(output.length>1);
+assert.deepEqual(output.flat().map(i=>i.text),content);
+const batch=beamRequests(conceptPage,8,{w:720,h:405},output);
+assert.deepEqual(batch.filter(r=>r.deleteObject).map(r=>r.deleteObject.objectId),['template','first','second']);
+assert.equal(batch.find(r=>r.createSlide).createSlide.insertionIndex,8);

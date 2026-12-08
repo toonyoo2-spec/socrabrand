@@ -27,7 +27,7 @@ export async function readDeck(connection,id){
 }
 // Signed Slides image URLs sometimes display in an img but prohibit canvas access.
 async function exportedImage(connection,deck,number,region){
-  const {loadPptx}=await import('./presentation.mjs');
+  const {loadPptx}=await import('./presentation.mjs?concept=2');
   await loadPptx();
   if(!deck.exportZip){
     const type='application/vnd.openxmlformats-officedocument.presentationml.presentation';
@@ -55,8 +55,8 @@ async function exportedImage(connection,deck,number,region){
 }
 export async function sourceBlob(image,connection,deck,number,region){
   let bytes;
-  const url=new URL(image.contentUrl);
-  if(url.protocol==='https:' && /(?:^|\.)googleusercontent\.com$/.test(url.hostname)){
+  const url=URL.canParse(image.contentUrl)?new URL(image.contentUrl):null;
+  if(url?.protocol==='https:' && /(?:^|\.)googleusercontent\.com$/.test(url.hostname)){
     try{const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});if(response.ok)bytes=await response.blob();}catch{}
   }
   bytes??=await exportedImage(connection,deck,number,region);

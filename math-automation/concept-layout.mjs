@@ -36,7 +36,7 @@ export function planConcept(text,region,size,measure){
     const example=/^(?:예(?:시|제)?)(?:\s|[:：])/.test(line);
     const title=i===0 && !example;
     const font=title?22:18;
-    const inner=width-16;
+    const inner=(width-24)/1.13;
     const wrapped=[];let row='';
     for(const word of line.split(/\s+/)){
       if(measure(word,font)>inner)throw Error('긴 수식이나 단어를 검토해 주세요. 원본 영역에 들어가지 않습니다.');
@@ -46,7 +46,7 @@ export function planConcept(text,region,size,measure){
     wrapped.push(row);
     const h=Math.ceil(wrapped.length*font*1.38+10);
     if(y+h>bottom)throw Error('18pt와 강사 공간을 확보하기 어렵습니다. 문단을 정리하거나 이 쪽을 제외해 주세요.');
-    items.push({x:left,y,w:Math.min(width,Math.max(...wrapped.map(s=>measure(s,font)))+16),h,font,
+    items.push({x:left,y,w:Math.min(width,Math.max(...wrapped.map(s=>measure(s,font)))*1.13+24),h,font,
       fg:title||example?'FFE83D':'FFFFFF',bg:example?'111111':'203D32',text:wrapped.join('\n')});
     y+=h+4;
   }
@@ -62,7 +62,7 @@ export function requestsFor(pageId,imageId,region,items){
     {updateShapeProperties:{objectId:id,shapeProperties:{shapeBackgroundFill:{solidFill:{color:color(bg)}},outline:{propertyState:'NOT_RENDERED'},contentAlignment:'MIDDLE'},fields:'shapeBackgroundFill,outline,contentAlignment'}});
     return id;
   };
-  out.push({deleteObject:{objectId:imageId}});
+  if(imageId)out.push({deleteObject:{objectId:imageId}});
   shape(region,'111111');
   for(const r of items){
     const id=shape(r,r.bg);out.push({insertText:{objectId:id,text:r.text,insertionIndex:0}},
@@ -76,4 +76,36 @@ export function requestsFor(pageId,imageId,region,items){
     }
   }
   return out;
+}
+
+export function conceptOnly(page){
+  return page.pageElements?.some(e=>e.image) && page.pageElements.every(e=>e.image ||
+    (e.shape?.text?.textElements||[]).map(t=>t.textRun?.content||'').join('').trim()==='개념 부분');
+}
+
+export function beamPages(text,size,measure){
+  const pad=size.w*.025,region={x:pad,y:size.h*.045,w:size.w*.735,h:size.h*.86};
+  const pages=[];let lines=[];
+  const layout=parts=>planConcept(parts.join('\n'),region,size,measure);
+  for(const line of text.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean)){
+    try{layout([...lines,line]);}
+    catch(error){
+      if(!lines.length)throw error;
+      pages.push(layout(lines));lines=[];
+    }
+    lines.push(line);
+  }
+  pages.push(layout(lines));
+  return pages;
+}
+
+export function beamRequests(page,number,size,pages){
+  const full={x:0,y:0,w:size.w,h:size.h};
+  const requests=page.pageElements.map(e=>({deleteObject:{objectId:e.objectId}}));
+  for(const [i,items] of pages.entries()){
+    const pageId=i?'concept_slide_'+crypto.randomUUID().replaceAll('-',''):page.objectId;
+    if(i)requests.push({createSlide:{objectId:pageId,insertionIndex:number-1+i,slideLayoutReference:{predefinedLayout:'BLANK'}}});
+    requests.push(...requestsFor(pageId,null,full,items));
+  }
+  return requests;
 }

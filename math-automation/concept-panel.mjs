@@ -1,6 +1,6 @@
 import {connectStaffGoogle} from './google-drive.mjs?v=19';
-import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=1';
-import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor} from './concept-layout.mjs?v=2';
+import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=2';
+import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor,conceptOnly,beamPages,beamRequests} from './concept-layout.mjs?v=3';
 
 function el(tag,text){
   const node=document.createElement(tag);if(text)node.textContent=text;return node;
@@ -77,6 +77,32 @@ export function openConcept(row){
       check.checked=false;check.disabled=true;edited.append(el('p','반영 제외 · '+e.message));
     }
   }
+  async function addBeamPage(page,number,images){
+    const card=el('section'),original=el('div'),edited=el('div'),columns=el('div');
+    card.className='concept-card';columns.className='concept-columns';
+    original.append(el('strong','원본 캡처'));edited.append(el('strong','빔용 슬라이드 미리보기'));
+    columns.append(original,edited);card.append(el('h3',number+'쪽'),columns);body.append(card);
+    const c={page,number,selected:{checked:false},items:null};cards.push(c);
+    try{
+      const texts=[];
+      for(const {image,region} of images){
+        const blob=await sourceBlob(image.image,connection,deck,number,region);
+        const im=el('img'),local=URL.createObjectURL(blob);
+        im.alt=number+'쪽 원본 캡처';im.onload=im.onerror=()=>URL.revokeObjectURL(local);im.src=local;original.append(im);
+        const text=await recognize(connection,blob);
+        if(!text.trim())throw Error('캡처에서 읽을 수 있는 문자가 없습니다.');
+        texts.push(text);
+      }
+      const pages=beamPages(texts.join('\n'),pageSize(deck),measure);
+      for(const [i,items] of pages.entries()){
+        if(pages.length>1)edited.append(el('p',(i+1)+' / '+pages.length+'장'));
+        const preview=el('div');preview.className='concept-preview';
+        for(const item of items){const line=el('p',item.text);line.className=item.fg==='FFE83D'?'concept-yellow':'concept-white';preview.append(line);}
+        edited.append(preview);
+      }
+      c.items=pages;c.selected.checked=true;
+    }catch(error){edited.append(el('p','쪽 전체 반영 제외 · '+error.message));}
+  }
   fields.onsubmit=event=>{event.preventDefault();return act(async()=>{
     reset();const id=deckId(url.value);
     pageNumbers(range.value,10000);
@@ -90,6 +116,10 @@ export function openConcept(row){
         if(elements.slice(i+1).some(other=>{const b=bounds(other);return !b||overlap(region,b);}))return [];
         return [{image,region}];
       });
+      if(conceptOnly(page)&&candidates.length===elements.filter(e=>e.image).length){
+        status.textContent=n+'쪽을 빔용 슬라이드로 변환하고 있습니다…';
+        await addBeamPage(page,n,candidates.sort((a,b)=>a.region.y-b.region.y||a.region.x-b.region.x));continue;
+      }
       if(!candidates.length)body.append(el('p',n+'쪽 · 단독으로 교체할 수 있는 캡처가 없습니다.'));
       for(const c of candidates){
         status.textContent=n+'쪽 캡처를 빔용 슬라이드로 변환하고 있습니다…';
@@ -97,15 +127,16 @@ export function openConcept(row){
       }
     }
     const ready=cards.filter(c=>c.items).length;
-    status.textContent=deck.title+' · 변환된 캡처 '+ready+'개';
+    status.textContent=deck.title+' · 반영 가능 '+ready+'건';
   });
   };
   apply.onclick=()=>act(async()=>{
     const chosen=cards.filter(c=>c.selected.checked);
     if(!chosen.length||chosen.some(c=>!c.items))throw Error('선택한 캡처를 확인해 주세요.');
-    const requests=chosen.flatMap(c=>requestsFor(c.page.objectId,c.image.objectId,c.region,c.items));
+    const requests=chosen.slice().reverse().flatMap(c=>c.number?
+      beamRequests(c.page,c.number,pageSize(deck),c.items):requestsFor(c.page.objectId,c.image.objectId,c.region,c.items));
     await applyConcept(connection,deck,requests,id=>backup.replaceChildren(link('변환 전 백업 열기',id)));
-    finished=true;body.replaceChildren();cards=[];feedback.replaceChildren(el('span',chosen.length+'개 캡처를 반영했습니다. '),link('수업용 PPT 열기',deck.presentationId));
+    finished=true;body.replaceChildren();cards=[];feedback.replaceChildren(el('span',chosen.length+'건을 반영했습니다. '),link('수업용 PPT 열기',deck.presentationId));
   });
   refresh();dialog.showModal();url.focus();
 }
