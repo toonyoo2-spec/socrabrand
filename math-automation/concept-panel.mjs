@@ -17,7 +17,7 @@ export function openConcept(row){
   intro.append(el('p',row.course.instructor+' · '+(row.course.track==='concept'?'개념탄탄':'실력탄탄')+' '+row.lesson.lesson+'강'),title);
   const url=el('input');url.type='url';url.placeholder='https://docs.google.com/presentation/d/…';
   const range=el('input');range.placeholder='예: 1,2 또는 8-15';
-  const load=button('선택한 쪽 불러오기'),ocr=button('선택한 캡처 문자 읽기'),apply=button('이 PPT에 반영'),close=button('닫기');
+  const load=button('변환하기'),ocr=button('선택한 캡처 문자 읽기'),apply=button('이 PPT에 반영'),close=button('닫기');
   const status=el('p'),body=el('div'),feedback=el('p'),backup=el('p');
   status.setAttribute('role','status');feedback.setAttribute('role','status');
   heading.append(intro,close);
