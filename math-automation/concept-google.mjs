@@ -13,7 +13,9 @@ async function call(url,connection,init={}){
       await new Promise(resolve=>setTimeout(resolve,Math.min(delay,60)*1000));
       continue;
     }
-    throw Error('Google 요청을 처리하지 못했습니다. '+detail);
+    const failure=Error('Google 요청을 처리하지 못했습니다. '+detail);
+    failure.reason=error.error?.errors?.[0]?.reason;
+    throw failure;
   }
 }
 const json=(method,body)=>({method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -53,13 +55,38 @@ async function exportedImage(connection,deck,number,region){
   if(!target?.startsWith('../media/'))throw Error('캡처 파일을 읽을 수 없습니다.');
   return zip.file('ppt/'+target.slice(3)).async('blob');
 }
+async function isolatedImage(image,connection){
+  const file=await (await call(drive+'?fields=id',connection,json('POST',{
+    name:'수학자동화 · 캡처 변환 임시본',mimeType:'application/vnd.google-apps.presentation'
+  }))).json();
+  try{
+    const pageId='capture_page',imageId='capture_image';
+    await call(slides+file.id+':batchUpdate',connection,json('POST',{requests:[
+      {createSlide:{objectId:pageId,insertionIndex:0,slideLayoutReference:{predefinedLayout:'BLANK'}}},
+      {createImage:{objectId:imageId,url:image.contentUrl,elementProperties:{pageObjectId:pageId}}}
+    ]}));
+    const page=await (await call(slides+file.id+'/pages/'+pageId,connection)).json();
+    const element=page.pageElements?.find(e=>e.objectId===imageId);
+    const {bounds}=await import('./concept-layout.mjs?v=3');
+    const region=element&&bounds(element);
+    if(!region)throw Error('원본 캡처의 크기를 읽지 못했습니다.');
+    return await exportedImage(connection,{presentationId:file.id},1,region);
+  }finally{await call(drive+'/'+file.id,connection,json('PATCH',{trashed:true}));}
+}
 export async function sourceBlob(image,connection,deck,number,region){
   let bytes;
   const url=URL.canParse(image.contentUrl)?new URL(image.contentUrl):null;
   if(url?.protocol==='https:' && /(?:^|\.)googleusercontent\.com$/.test(url.hostname)){
     try{const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});if(response.ok)bytes=await response.blob();}catch{}
   }
-  bytes??=await exportedImage(connection,deck,number,region);
+  if(!bytes&&!deck.exportTooLarge){
+    try{bytes=await exportedImage(connection,deck,number,region);}
+    catch(error){
+      if(error.reason!=='exportSizeLimitExceeded'&&!/too large to be exported/i.test(error.message))throw error;
+      deck.exportTooLarge=true;
+    }
+  }
+  bytes??=await isolatedImage(image,connection);
   const bitmap=await createImageBitmap(bytes);
   try{
     const crop=image.imageProperties?.cropProperties||{};
