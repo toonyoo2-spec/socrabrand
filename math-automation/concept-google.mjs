@@ -20,11 +20,26 @@ async function call(url,connection,init={}){
 }
 const json=(method,body)=>({method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 export async function readDeck(connection,id){
-  const file=await (await call(drive+'/'+id+'?supportsAllDrives=true&fields=id,name,mimeType,capabilities(canEdit,canCopy)',connection)).json();
+  const file=await (await call(drive+'/'+id+'?supportsAllDrives=true&fields=id,name,mimeType,version,parents,capabilities(canEdit,canCopy)',connection)).json();
   if(file.mimeType!=='application/vnd.google-apps.presentation'||!file.capabilities?.canEdit||!file.capabilities?.canCopy)
     throw Error('편집과 백업 복사가 가능한 Google 슬라이드 링크를 입력해 주세요.');
   const deck=await (await call(slides+id,connection)).json();
   if(!deck.revisionId)throw Error('수정 버전을 확인할 수 없습니다.');
+  // Reviewed text is a sibling Drive file, valid only for this exact source revision.
+  if(file.parents?.length){
+    const query="trashed=false and '"+file.parents[0]+"' in parents and name='"+id+".concept-review.json'";
+    const params=new URLSearchParams({q:query,fields:'files(id)',pageSize:'2',supportsAllDrives:'true',includeItemsFromAllDrives:'true'});
+    try{
+      const {files}=await (await call(drive+'?'+params,connection)).json();
+      if(files?.length===1){
+        const review=await (await call(drive+'/'+files[0].id+'?alt=media&supportsAllDrives=true',connection)).json();
+        if(review.presentationId===id && review.version===file.version){
+          const current=await (await call(drive+'/'+id+'?fields=version&supportsAllDrives=true',connection)).json();
+          if(current.version===file.version)deck.reviewedPages=review.pages;
+        }
+      }
+    }catch{/* Optional reviewed text. The image conversion path remains available. */}
+  }
   return deck;
 }
 // Signed Slides image URLs sometimes display in an img but prohibit canvas access.

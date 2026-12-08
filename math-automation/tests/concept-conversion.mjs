@@ -42,3 +42,14 @@ assert.deepEqual(output.flat().map(i=>i.text),content);
 const batch=beamRequests(conceptPage,8,{w:720,h:405},output);
 assert.deepEqual(batch.filter(r=>r.deleteObject).map(r=>r.deleteObject.objectId),['template','first','second']);
 assert.equal(batch.find(r=>r.createSlide).createSlide.insertionIndex,8);
+const {readDeck}=await import('../concept-google.mjs');
+for(const [stored,current,expected] of [['51','51',true],['50','51',false],['51','52',false]]){
+  globalThis.fetch=async url=>{
+    if(url.includes('capabilities'))return Response.json({version:'51',parents:['folder'],mimeType:'application/vnd.google-apps.presentation',capabilities:{canEdit:true,canCopy:true}});
+    if(url.includes('slides.googleapis.com'))return Response.json({revisionId:'snapshot'});
+    if(url.includes('alt=media'))return Response.json({presentationId:'qa',version:stored,pages:{p8:'검수 문구'}});
+    if(url.includes('fields=version'))return Response.json({version:current});
+    return Response.json({files:[{id:'review'}]});
+  };
+  assert.equal(Boolean((await readDeck({headers:{}},'qa')).reviewedPages),expected);
+}

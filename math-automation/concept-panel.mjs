@@ -1,5 +1,5 @@
 import {connectStaffGoogle} from './google-drive.mjs?v=19';
-import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=3';
+import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=4';
 import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor,conceptOnly,beamPages,beamRequests} from './concept-layout.mjs?v=3';
 
 function el(tag,text){
@@ -85,7 +85,15 @@ export function openConcept(row){
     const c={page,number,selected:{checked:false},items:null};cards.push(c);
     try{
       const texts=[];
-      for(const {image,region} of images){
+      const reviewed=deck.reviewedPages?.[page.objectId];
+      if(typeof reviewed==='string'&&reviewed.trim()){
+        texts.push(reviewed);
+        for(const {image} of images){
+          const im=el('img');im.alt=number+'쪽 원본 캡처';im.referrerPolicy='no-referrer';
+          im.onerror=()=>im.replaceWith(link('원본 PPT에서 보기',deck.presentationId));
+          im.src=image.image.contentUrl;original.append(im);
+        }
+      }else for(const {image,region} of images){
         const blob=await sourceBlob(image.image,connection,deck,number,region);
         const im=el('img'),local=URL.createObjectURL(blob);
         im.alt=number+'쪽 원본 캡처';im.onload=im.onerror=()=>URL.revokeObjectURL(local);im.src=local;original.append(im);
