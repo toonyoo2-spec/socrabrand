@@ -483,11 +483,30 @@ button:disabled, select:disabled { opacity: .57; cursor: not-allowed; }
 .slide-migration fieldset label { display:flex; align-items:center; gap:.6rem; padding:.35rem; }
 .slide-migration input[type=checkbox] { width:1rem; height:1rem; flex:none; }
 
-.concept-panel{width:min(66rem,92vw);max-height:86vh;overflow:auto;color:#12382d}
-.concept-fields,.concept-actions{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}
-.concept-fields label:first-child{flex:2 1 20rem}.concept-panel label{display:block}
-.concept-fields input,.concept-card textarea{display:block;width:100%}
-.concept-actions{position:sticky;bottom:0;padding:.7rem 0;background:white}
+.concept-panel {
+  width:min(35rem, calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto;
+  padding:clamp(18px, 3vw, 28px); border:1px solid var(--border); border-radius:14px;
+  background:var(--surface); color:var(--ink, #142e25); box-shadow:0 16px 64px #10231b29;
+}
+.concept-panel:has(.concept-card) { width:min(66rem, calc(100% - 24px)); }
+.concept-panel::backdrop { background:#10231b88; }
+.concept-panel > header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:22px; }
+.concept-panel > header p { margin:0 0 4px; color:var(--muted); font-size:.875rem; }
+.concept-panel h2 { margin:0; }
+.concept-fields { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:end; }
+.concept-fields label { display:grid; gap:8px; }
+.concept-fields label:first-child { grid-column:1 / -1; }
+.concept-panel input:focus-visible,.concept-panel textarea:focus-visible { outline:2px solid #277d62; outline-offset:0; }
+.concept-entry-actions button { justify-content:center; }
+.concept-panel > p:empty { display:none; }
+.concept-panel > p { margin:14px 0 0; }
+.concept-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; position:sticky; bottom:0; padding:12px 0 0; background:white; }
+.concept-card label:has(input[type=checkbox]) { display:flex; gap:8px; align-items:center; }
+.concept-card input[type=checkbox] { flex:none; min-height:0; height:18px; }
+@media(max-width:480px) {
+  .concept-fields { grid-template-columns:minmax(0,1fr); }
+  .concept-entry-actions button { width:100%; }
+}
 .concept-card{margin:1rem 0;padding:1rem;border:1px solid #cdded5;border-radius:.5rem}
 .concept-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .concept-columns img{display:block;max-width:100%;max-height:20rem;object-fit:contain}

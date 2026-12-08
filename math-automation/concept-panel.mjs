@@ -12,22 +12,28 @@ const overlap=(a,b)=>a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
 
 export function openConcept(row){
   const dialog=el('dialog');dialog.className='concept-panel';
-  const title=el('h2',row.course.instructor+' · '+(row.course.track==='concept'?'개념탄탄':'실력탄탄')+' '+row.lesson.lesson+'강 개념 변환');
+  const heading=el('header'),intro=el('div'),title=el('h2','개념 변환');
+  title.id='concept-dialog-title';dialog.setAttribute('aria-labelledby',title.id);
+  intro.append(el('p',row.course.instructor+' · '+(row.course.track==='concept'?'개념탄탄':'실력탄탄')+' '+row.lesson.lesson+'강'),title);
   const url=el('input');url.type='url';url.placeholder='https://docs.google.com/presentation/d/…';
   const range=el('input');range.placeholder='예: 1,2 또는 8-15';
   const load=button('선택한 쪽 불러오기'),ocr=button('선택한 캡처 문자 읽기'),apply=button('이 PPT에 반영'),close=button('닫기');
   const status=el('p'),body=el('div'),feedback=el('p'),backup=el('p');
   status.setAttribute('role','status');feedback.setAttribute('role','status');
-  const fields=el('div');fields.className='concept-fields';fields.append(label('수업용 Google 슬라이드 URL',url),label('변환할 쪽',range),load);
-  const toolbar=el('div');toolbar.className='concept-actions';toolbar.append(ocr,apply,close);
-  dialog.append(title,fields,status,body,feedback,backup,toolbar);document.body.append(dialog);
+  heading.append(intro,close);
+  const fields=el('form');fields.className='concept-fields';
+  const entryActions=el('div');entryActions.className='concept-entry-actions';
+  load.type='submit';load.className=apply.className='button primary';entryActions.append(load);
+  fields.append(label('Google 슬라이드 URL',url),label('변환할 쪽',range),entryActions);
+  const toolbar=el('div');toolbar.className='concept-actions';toolbar.append(ocr,apply);
+  dialog.append(heading,fields,status,body,feedback,backup,toolbar);document.body.append(dialog);
   let deck=null,connection=null,cards=[],busy=false,finished=false;
   const ctx=document.createElement('canvas').getContext('2d');
   const measure=(s,font)=>{ctx.font='bold '+font+'pt "Noto Sans KR",sans-serif';return ctx.measureText(s).width*.75;};
   function refresh(){
     fields.inert=body.inert=busy;close.disabled=busy;
     const enabled=cards.filter(c=>c.selected.checked);
-    ocr.hidden=apply.hidden=!cards.length||finished;
+    toolbar.hidden=ocr.hidden=apply.hidden=!cards.length||finished;
     ocr.disabled=busy||!enabled.length;
     apply.disabled=busy||!enabled.length||enabled.some(c=>!c.reviewed.checked||!c.items);
   }
@@ -65,7 +71,7 @@ export function openConcept(row){
     }
     input.oninput=render;review.onchange=refresh;check.onchange=refresh;
   }
-  load.onclick=()=>act(async()=>{
+  fields.onsubmit=event=>{event.preventDefault();return act(async()=>{
     reset();const id=deckId(url.value);
     pageNumbers(range.value,10000);
     connection=await connectStaffGoogle('https://www.googleapis.com/auth/drive');
@@ -83,6 +89,7 @@ export function openConcept(row){
     }
     status.textContent=deck.title+' · 변환할 캡처를 선택하세요. 그림과 수식은 원본과 대조해 주세요.';
   });
+  };
   ocr.onclick=()=>act(async()=>{
     const errors=[];
     for(const c of cards.filter(c=>c.selected.checked&&!c.input.value.trim())){

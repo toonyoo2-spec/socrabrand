@@ -1,4 +1,4 @@
-import {openConcept} from './concept-panel.mjs?v=2';
+import {openConcept} from './concept-panel.mjs?v=3';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
