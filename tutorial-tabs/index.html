@@ -45,7 +45,9 @@ video { display:block; width:100%; aspect-ratio:16/9; background:#0B0F0D; border
 }
 </style></head><body>
 <div class="app">
-  <header class="top"><img src="img/logo_dark.png" alt="리얼 아카데미"><h1>튜토리얼 영상</h1></header>
+  <header class="top"><img src="img/logo_dark.png" alt="리얼 아카데미"><h1>튜토리얼 영상</h1><a id="instaLink" href="../data.html#insta" hidden style="margin-left:auto;font-size:14px;font-weight:600;color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:6px 14px;white-space:nowrap;opacity:.85">인스타 대시보드 →</a></header>
+  <script>/* 12/9 KWAN: visible_tabs에 'insta'가 있는 계정(RA팀)에만 인스타 대시보드 링크 */
+  try { if ((JSON.parse(localStorage.getItem('socra_visible_tabs') || '[]')).includes('insta')) document.getElementById('instaLink').hidden = false; } catch (e) {}</script>
   <nav class="tabs" id="tabs" role="tablist" aria-label="탭 선택"></nav>
   <section class="stage">
     <div class="player">

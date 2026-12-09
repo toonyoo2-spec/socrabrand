@@ -1105,7 +1105,11 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             document.getElementById("kwanStudioTab").style.display="none"; // 메뉴에서 숨김(2026-11-16 요청)
             document.getElementById('creativeOfficeTab').style.display='none'; // 메뉴에서 숨김(2026-11-16 요청)
             document.getElementById('creativeOfficeChatBar').style.display=creativeOwner?'flex':'none';
-            document.getElementById('dataTab').style.display=creativeOwner?'inline-block':'none'; // 데이터 탭(2026-11-16 KWAN)
+            // 데이터 탭(2026-11-16 KWAN). 12/9 KWAN: visible_tabs에 'insta'가 있는 팀 계정(RA팀)은 인스타 대시보드만 읽기
+            const dataTabEl=document.getElementById('dataTab');
+            dataTabEl.style.display=(creativeOwner||visibleTabs.includes('insta'))?'inline-block':'none';
+            dataTabEl.setAttribute('href', creativeOwner?'data.html':'data.html#insta');
+            if(!creativeOwner) dataTabEl.textContent='인스타 대시보드';
             document.getElementById('agencyPageTab').style.display=creativeOwner?'inline-block':'none'; // 에이전시 회의 페이지(2026-11-16 KWAN)
             const addProjBtn = document.getElementById('btnAddProject');
             const libraryHeaderAdmin = document.getElementById('libraryHeaderAdmin');
@@ -1159,7 +1163,9 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         }
         function defaultTab() {
             // 튜토리얼만 받은 계정(RA팀)은 로그인하면 바로 튜토리얼 페이지로 간다
-            if (visibleTabs.length === 1 && visibleTabs[0] === 'tutorial') { location.replace('tutorial-tabs/'); return 'reference'; }
+            // 12/9: 'insta'(인스타 대시보드 읽기)는 덧붙는 권한이라 튜토리얼 전용 판단에서 뺀다
+            const coreTabs = visibleTabs.filter(t => t !== 'insta');
+            if (coreTabs.length === 1 && coreTabs[0] === 'tutorial') { location.replace('tutorial-tabs/'); return 'reference'; }
             if (currentUserId === 'aab8ee09-2e09-4bb2-811d-1cec20bb2368') return 'reference';
             if (visibleTabs.includes('archive')) return 'archive';
             if (visibleTabs.includes('library')) return 'library';

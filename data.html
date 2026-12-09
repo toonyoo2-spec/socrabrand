@@ -598,7 +598,11 @@ const ICON = {
   comp: '<path d="M4 19V9l5-4 5 4v10M14 19v-6l3-2.5 3 2.5v6M2 19h20"/>',
   learn: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'
 };
-const NAV = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
+const NAV_ALL = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
+// 12/9 KWAN: 소유자가 아닌 열람 계정(RA팀)은 RLS로 읽을 수 있는 인스타 대시보드·성공 공식만 보여 준다
+const OWNER = (await qSafe("agency_owners?select=user_id&limit=1")).length > 0;
+const VIEW_ONLY = ["insta", "bench"];
+const NAV = OWNER ? NAV_ALL : NAV_ALL.map(([g, items]) => [g, items.filter(([k]) => VIEW_ONLY.includes(k))]).filter(([, items]) => items.length);
 const SUB = { brief: "주간 미팅용 요약. 바꾸는 것, 반응별 글, 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
 app.classList.add("shellmode");
 app.innerHTML = `
@@ -631,7 +635,8 @@ app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   window.scrollTo({ top: 0 });
 });
 // 늘 '한눈에'로 연다. 다른 탭은 주소 뒤 #insta 처럼 붙이면 바로 열린다
-{ const t = location.hash.slice(1); if (t) app.querySelector(`nav.tabs button[data-p="${CSS.escape(t)}"]`)?.click(); }
+{ const t = location.hash.slice(1) || (OWNER ? "" : "insta"); if (t) (app.querySelector(`nav.tabs button[data-p="${CSS.escape(t)}"]`) || (!OWNER && app.querySelector('nav.tabs button[data-p="insta"]')))?.click(); }
+if (!OWNER) app.querySelector(".sidefoot a[href='agency.html']")?.remove();
 
 /* 브랜드 검색 */
 {
