@@ -28,6 +28,16 @@ try{
    ];
    const rejects=fn=>{try{fn();return false;}catch{return true;}};
    const xml=async(z,path)=>new DOMParser().parseFromString(await z.file(path).async('string'),'application/xml');
+   const hw = {book:'개념원리',label:'23p 7번',slot:1};
+   const homeworkDeck = q => buildPresentation({title:'숙제',picks:[],quizzes:[],appendix:[],homework:[q]});
+   let missing = '';
+   try { await homeworkDeck(hw); } catch (error) { missing = error.message; }
+   if (!missing.includes(hw.label) || !missing.includes('전사')) throw Error('숙제 원문 누락 안내 실패');
+   const hwBlob = await homeworkDeck({...hw,gothic_content:{stem:'소인수의 합은?',choices:['24','50','84','117','270'],figures:[],tables:[]}});
+   const hwZip = await window.JSZip.loadAsync(await hwBlob.arrayBuffer());
+   const hwSlide = await xml(hwZip,'ppt/slides/slide1.xml');
+   const hwText = [...hwSlide.getElementsByTagNameNS('*','t')].map(t => t.textContent).join('');
+   if (!['소인수의 합은?','24','50','84','117','270'].every(t => hwText.includes(t)) || hwSlide.getElementsByTagNameNS('*','pic').length) throw Error('숙제 지문·보기 텍스트 출력 실패');
    const doc=await buildPresentation({title:'검증',picks:[],quizzes,appendix:[],conceptFive:true});
    const zip=await window.JSZip.loadAsync(await doc.arrayBuffer());
    const slides=[];

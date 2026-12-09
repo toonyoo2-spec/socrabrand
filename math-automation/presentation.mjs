@@ -358,6 +358,11 @@ async function assertSlidesFonts(bytes) {
 export async function buildPresentation({
   title, intro, templateBytes, topic, nextTopic, onSlideOrder, onPageKeys, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
 }, loadImage) {
+  const missingHomework = homework.filter(q => !q.gothic_content?.stem?.trim());
+  if (missingHomework.length) {
+    const labels = missingHomework.map(q => bookSource(q, false)).join(', ');
+    throw Error('숙제 문항의 텍스트 전사가 필요합니다. ' + labels + ' · LX팀에서 해당 문항의 전사를 확인한 뒤 다시 반영해 주세요.');
+  }
   await loadLessonFonts();
   const Pptx = await loadPptx();
   const deck = new Pptx();
@@ -384,7 +389,11 @@ export async function buildPresentation({
     else await placeQuiz(slide,{kind:'choice',...quiz},conceptFive);
     if (q && quiz?.book_quiz) slide.addNotes('퀴즈 '+number+'번 · 정답 '+quiz.answer);
   }
-  for(const q of homework){const slide=await frame(deck,'숙제 풀이',bookSource(q,false),'lesson',q.book); await addBookProblem(slide,q,loadImage);}
+  for (const q of homework) {
+    const source = [bookSource(q, false), q.gothic_content.tag].filter(Boolean).join(' · ');
+    const slide = await frame(deck, '숙제 풀이', source, 'lesson', q.book);
+    await addGothicQuestion(slide, q, loadImage);
+  }
   const generated=await deck.write({outputType:'arraybuffer',compression:true});
   await assertSlidesFonts(generated);
   if(templateBytes) return fillTemplate(templateBytes,generated,picks,orderedQuizItems(quizzes,appendix),topic,nextTopic,title,onSlideOrder,homework,conceptFive);
