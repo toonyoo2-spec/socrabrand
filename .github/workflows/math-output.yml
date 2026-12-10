@@ -25,6 +25,7 @@ jobs:
           trap 'kill $!' EXIT
           curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:8879/math-automation/tests/fixture.html >/dev/null
           node math-automation/tests/output.mjs
+          node math-automation/tests/homework-text.mjs
           node math-automation/tests/dashboard.mjs
           node math-automation/tests/ppt-versions.mjs
           node math-automation/tests/slide-delta.mjs

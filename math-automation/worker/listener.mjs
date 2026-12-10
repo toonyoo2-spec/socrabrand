@@ -1,0 +1,119 @@
+import {readFile,writeFile,mkdir,access} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawn,execFile} from 'node:child_process';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const {key,channel,url,anon,evidence}=JSON.parse(await readFile(path.join(dir,'connection.json'),'utf8'));
+const python='/Users/kwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3';
+const log=message=>console.log(new Date().toISOString(),message);
+async function rpc(action,id=null,status=null,detail=null){
+ const res=await fetch(url+'/rest/v1/rpc/math_review_worker',{method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},body:JSON.stringify({p_key:key,p_action:action,p_id:id,p_status:status,p_detail:detail}),signal:AbortSignal.timeout(20000)});
+ if(!res.ok)throw Error('Review API '+res.status);
+ return res.json();
+}
+// Keep the dedicated credential in this login session only. Never persist it in a job or environment.
+let sessionKey;
+async function getSessionKey(){
+ if(!sessionKey)sessionKey=new Promise(resolve=>execFile('/usr/bin/security',
+  ['find-generic-password','-a','math-review','-s','SocraMathReview-OpenAI','-w'],
+  {timeout:15000,maxBuffer:4096},(err,out)=>resolve(err?'':out.trim())));
+ const key=await sessionKey;if(!key)sessionKey=null;return key;
+}
+void getSessionKey();
+async function run(job){
+ if(!/^[a-f\d-]{36}$/.test(job.id))throw Error('Invalid job identifier');
+ const cwd=path.join(evidence,job.id);
+ await mkdir(cwd,{recursive:true});
+ const file=path.join(cwd,'result.json');
+ let result;
+ try{result=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
+ if(!result || !job.review_requested_at || result.review_requested_at!==job.review_requested_at){
+  await writeFile(path.join(cwd,'submission.json'),JSON.stringify(job),{mode:0o600});
+  for(const delay of [0,15000,60000]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   const key=await getSessionKey();
+   if(!key){
+    result={status:'attention',retryable:true,summary:'검수 Mac의 로그인 키체인 접근이 차단됐습니다. Mac 로그인 상태를 확인한 뒤 재검수해 주세요.'};
+    continue;
+   }
+   const code=await new Promise((resolve,reject)=>{
+    const proc=spawn(python,[path.join(dir,'review.py'),'--worker-key'],{cwd,stdio:['pipe','inherit','inherit']});
+    proc.stdin.on('error',()=>{});proc.stdin.end(key+'\n');
+    proc.on('error',reject);proc.on('close',resolve);
+   });
+   result=code===0?JSON.parse(await readFile(file,'utf8')):{status:'attention',summary:'검수 프로세스가 종료됐습니다. 재검수해 주세요.'};
+   if(/HTTP 401/.test(result.summary))sessionKey=null;
+   if(!result.retryable)break;
+  }
+  result.review_requested_at=job.review_requested_at;
+  await writeFile(file,JSON.stringify(result));
+ }
+ if(!['passed','attention'].includes(result.status))throw Error('Invalid verdict');
+ const response=await fetch(url+'/rest/v1/rpc/math_finish_output_review',{
+  method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},
+  body:JSON.stringify({p_key:key,p_id:job.id,p_status:result.status,p_detail:result.summary,p_fixes:result.approved_crops??{}}),
+  signal:AbortSignal.timeout(20000),
+ });
+ if(!response.ok || await response.json()!==true) throw Error('Could not save review result ('+response.status+')');
+ log('Review finished '+job.id+' '+result.status);
+}
+let homeworkTimer;
+async function homeworkRpc(args) {
+ const res=await fetch(url+'/rest/v1/rpc/math_homework_text_worker',{method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},body:JSON.stringify({p_key:key,...args}),signal:AbortSignal.timeout(20000)});
+ if(!res.ok)throw Error('Homework API '+res.status);
+ return res.json();
+}
+async function processHomework(){
+ const job=await homeworkRpc({p_action:'next'});
+ if(!job.question){
+  clearTimeout(homeworkTimer);
+  if(job.wait)homeworkTimer=setTimeout(drain,1000*job.wait);
+  return false;
+ }
+ const q=job.question;
+ let result={retry:true,detail:'교재 전사 서비스를 다시 연결합니다.'};
+ const modelKey=await getSessionKey();
+ if(modelKey){
+  result=await new Promise((resolve,reject)=>{
+   const proc=spawn(python,[path.join(dir,'homework.py'),'--worker-key'],{stdio:['pipe','pipe','inherit'],timeout:900000});
+   let out='';proc.stdout.on('data',chunk=>out+=chunk);proc.stdin.on('error',()=>{});
+   proc.stdin.end(JSON.stringify(q)+'\n'+modelKey+'\n');proc.on('error',reject);
+   proc.on('close',code=>{try{resolve(code===0 ? JSON.parse(out) : result);}catch(e){reject(e);}});
+  });
+ }
+ const saved=await homeworkRpc({p_action:result.content?'save':'error',p_claim:job.claim,p_id:q.question_id,p_content:result.content??null,p_detail:result.detail??null,p_retry:!!result.retry});
+ log('Homework '+q.question_id+' '+(saved ? result.content?'ready':'review needed' : 'selection changed'));
+ return true;
+}
+let busy=false,again=false,retryTimer;
+async function drain(){
+ again=true;if(busy)return;busy=true;
+ try{
+  while(again){again=false;let job;while((job=await rpc('next'))){log('Processing '+job.id);await run(job);}if(await processHomework())again=true;}
+ }catch(e){log('Queue recovery: '+e.message);clearTimeout(retryTimer);retryTimer=setTimeout(drain,30000);}
+ finally{busy=false;}
+}
+let reconnectDelay=1500;
+function connect(){
+ const ws=new WebSocket(url.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(anon)+'&vsn=1.0.0');
+ const topic='realtime:'+channel;
+ let ref=1,lastReply=Date.now(),joined=false;
+ const send=(t,event,payload)=>ws.send(JSON.stringify({topic:t,event,payload,ref:String(ref++)}));
+ const timer=setInterval(()=>{
+  if(Date.now()-lastReply>65000){ws.close();return;}
+  if(ws.readyState===1)send('phoenix','heartbeat',{});
+ },22000);
+ ws.onopen=()=>send(topic,'phx_join',{config:{broadcast:{self:false},presence:{enabled:false},postgres_changes:[],private:false}});
+ ws.onmessage=event=>{
+  let m;try{m=JSON.parse(event.data);}catch{return;}
+  if(m.event==='phx_reply'&&m.payload?.status==='ok'){
+   lastReply=Date.now();
+   if(m.topic===topic&&!joined){joined=true;reconnectDelay=1500;log('Listening for teacher submissions');void drain();}
+  }else if(m.topic===topic&&m.event==='broadcast'&&m.payload?.event==='submitted'){log('Submission signal received');void drain();}
+  else if(m.event==='phx_error'||m.event==='phx_close'||(m.event==='phx_reply'&&m.payload?.status==='error'))ws.close();
+ };
+ ws.onerror=()=>ws.close();
+ ws.onclose=()=>{clearInterval(timer);setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2);};
+}
+await access(path.join(dir,'render.mjs'));
+connect();

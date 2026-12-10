@@ -1,3 +1,4 @@
+import {waitForHomeworkText} from './homework-text.mjs';
 import {openConcept} from './concept-panel.mjs?v=8';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
@@ -1703,6 +1704,16 @@ function stageImage(pick,lesson,withAsset) {
   return {...withAsset(pick),stage_mode:mode,stageLabel:stageTitle(mode),quizOne:quizModes[mode].number==='①'};
 }
 
+function preparedHomework(row,progress) {
+  const query=ids=>({course_id:'eq.'+row.course.id,question_id:'in.('+ids.join(',')+')'});
+  return waitForHomeworkText({
+    readPicks:()=>homeworkRows(row),
+    readQuestions:ids=>table('math_question_index',{...query(ids),select:'question_id,book,label,gothic_content'}),
+    readJobs:ids=>table('math_homework_transcriptions',{...query(ids),select:'question_id,state,detail'}),
+    progress
+  });
+}
+
 async function slideBlob(row, submission, selectedHomework,onPageKeys) {
   const {course,lesson} = row;
   const appendix = submission.stage_questions ?? [];
@@ -1772,9 +1783,9 @@ function downloadFile(blob,filename) {
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
-async function lessonPackage(row,submission,floor=0) {
+async function lessonPackage(row,submission,floor=0,homework) {
   let keys;
-  const full=await slideBlob(row,submission,undefined,value=>{keys=value;});
+  const full=await slideBlob(row,submission,homework,value=>{keys=value;});
   const deck=await inspectSlides(full,keys);
   const args={p_submission:submission.id,p_manifest:deck.manifest,p_floor:floor};
   let plan=await rpc('math_slide_package',args);
@@ -1800,7 +1811,8 @@ async function downloadLessonPpt() {
   try {
     const [saved]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+id,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
     if (!saved) throw Error('제출본을 찾지 못했습니다.');
-    const pack=await lessonPackage(row,saved);
+    const homework=await preparedHomework(row,message=>{notice.textContent=message;});
+    const pack=await lessonPackage(row,saved,0,homework);
     const name=deckTitle(row)+'_v'+pack.version+'.pptx';
     downloadFile(pack.blob,name);
     await pack.deliver();
@@ -1843,10 +1855,12 @@ function deckTitle({course,lesson}) {
   const number = String(lesson.lesson).padStart(2, '0');
   return '[RA 수학] 중1-1 '+track+'_'+number+'강 ('+course.instructor+')';
 }
-async function transferOne(task,connection,sheet,folder,folderUrl) {
+async function transferOne(task,connection,sheet,folder,folderUrl,progress) {
   const {row,channel}=task, sid=row.submission.id, claim=crypto.randomUUID();
   const args={p_course:row.course.id,p_lesson:row.lesson.lesson,p_channel:channel,p_submission:sid,p_claim:claim};
   const check=async()=>{const result=await rpc(channel==='slides'?'math_claim_transfer_v2':'math_claim_transfer',{...args,p_planned:true});if(result!=='ready') throw Error(actionMessages[result] || '반영 권한을 확인해 주세요.');};
+  const homework=channel==='slides' ? await preparedHomework(row,progress) : undefined;
+  progress?.('');
   await check();
   try {
     const [submission]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+sid,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
@@ -1863,7 +1877,7 @@ async function transferOne(task,connection,sheet,folder,folderUrl) {
     } else {
       const title=deckTitle(row);
       const floor=await highestDriveVersion(connection,folder,title);
-      const pack=await lessonPackage(row,submission,floor);
+      const pack=await lessonPackage(row,submission,floor,homework);
       url=await saveSlidesToStaffDrive(connection,pack.blob,title,sid,folder,check,row.course.id,pack.version,pack.summary);
       await pack.deliver();
       task.slideSummary='_v'+pack.version+' · '+pack.summary;
@@ -1909,7 +1923,8 @@ async function runTransfers() {
           if (!folders.has(dest.url)) folders.set(dest.url,openDestinationFolder(connection,dest));
           folder=await folders.get(dest.url);
         }
-        const url=await transferOne(task,connection,sheet,folder,dest?.url);
+        const note=document.createTextNode('');item.append(note);
+        const url=await transferOne(task,connection,sheet,folder,dest?.url,message=>{note.textContent=message;});
         const link=element('a',task.slideSummary || '완료 · 열기');link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);
         if (task.channel==='slides') {
           const folderLink=element('a','저장 폴더');
@@ -1917,7 +1932,7 @@ async function runTransfers() {
           item.append(' · ',folderLink);
         }
         if (task.channel==='slides' && task.row.course.id===state.courseId && task.row.lesson.lesson===currentLesson()?.lesson) resultLink(url);
-      } catch(error) {item.append(error.message);}
+      } catch(error) {if(item.lastChild?.nodeType===Node.TEXT_NODE && item.childNodes.length>1)item.lastChild.remove();item.append(error.message);}
     }
   } catch(error) {status.append(element('p',error.message));}
   finally {
@@ -2382,7 +2397,7 @@ async function editHomework(row,button) {
   try {
     const [catalog,saved]=await Promise.all([loadCatalog(row.course.id),homeworkRows(row)]);
     const dialog=element('dialog'),title=element('h3',row.course.instructor+' '+className(row.course)+' '+row.lesson.lesson+'강 숙제 선정');
-    const status=element('p','오답이 많았던 교재 문항을 선택하면 저장됩니다. PPT가 이미 있으면 슬라이드를 다시 반영해 주세요.');
+    const status=element('p','숙제를 선택하면 저장되며, 처음 쓰는 문항은 원문을 자동으로 준비합니다.');
     const close=element('button','닫기');close.type='button';close.onclick=()=>dialog.close();
     dialog.append(title,status);
     const rows=catalog.filter(q=>(!q.bundle_root_id || q.bundle_root_id===q.question_id) && q.use_kind!=='reference');
