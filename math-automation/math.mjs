@@ -1,3 +1,4 @@
+import {bookQuestions,waitForLessonText} from './lesson-text.mjs?v=1';
 import {waitForHomeworkText} from './homework-text.mjs';
 import {openConcept} from './concept-panel.mjs?v=8';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
@@ -5,7 +6,7 @@ import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
-import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=39';
+import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=40';
 import {mathFragment} from './authored-math.mjs?v=1';
 import { numericTimes } from './math-notation.mjs?v=1';
 import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=19';
@@ -258,7 +259,7 @@ const submissionClock = new Intl.DateTimeFormat('ko-KR', {
 
 function reviewLabel(submission) {
   const review=submission?.math_submission_reviews;
-  return {queued:'고딕 변환 대기',running:'고딕 변환 중',passed:'',attention:''}[review?.status] ?? '';
+  return {queued:'고딕 변환 대기',running:'고딕 변환 중',passed:'',attention:'교재 문항 변환 확인 필요'}[review?.status] ?? '';
 }
 
 function renderTeacherStatus(cell, submission, started) {
@@ -1704,6 +1705,20 @@ function stageImage(pick,lesson,withAsset) {
   return {...withAsset(pick),stage_mode:mode,stageLabel:stageTitle(mode),quizOne:quizModes[mode].number==='①'};
 }
 
+async function preparedLesson(row,id,progress) {
+  const filter={course_id:'eq.'+row.course.id};
+  const [saved]=await table('math_submissions',{...filter,id:'eq.'+id,select:'selections,stage_questions'});
+  if (!saved) throw Error('제출본을 찾지 못했습니다.');
+  await waitForLessonText({
+    questions:bookQuestions(saved.selections,saved.stage_questions??[],row.course.id==='rpm-application-han'),
+    readQuestions:ids=>table('math_question_index',{...filter,question_id:'in.('+ids.join(',')+')',select:'question_id,book,label,gothic_content'}),
+    readReview:async()=> (await table('math_submissions',{...filter,id:'eq.'+id,select:'math_submission_reviews(status,detail)'}))[0]?.math_submission_reviews,
+    requestReview:()=>rpc('math_request_gothic_review',{p_id:id}),
+    progress
+  });
+  return preparedHomework(row,progress);
+}
+
 function preparedHomework(row,progress) {
   const query=ids=>({course_id:'eq.'+row.course.id,question_id:'in.('+ids.join(',')+')'});
   return waitForHomeworkText({
@@ -1811,7 +1826,7 @@ async function downloadLessonPpt() {
   try {
     const [saved]=await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+id,select:'id,selections,quizzes,stage_questions,selected_quiz_mode,math_submission_reviews(status,crop_fixes,updated_at)'});
     if (!saved) throw Error('제출본을 찾지 못했습니다.');
-    const homework=await preparedHomework(row,message=>{notice.textContent=message;});
+    const homework=await preparedLesson(row,id,message=>{notice.textContent=message;});
     const pack=await lessonPackage(row,saved,0,homework);
     const name=deckTitle(row)+'_v'+pack.version+'.pptx';
     downloadFile(pack.blob,name);
@@ -1859,7 +1874,7 @@ async function transferOne(task,connection,sheet,folder,folderUrl,progress) {
   const {row,channel}=task, sid=row.submission.id, claim=crypto.randomUUID();
   const args={p_course:row.course.id,p_lesson:row.lesson.lesson,p_channel:channel,p_submission:sid,p_claim:claim};
   const check=async()=>{const result=await rpc(channel==='slides'?'math_claim_transfer_v2':'math_claim_transfer',{...args,p_planned:true});if(result!=='ready') throw Error(actionMessages[result] || '반영 권한을 확인해 주세요.');};
-  const homework=channel==='slides' ? await preparedHomework(row,progress) : undefined;
+  const homework=channel==='slides' ? await preparedLesson(row,sid,progress) : undefined;
   progress?.('');
   await check();
   try {

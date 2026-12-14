@@ -37,11 +37,11 @@ async function run(job){
     continue;
    }
    const code=await new Promise((resolve,reject)=>{
-    const proc=spawn(python,[path.join(dir,'review.py'),'--worker-key'],{cwd,stdio:['pipe','inherit','inherit']});
+    const proc=spawn(python,[path.join(dir,'homework.py'),'--lesson','--worker-key'],{cwd,stdio:['pipe','inherit','inherit']});
     proc.stdin.on('error',()=>{});proc.stdin.end(key+'\n');
     proc.on('error',reject);proc.on('close',resolve);
    });
-   result=code===0?JSON.parse(await readFile(file,'utf8')):{status:'attention',summary:'검수 프로세스가 종료됐습니다. 재검수해 주세요.'};
+   result=code===0?JSON.parse(await readFile(file,'utf8')):{status:'attention',retryable:true,summary:'검수 프로세스가 종료됐습니다. 재검수해 주세요.'};
    if(/HTTP 401/.test(result.summary))sessionKey=null;
    if(!result.retryable)break;
   }
@@ -115,5 +115,5 @@ function connect(){
  ws.onerror=()=>ws.close();
  ws.onclose=()=>{clearInterval(timer);setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2);};
 }
-await access(path.join(dir,'render.mjs'));
+await access(path.join(dir,'homework.py'));
 connect();

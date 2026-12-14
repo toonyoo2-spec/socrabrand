@@ -33,6 +33,22 @@ try{
    let missing = '';
    try { await homeworkDeck(hw); } catch (error) { missing = error.message; }
    if (!missing.includes(hw.label) || !missing.includes('전사')) throw Error('숙제 원문 누락 안내 실패');
+   const sample={book:'개념원리',section:'이런 문제가 시험에 나온다',label:'80p 9번',slot:1};
+   for(const deck of [{picks:[sample]},{appendix:[sample]},{appendix:[{...sample,quiz_override:{book_quiz:{}}}]}]){
+     let caught=false;
+     try{await buildPresentation({title:'누락',picks:[],quizzes:[],appendix:[],...deck},()=>{throw Error('캡처 대체 금지');});}
+     catch(error){caught=error.message.includes(sample.label)&&error.message.includes('전사');}
+     if(!caught)throw Error('교재 문항 누락 차단 실패');
+   }
+   const triangle = {...sample,gothic_content:{stem:'오른쪽 그림에서 삼각형의 한 변에 놓인 네 수의 합이 모두 같을 때',body:'[[그림1]]',figures:[[.25,.29,.8,.8]],choices:[],tables:[]}};
+   const lesson=await buildPresentation({title:'수업',picks:[triangle],quizzes:[],appendix:[]},()=>blob);
+   const lzip=await window.JSZip.loadAsync(await lesson.arrayBuffer());
+   const ls=await xml(lzip,'ppt/slides/slide1.xml');
+   if(!ls.documentElement.textContent.includes('삼각형')||ls.getElementsByTagNameNS('*','pic').length!==1)throw Error('지문 텍스트와 도형 분리 실패');
+   const diagram=ls.getElementsByTagNameNS('*','pic')[0];
+   const left=Number(diagram.getElementsByTagNameNS('*','off')[0].getAttribute('x'))/914400;
+   const width=Number(diagram.getElementsByTagNameNS('*','xfrm')[0].getElementsByTagNameNS('*','ext')[0].getAttribute('cx'))/914400;
+   if(left<8 || width<3 || left+width>15.2)throw Error('지문과 그림 배치 또는 강사 영역 침범 '+left+' '+width);
    const hwBlob = await homeworkDeck({...hw,gothic_content:{stem:'소인수의 합은?',choices:['24','50','84','117','270'],figures:[],tables:[]}});
    const hwZip = await window.JSZip.loadAsync(await hwBlob.arrayBuffer());
    const hwSlide = await xml(hwZip,'ppt/slides/slide1.xml');

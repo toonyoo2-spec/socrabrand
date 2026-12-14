@@ -161,12 +161,32 @@ async function addContent(root,g,quiz,loadImage,q){
     }
   }
   try{
-    const stem=node('div','line-height:1.38;margin-bottom:.36em');await rich(stem,g.stem);root.append(stem);
+    // A single diagram referenced on the right should not shrink to an inline glyph.
+    const beside=/오른쪽\s*(그림|전개도)/.test(g.stem) && g.figures?.length===1 &&
+      (/^\s*\[\[그림1\]\]\s*$/.test(g.body||'') || (!g.body && /\[\[그림1\]\]\s*$/.test(g.stem)));
+    const stem=node('div','line-height:1.38;margin-bottom:.36em');
+    await rich(stem,beside ? g.stem.replace(/\[\[그림1\]\]\s*$/,'').trim() : g.stem);
+    if(beside){
+      const row=node('div','display:grid;grid-template-columns:minmax(0,1fr) 36%;column-gap:3%;align-items:start;margin-bottom:.4em');
+      const diagram=node('div','min-width:0');
+      await rich(diagram,'[[그림1]]');
+      const img=diagram.querySelector('img');
+      img.style.cssText='display:block;width:100%;max-width:'+(10*img.naturalWidth/img.naturalHeight)+'em;height:auto;margin:auto';
+      row.append(stem,diagram);root.append(row);
+    }else root.append(stem);
     const trailing=stem.lastElementChild;
     if(trailing?.tagName==='IMG' && stem.querySelectorAll('img').length===1){
       trailing.style.cssText='display:block;width:auto;height:auto;max-width:70%;max-height:7em;object-fit:contain;margin:.35em 0 0';
     }
-    if(g.body){const body=node('div','font-size:.84em;line-height:1.38;margin-bottom:.3em');await layoutBody(body,g.body);root.append(body);}
+    if(g.body && !beside){
+      const body=node('div','font-size:.84em;line-height:1.38;margin-bottom:.3em');
+      await layoutBody(body,g.body);
+      if(/^\s*\[\[그림1\]\]\s*$/.test(g.body)){
+        const img=body.querySelector('img');
+        img.style.cssText='display:block;width:72%;max-width:'+(9*img.naturalWidth/img.naturalHeight)+'em;height:auto;margin:.3em 0';
+      }
+      root.append(body);
+    }
     const choices=displayedChoices(g,quiz);
     if(choices.length){
       const grid=node('div','display:grid;gap:.14em .64em;font-size:.86em;line-height:1.35;grid-template-columns:repeat('+ (choices.some(c=>c.length>30 || /[가-힣].*[.!?]\s*$/.test(c))?1:2)+', minmax(0,1fr))');
