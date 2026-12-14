@@ -69,6 +69,12 @@ button, input, select, textarea { font-family: inherit; }
 .login-input:focus { border-color: var(--text-primary); }
 .btn-login { background: var(--accent); color: var(--accent-contrast); border: none; padding: 0.9rem; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; font-size: 0.95rem; margin-top: 0.8rem; transition: opacity .2s; }
 .btn-login:hover { opacity: .88; }
+#loginScreen{overflow-y:auto}
+#loginScreen .login-box{margin-block:auto;padding-block:1.45rem}
+#loginScreen .public-trial{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.95rem 0 .18rem;border-top:1px solid var(--border-color);color:var(--text-primary);font-size:.92rem;font-weight:680;line-height:1.45;min-height:48px;text-decoration:none}
+#loginScreen .public-trial span{font-size:.8rem;color:var(--text-secondary);font-weight:520;white-space:nowrap}
+#loginScreen .public-trial:hover,#loginScreen .public-trial:focus-visible{color:var(--accent)}
+
 
 /* --- 레이아웃 공통 --- */
 .grid-layout-align { max-width: var(--container-max-width); margin-left: auto; margin-right: auto; padding-left: 1.2rem; padding-right: 1.2rem; }
@@ -407,6 +413,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 <input type="password" id="inputLoginPw" class="login-input" placeholder="비밀번호를 입력하세요" onkeypress="if(event.key==='Enter') submitLogin()">
             </div>
             <button class="btn-login" onclick="submitLogin()">로그인</button>
+            <a class="public-trial" href="/trial-report/">무료체험 리포트 시안<span>로그인 없이 보기 ↗</span></a>
         </div>
     </div>
     <!-- 2. 메인 앱 컨테이너 -->
@@ -429,6 +436,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 <a href="#automation" class="main-menu-tab" id="automationTab">자동화</a>
                 <a href="#reference" class="main-menu-tab" id="referenceTab">참고자료</a>
                 <a href="gv-report/" class="main-menu-tab" id="gvReportTab" style="display:none">GV 리포트</a>
+                <a href="/trial-report/" class="main-menu-tab" id="trialReportTab">체험 리포트</a>
                 <a href="tutorial-tabs/" class="main-menu-tab" id="tutorialTab" style="display:none">튜토리얼</a>
                 <div class="lx-menu-group">
                         <a href="#lecture" class="main-menu-tab" id="lectureTab" aria-expanded="false" aria-controls="lxSubmenu">LX팀 <span class="lx-chevron" aria-hidden="true">⌄</span></a>
