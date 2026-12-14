@@ -1,7 +1,7 @@
 import {bookQuestions,waitForLessonText} from './lesson-text.mjs?v=1';
 import {waitForHomeworkText} from './homework-text.mjs';
 import {openConcept} from './concept-panel.mjs?v=8';
-import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=1';
+import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=2';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';

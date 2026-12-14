@@ -10,6 +10,21 @@ async function xml(zip,path) {
   if (elements(doc,'parsererror').length) throw Error('PPT 구성 정보를 읽을 수 없습니다.');
   return doc;
 }
+// Chromium's Rust XML parser sorts namespace declarations. Keep the approved
+// Office template order used by existing version hashes. Never change the file.
+const templatePrefixes='a r mc mv p c dgm o v pvml com p14 p15 ahyp'.split(' ');
+export function fingerprintXML(doc) {
+  // This is a disposable parse for hashing only, not the ZIP's source data.
+  const root=doc.documentElement;
+  const attrs=Array.from(root.attributes);
+  const ns=new Map(attrs.filter(a=>a.prefix==='xmlns').map(a=>[a.localName,a]));
+  if(ns.size===templatePrefixes.length && templatePrefixes.every(p=>ns.has(p))){
+    for(const attr of attrs)root.removeAttributeNode(attr);
+    for(const prefix of templatePrefixes)root.setAttributeNodeNS(ns.get(prefix));
+    for(const attr of attrs)if(attr.prefix!=='xmlns')root.setAttributeNodeNS(attr);
+  }
+  return serialize(doc);
+}
 async function digest(value) {
   const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -49,7 +64,7 @@ export async function inspectSlides(blob, keys) {
         dependencies.push([r.getAttribute('Id'),type,value]);
       }
     }
-    const hash=await digest(JSON.stringify([serialize(doc),dependencies]));
+    const hash=await digest(JSON.stringify([fingerprintXML(doc),dependencies]));
     hashes.set(path,hash);return hash;
   }
   if(keys && keys.length!==pages.length) throw Error('슬라이드 순서와 문항 자리가 일치하지 않습니다.');

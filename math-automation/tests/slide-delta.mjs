@@ -6,7 +6,12 @@ try {
  await page.goto((process.env.MATH_TEST_BASE || 'http://127.0.0.1:8879')+'/math-automation/tests/fixture.html');
  const result=await page.evaluate(async()=>{
    const {buildPresentation}=await import('../presentation.mjs');
-   const {inspectSlides,compareSlides,extractSlides}=await import('../slide-delta.mjs');
+   const {inspectSlides,compareSlides,extractSlides,fingerprintXML}=await import('../slide-delta.mjs');
+   const prefixes='a r mc mv p c dgm o v pvml com p14 p15 ahyp'.split(' ');
+   const attrs=items=>items.map(p=>' xmlns:'+p+'="urn:'+p+'"').join('');
+   const testXML='<p:sld'+attrs([...prefixes].sort())+' show="1"><p:t>문항</p:t></p:sld>';
+   const normalized=fingerprintXML(new DOMParser().parseFromString(testXML,'application/xml'));
+   if(normalized!=='<p:sld'+attrs(prefixes)+' show="1"><p:t>문항</p:t></p:sld>')throw Error('PPT template namespace order');
    async function make(prompts,answer='하나'){
      let keys;
      const blob=await buildPresentation({title:'검증',picks:[],appendix:[],quizzes:prompts.map((prompt,i)=>({slot:i+1,kind:'short',prompt,answer:i===1?answer:'하나'})),onPageKeys:k=>{keys=k;}});
