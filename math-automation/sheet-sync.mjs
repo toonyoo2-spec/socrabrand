@@ -1,4 +1,5 @@
-import { connectStaffGoogle } from './google-drive.mjs?v=9';
+import { requestWithTimeout } from './network.mjs?v=1';
+import { connectStaffGoogle } from './google-drive.mjs?v=20';
 import { normalizeQuizNotation } from './math-notation.mjs?v=1';
 
 const sheetsScope = 'https://www.googleapis.com/auth/spreadsheets';
@@ -57,10 +58,14 @@ function formatQuiz(raw) {
   const quiz = normalizeQuizNotation(raw);
   const choices = quiz.kind === 'choice' ? '\n' + quiz.choices.split('\n').map((choice, i) => (i + 1) + '. ' + choice).join('\n')
     : quiz.kind === 'ox' ? '\nO / X' : '';
-  return quiz.prompt + choices + '\n정답 ' + quiz.answer;
+  return quiz.prompt + choices + '\n정답 ' + quiz.answer +
+    (quiz.kind === 'choice' && !quiz.book_quiz && /^[1-5]$/.test(quiz.answer) ? '번' : '');
 }
 
 function questionLabel(item) {
+  if (item.question_id == null && item.quiz_override && !item.quiz_override.book_quiz) {
+    return ['직접 출제',item.quiz_override.source?.trim()].filter(Boolean).join(' · ');
+  }
   return ['개념원리','RPM'].includes(item.book) ? item.label : item.book + ' ' + item.label;
 }
 
@@ -129,7 +134,7 @@ export async function syncSubmissionToSheet(target, lesson, submission, connecti
   const { headers, email } = connection ?? await connectSheet();
   const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + target.id;
   const fetchSheet = async suffix => {
-    const reply = await fetch(base + suffix, { headers, cache:'no-store' });
+    const reply = await requestWithTimeout(base + suffix, { headers, cache:'no-store' });
     if (!reply.ok) throw await sheetError(reply,email);
     return reply.json();
   };
@@ -187,7 +192,7 @@ export async function syncSubmissionToSheet(target, lesson, submission, connecti
   if (changed.length) {
     const data = changed.map(([col,text]) => ({ range: name + col + row, values:[[text]] }));
     await beforeWrite();
-    const response = await fetch(base + '/values:batchUpdate', {
+    const response = await requestWithTimeout(base + '/values:batchUpdate', {
       method:'POST', headers: { ...headers, 'Content-Type':'application/json' },
       body: JSON.stringify({ valueInputOption:'RAW', data }),
     });

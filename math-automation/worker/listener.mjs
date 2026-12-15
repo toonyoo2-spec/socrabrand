@@ -1,5 +1,6 @@
-import {readFile,writeFile,mkdir,access} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,access,mkdtemp,rename,rm} from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawn,execFile} from 'node:child_process';
 const dir=path.dirname(fileURLToPath(import.meta.url));
@@ -20,35 +21,61 @@ async function getSessionKey(){
  const key=await sessionKey;if(!key)sessionKey=null;return key;
 }
 void getSessionKey();
-async function run(job){
- if(!/^[a-f\d-]{36}$/.test(job.id))throw Error('Invalid job identifier');
- const cwd=path.join(evidence,job.id);
- await mkdir(cwd,{recursive:true});
+// The database snapshot is authoritative. Cloud-only audit files must not
+// prevent a new review or leave the first job at the head of both queues.
+async function processLesson(job,cwd){
  const file=path.join(cwd,'result.json');
  let result;
- try{result=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
- if(!result || !job.review_requested_at || result.review_requested_at!==job.review_requested_at){
-  await writeFile(path.join(cwd,'submission.json'),JSON.stringify(job),{mode:0o600});
-  for(const delay of [0,15000,60000]){
-   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-   const key=await getSessionKey();
-   if(!key){
-    result={status:'attention',retryable:true,summary:'검수 Mac의 로그인 키체인 접근이 차단됐습니다. Mac 로그인 상태를 확인한 뒤 재검수해 주세요.'};
-    continue;
-   }
-   const code=await new Promise((resolve,reject)=>{
-    const proc=spawn(python,[path.join(dir,'homework.py'),'--lesson','--worker-key'],{cwd,stdio:['pipe','inherit','inherit']});
-    proc.stdin.on('error',()=>{});proc.stdin.end(key+'\n');
-    proc.on('error',reject);proc.on('close',resolve);
-   });
-   result=code===0?JSON.parse(await readFile(file,'utf8')):{status:'attention',retryable:true,summary:'검수 프로세스가 종료됐습니다. 재검수해 주세요.'};
-   if(/HTTP 401/.test(result.summary))sessionKey=null;
-   if(!result.retryable)break;
+ await writeFile(path.join(cwd,'submission.json'),JSON.stringify(job),{mode:0o600});
+ for(const delay of [0,15000,60000]){
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+  const key=await getSessionKey();
+  if(!key){
+   result={status:'attention',retryable:true,summary:'검수 Mac의 로그인 키체인 접근이 차단됐습니다. Mac 로그인 상태를 확인한 뒤 재검수해 주세요.'};
+   continue;
   }
-  result.review_requested_at=job.review_requested_at;
-  await writeFile(file,JSON.stringify(result));
+  const code=await new Promise((resolve,reject)=>{
+   const proc=spawn(python,[path.join(dir,'homework.py'),'--lesson','--worker-key'],{cwd,stdio:['pipe','inherit','inherit'],timeout:1500000,killSignal:'SIGKILL'});
+   proc.stdin.on('error',()=>{});proc.stdin.end(key+'\n');
+   proc.on('error',reject);proc.on('close',resolve);
+  });
+  result=code===0?JSON.parse(await readFile(file,'utf8')):{status:'attention',retryable:true,summary:'검수 프로세스가 종료됐습니다. 재검수해 주세요.'};
+  if(/HTTP 401/.test(result.summary))sessionKey=null;
+  if(!result.retryable)break;
  }
+ result.review_requested_at=job.review_requested_at;
  if(!['passed','attention'].includes(result.status))throw Error('Invalid verdict');
+ return result;
+}
+async function record(job,cwd,result){
+ const folder=path.join(evidence,job.id);
+ await mkdir(folder,{recursive:true});
+ // Atomic replacement avoids opening or truncating a previous offline file.
+ const input=await readFile(path.join(cwd,'submission.json'));
+ for(const [name,data] of [['submission.json',input],['result.json',JSON.stringify(result)]]){
+  const file=path.join(folder,name), tmp=file+'.'+crypto.randomUUID()+'.tmp';
+  await writeFile(tmp,data,{mode:0o600,flag:'wx'});
+  try{await rename(tmp,file);}
+  catch(error){await rm(tmp,{force:true}).catch(()=>{});throw error;}
+ }
+}
+async function run(job){
+ if(!/^[a-f\d-]{36}$/.test(job.id))throw Error('Invalid job identifier');
+ let cwd,result;
+ try{
+  cwd=await mkdtemp(path.join(tmpdir(),'socra-review-'));
+  result=await processLesson(job,cwd);
+ }catch(error){
+  log('Review process '+job.id+' '+(error.code||error.name));
+  result={status:'attention',summary:'검수 프로그램이 중단됐습니다. 해당 수업을 다시 반영해 주세요.'};
+ }
+ try{
+  if(cwd)await record(job,cwd,result);
+ }catch(error){
+  log('Review evidence '+job.id+' '+(error.code||error.name));
+ }finally{
+  if(cwd)await rm(cwd,{recursive:true,force:true}).catch(e=>log('Temp cleanup '+e.code));
+ }
  const response=await fetch(url+'/rest/v1/rpc/math_finish_output_review',{
   method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},
   body:JSON.stringify({p_key:key,p_id:job.id,p_status:result.status,p_detail:result.summary,p_fixes:result.approved_crops??{}}),
@@ -95,7 +122,17 @@ let busy=false,again=false,retryTimer;
 async function drain(){
  again=true;if(busy)return;busy=true;
  try{
-  while(again){again=false;let job;while((job=await rpc('next'))){log('Processing '+job.id);await run(job);}if(await processHomework())again=true;}
+  while(again){
+   again=false;
+   let failed=false;
+   try{
+    const job=await rpc('next');
+    if(job){log('Processing '+job.id);await run(job);again=true;}
+   }catch(e){failed=true;log('Lesson queue: '+e.message);}
+   try{if(await processHomework())again=true;}
+   catch(e){failed=true;log('Homework queue: '+e.message);}
+   if(failed)throw Error('Retry pending');
+  }
  }catch(e){log('Queue recovery: '+e.message);clearTimeout(retryTimer);retryTimer=setTimeout(drain,30000);}
  finally{busy=false;}
 }

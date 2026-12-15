@@ -1,4 +1,4 @@
-import {connectStaffGoogle} from './google-drive.mjs?v=19';
+import {connectStaffGoogle} from './google-drive.mjs?v=20';
 import {readDeck,sourceBlob,recognize,applyConcept} from './concept-google.mjs?v=4';
 import {deckId,pageNumbers,bounds,pageSize,planConcept,requestsFor,conceptOnly,beamPages,beamRequests} from './concept-layout.mjs?v=3';
 

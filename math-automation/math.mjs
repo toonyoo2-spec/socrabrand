@@ -1,15 +1,16 @@
+import { requestWithTimeout } from './network.mjs?v=1';
 import {bookQuestions,waitForLessonText} from './lesson-text.mjs?v=1';
 import {waitForHomeworkText} from './homework-text.mjs?v=2';
-import {openConcept} from './concept-panel.mjs?v=8';
+import {openConcept} from './concept-panel.mjs?v=9';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=2';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
-import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=15';
+import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=16';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
 import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=40';
 import {mathFragment} from './authored-math.mjs?v=1';
 import { numericTimes } from './math-notation.mjs?v=1';
-import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=19';
+import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=20';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
 import { hasIncompleteMath, mountMathSymbols } from './math-symbols.mjs?v=6';
 
@@ -64,11 +65,10 @@ class ApiError extends Error {
 async function request(path, options = {}) {
   const token = state.token;
   if (!token) throw new ApiError(401, '사이트에 로그인해 주세요.');
-  const response = await fetch(supabaseUrl + path, {
+  const response = await requestWithTimeout(supabaseUrl + path, {
     ...options, cache: 'no-store',
     headers: { apikey: publishableKey, Authorization: 'Bearer ' + token, ...options.headers },
-    signal: AbortSignal.timeout(18000),
-  });
+  }, path.startsWith('/storage/') ? 60000 : 18000);
   if (token !== state.token) throw new ApiError(401, '로그인 상태가 바뀌었습니다.');
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
@@ -1901,8 +1901,10 @@ async function transferOne(task,connection,sheet,folder,folderUrl,progress) {
     }
     if (!await rpc('math_finish_transfer',{...args,p_url:url,p_destination:destination})) throw Error('Google 결과의 완료 기록을 확인해 주세요.');
     return url;
-  } finally {
-    await table('math_transfer_state',{course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson,channel:'eq.'+channel,claim:'eq.'+claim,select:'lesson'},'PATCH',{claim:null,claim_until:null});
+  } catch (error) {
+    // math_finish_transfer already releases the claim on success.
+    await table('math_transfer_state',{course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson,channel:'eq.'+channel,claim:'eq.'+claim,select:'lesson'},'PATCH',{claim:null,claim_until:null}).catch(()=>{});
+    throw error;
   }
 }
 
@@ -1936,8 +1938,8 @@ async function runTransfers() {
       try {
         let folder;
         if (task.channel==='slides') {
-          if (!folders.has(dest.url)) folders.set(dest.url,openDestinationFolder(connection,dest));
-          folder=await folders.get(dest.url);
+          if (!folders.has(dest.url)) folders.set(dest.url,await openDestinationFolder(connection,dest));
+          folder=folders.get(dest.url);
         }
         const note=document.createTextNode('');item.append(note);
         const url=await transferOne(task,connection,sheet,folder,dest?.url,message=>{note.textContent=message;});

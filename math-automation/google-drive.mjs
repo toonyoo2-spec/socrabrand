@@ -1,3 +1,4 @@
+import { requestWithTimeout } from './network.mjs?v=1';
 const scope = 'https://www.googleapis.com/auth/drive';
 const pptxMime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 const slidesMime = 'application/vnd.google-apps.presentation';
@@ -7,7 +8,7 @@ let ready;
 
 export function prepareGoogleDrive() {
   ready ??= Promise.all([
-    fetch(new URL('../lesson-notes/config.json', import.meta.url)).then(response => {
+    requestWithTimeout(new URL('../lesson-notes/config.json', import.meta.url)).then(response => {
       if (!response.ok) throw Error('Google 연결 설정을 읽을 수 없습니다.');
       return response.json();
     }),
@@ -50,7 +51,7 @@ export async function connectStaffGoogle(requiredScope) {
     }).requestAccessToken({ prompt: 'select_account' });
   });
   const headers = { Authorization: 'Bearer ' + token };
-  const profile = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers, cache: 'no-store' })
+  const profile = await requestWithTimeout('https://www.googleapis.com/oauth2/v3/userinfo', { headers, cache: 'no-store' })
     .then(r => checkGoogleResponse(r, 'Google 계정 정보를 확인하지 못했습니다.'));
   if (profile.email_verified !== true || !/^[^@]+@socra\.ai$/i.test(profile.email)) {
     throw Error('회사 Google 계정(@socra.ai)으로 연결해 주세요.');
@@ -66,7 +67,7 @@ async function drivePages(connection, resource, params, key) {
   const items = [];
   const query = new URLSearchParams(params);
   for (;;) {
-    const response = await fetch(driveApi + resource + '?' + query, { headers:connection.headers, cache:'no-store' });
+    const response = await requestWithTimeout(driveApi + resource + '?' + query, { headers:connection.headers, cache:'no-store' });
     const page = await checkGoogleResponse(response, 'Google Drive 폴더를 불러오지 못했습니다.');
     items.push(...(page[key] ?? []));
     if (!page.nextPageToken) return items;
@@ -114,7 +115,7 @@ export function folderDestination(input) {
 export async function openDestinationFolder(connection, destination) {
   const headers = { ...connection.headers };
   if (destination.key) headers['X-Goog-Drive-Resource-Keys'] = destination.id + '/' + destination.key;
-  const folder = await fetch(driveApi + 'files/' + destination.id + '?supportsAllDrives=true&fields=id,mimeType,driveId,trashed,capabilities(canAddChildren)', { headers, cache:'no-store' })
+  const folder = await requestWithTimeout(driveApi + 'files/' + destination.id + '?supportsAllDrives=true&fields=id,mimeType,driveId,trashed,capabilities(canAddChildren)', { headers, cache:'no-store' })
     .then(r => checkGoogleResponse(r, '연결한 Google 계정으로 저장 폴더를 열 수 없습니다.'));
   if (folder.trashed || folder.mimeType !== folderMime || !folder.capabilities?.canAddChildren) throw Error('연결한 Google 계정에 이 폴더의 저장 권한이 없습니다.');
   return { ...folder, resourceKey:destination.key, canAddChildren:true };
@@ -156,16 +157,17 @@ export async function saveSlidesToStaffDrive(connection, blob, name, submission,
   const bytes=new TextEncoder().encode(JSON.stringify([parent,name,version,generation]));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   const key=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-  const files=await drivePages({headers},'files',{
+  const lookup=()=>drivePages({headers},'files',{
     ...folderQuery(folder),q:"trashed = false and '"+parent+"' in parents and mimeType = '"+slidesMime+"' and appProperties has { key='socraMathGeneration' and value='"+key+"' }",
     fields:'nextPageToken,files(id,mimeType)',pageSize:'100'
   },'files');
+  const files=await lookup();
   if(files.length) return slidesEditUrl(files[0]);
   if (typeof blob === 'function') blob = await blob();
   await beforeWrite();
   if(!Number.isSafeInteger(version) || version<1) throw Error('PPT 버전 번호를 확인해 주세요.');
   const path='https://www.googleapis.com/upload/drive/v3/files';
-  const start = await fetch(path + '?uploadType=resumable&supportsAllDrives=true&fields=id,mimeType', {
+  const start = await requestWithTimeout(path + '?uploadType=resumable&supportsAllDrives=true&fields=id,mimeType', {
     method:'POST',
     headers: { ...headers, 'Content-Type': 'application/json',
       'X-Upload-Content-Type': pptxMime, 'X-Upload-Content-Length': String(blob.size) },
@@ -180,8 +182,15 @@ export async function saveSlidesToStaffDrive(connection, blob, name, submission,
     throw Error('Google Drive 저장 주소가 올바르지 않습니다.');
   }
   await beforeWrite();
-  const uploaded = await fetch(location.href, {
-    method: 'PUT', headers: { ...headers, 'Content-Type': pptxMime }, body: blob,
-  }).then(response => checkGoogleResponse(response, '내 Google Drive에 프레젠테이션을 저장하지 못했습니다.'));
-  return slidesEditUrl(uploaded);
+  try {
+    const uploaded = await requestWithTimeout(location.href, {
+      method: 'PUT', headers: { ...headers, 'Content-Type': pptxMime }, body: blob,
+    }, 120000).then(response => checkGoogleResponse(response, 'Google Drive에 프레젠테이션을 저장하지 못했습니다.'));
+    return slidesEditUrl(uploaded);
+  } catch (error) {
+    // Drive may have committed the PUT even if the connection dropped.
+    const confirmed=await lookup().catch(()=>[]);
+    if (confirmed.length===1) return slidesEditUrl(confirmed[0]);
+    throw error;
+  }
 }
