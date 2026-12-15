@@ -139,6 +139,13 @@ details[open]>summary::before{content:"▾ "}
 iframe.data{width:100%;height:calc(100svh - 170px);min-height:620px;border:0;border-radius:var(--r);background:var(--surface)}
 @media (max-width:600px){.cmd .lg{display:none}.bar h1{font-size:1.05rem}.bar .r{gap:0}main{padding:16px 12px 90px}.dcard{padding:16px}.opt-x,.detail-t{padding-left:14px}.opt-x dl{grid-template-columns:64px 1fr}.top-in{padding:12px 12px 0}}
 </style>
+<script>/* 12/15: 메인 사이트 메뉴 안에 떠 있을 때(iframe) 자기 '메인' 링크는 숨기고, 다른 메뉴로 가는 링크는 바깥 화면을 바꾼다 */
+(function(){if(window.top===window)return;var d=document.documentElement;d.classList.add('in-frame');
+var st=document.createElement('style');st.textContent='.in-frame a[href="/"],.in-frame a[href="../"],.in-frame a[href="../index.html"]{display:none!important}';document.head.appendChild(st);
+var MAP={'data.html':'dashboard','agency.html':'agency-page','gv-report/':'gv-report','trial-report/':'trial-report','tutorial-tabs/':'tutorial'};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(x){return}if(u.origin!==location.origin)return;
+var p=u.pathname.replace(/^\//,'');if(p===''||p==='index.html'){e.preventDefault();top.location.href='/'+(u.hash||'');return}
+for(var k in MAP){if(p===k||p===k+'index.html'){if(u.pathname===location.pathname)return;e.preventDefault();top.location.hash=MAP[k];return}}},true);})();</script>
 </head>
 <body>
 <!-- 로그인 전에는 이 폼만 보인다. 데이터는 Supabase RLS가 소유자 계정에만 내준다. -->

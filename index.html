@@ -429,15 +429,15 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             <div class="main-menu-container grid-layout-align">
                 <a href="#archive" class="main-menu-tab active">아카이브</a>
                 <a href="#creative-six" class="main-menu-tab" id="creativeOfficeTab" style="display:none">에이전시</a>
-                <a href="data.html" class="main-menu-tab" id="dataTab" style="display:none">대시보드</a>
-                <a href="agency.html" class="main-menu-tab" id="agencyPageTab" style="display:none">에이전시</a>
+                <a href="#dashboard" class="main-menu-tab" id="dataTab" style="display:none">대시보드</a>
+                <a href="#agency-page" class="main-menu-tab" id="agencyPageTab" style="display:none">에이전시</a>
                 <a href="#kwan-studio" class="main-menu-tab" id="kwanStudioTab" style="display:none">Kwan Studio</a>
                 <a href="#library" class="main-menu-tab" id="libraryTab">자료실</a>
                 <a href="#automation" class="main-menu-tab" id="automationTab">자동화</a>
                 <a href="#reference" class="main-menu-tab" id="referenceTab">참고자료</a>
-                <a href="gv-report/" class="main-menu-tab" id="gvReportTab" style="display:none">GV 리포트</a>
-                <a href="/trial-report/" class="main-menu-tab" id="trialReportTab">체험 리포트</a>
-                <a href="tutorial-tabs/" class="main-menu-tab" id="tutorialTab" style="display:none">튜토리얼</a>
+                <a href="#gv-report" class="main-menu-tab" id="gvReportTab" style="display:none">GV 리포트</a>
+                <a href="#trial-report" class="main-menu-tab" id="trialReportTab">체험 리포트</a>
+                <a href="#tutorial" class="main-menu-tab" id="tutorialTab" style="display:none">튜토리얼</a>
                 <div class="lx-menu-group">
                         <a href="#lecture" class="main-menu-tab" id="lectureTab" aria-expanded="false" aria-controls="lxSubmenu">LX팀 <span class="lx-chevron" aria-hidden="true">⌄</span></a>
                         <div id="lxSubmenu" class="lx-submenu" hidden>
@@ -494,6 +494,8 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         </footer>
         <main id="kwanStudioContainer" class="grid-layout-align" style="display:none"></main>
         <main id="creativeOfficeContainer" class="grid-layout-align" style="display:none"><div id="creativeOfficeChatBar" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:12px;background:#fffdf7;border:1px solid #e6ddd0;border-radius:12px"><span style="font-size:13px;color:#625c4f">오피스에서 요청을 복사한 뒤 기존 채팅에 붙여 넣고 보내세요.</span><a id="creativeOfficeOpenChat" href="codex://threads/01a14405-d55c-7f92-992a-837898331f6e" style="padding:10px 14px;border:1px solid #b9c9ba;border-radius:8px;background:#eef4ed;color:#35573a;font-size:13px;text-decoration:none">이 Codex 채팅 열기 ↗</a><button id="creativeOfficeRetry" type="button" onclick="retryCreativeOffice()" style="padding:10px 14px;border:1px solid #d8ccba;border-radius:8px;background:#fff;color:#625c4f;font-size:13px;cursor:pointer">오피스 다시 불러오기</button><a href="creative-office.html?v=20261025-agency10" target="_blank" rel="noopener noreferrer" style="font-size:13px;color:#35573a">에이전시 새탭 열기 ↗</a></div><iframe id="creativeOfficeFrame" title="KWAN 에이전시 · 10명" style="width:100%;height:100svh;min-height:760px;border:0;border-radius:20px" sandbox="allow-scripts allow-same-origin"></iframe></main>
+        <!-- 12/15 KWAN: 대시보드·에이전시·GV 리포트·체험 리포트·튜토리얼을 새 페이지로 넘기지 않고, 위 메뉴를 둔 채 이 칸에 띄운다 -->
+        <main id="embedContainer" style="display:none"><iframe id="embedFrame" title="" style="display:block;width:100%;border:0;background:#fff"></iframe></main>
         <!-- 모달 모음 -->
         <div id="projectModal" class="admin-modal-overlay">
             <div class="admin-modal-box">
@@ -1116,7 +1118,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             // 데이터 탭(2026-11-16 KWAN). 12/9 KWAN: visible_tabs에 'insta'가 있는 팀 계정(RA팀)은 인스타 대시보드만 읽기
             const dataTabEl=document.getElementById('dataTab');
             dataTabEl.style.display=(creativeOwner||visibleTabs.includes('insta'))?'inline-block':'none';
-            dataTabEl.setAttribute('href', creativeOwner?'data.html':'data.html#insta');
+            dataTabEl.setAttribute('href', '#dashboard');
             if(!creativeOwner) dataTabEl.textContent='인스타 대시보드';
             document.getElementById('agencyPageTab').style.display=creativeOwner?'inline-block':'none'; // 에이전시 회의 페이지(2026-11-16 KWAN)
             const addProjBtn = document.getElementById('btnAddProject');
@@ -1147,7 +1149,25 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 if (btnAdminReference) btnAdminReference.style.display = 'none';
             }
         }
+        /* 메뉴 안에 띄우는 페이지들: 해시 → 주소 */
+        const EMBED_PAGES = {
+            'dashboard': () => creativeOwner ? 'data.html' : 'data.html#insta',
+            'agency-page': () => 'agency.html',
+            'gv-report': () => 'gv-report/',
+            'trial-report': () => '/trial-report/',
+            'tutorial': () => 'tutorial-tabs/'
+        };
+        function fitEmbed() {
+            const c = document.getElementById('embedContainer'), f = document.getElementById('embedFrame');
+            if (!c || c.style.display === 'none') return;
+            const top = c.getBoundingClientRect().top + window.scrollY;
+            f.style.height = Math.max(480, window.innerHeight - top) + 'px';
+        }
+        window.addEventListener('resize', fitEmbed);
         function canSeeTab(tabName) {
+            if (tabName === 'dashboard') return creativeOwner === true || visibleTabs.includes('insta');
+            if (tabName === 'agency-page') return creativeOwner === true;
+            if (tabName === 'trial-report') return true;
             if(tabName === 'kwan-studio') return creativeOwner === true;
             if(tabName === 'skills') return false;
             if(tabName === 'creative-six' || tabName === 'agency') return creativeOwner === true;
@@ -1173,7 +1193,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             // 튜토리얼만 받은 계정(RA팀)은 로그인하면 바로 튜토리얼 페이지로 간다
             // 12/9: 'insta'(인스타 대시보드 읽기)는 덧붙는 권한이라 튜토리얼 전용 판단에서 뺀다
             const coreTabs = visibleTabs.filter(t => t !== 'insta');
-            if (coreTabs.length === 1 && coreTabs[0] === 'tutorial') { location.replace('tutorial-tabs/'); return 'reference'; }
+            if (coreTabs.length === 1 && coreTabs[0] === 'tutorial') return 'tutorial';
             if (currentUserId === 'aab8ee09-2e09-4bb2-811d-1cec20bb2368') return 'reference';
             if (visibleTabs.includes('archive')) return 'archive';
             if (visibleTabs.includes('library')) return 'library';
@@ -1223,11 +1243,22 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             if (referenceContainer) referenceContainer.style.display = 'none';
             if (automationContainer) automationContainer.style.display = 'none';
             if (lectureContainer) lectureContainer.style.display = 'none';
+            const embedContainer = document.getElementById('embedContainer');
+            if (embedContainer) embedContainer.style.display = 'none';
             const officeContainer=document.getElementById('creativeOfficeContainer');
             if(officeContainer)officeContainer.style.display='none';
             const studioContainer=document.getElementById('kwanStudioContainer');if(studioContainer)studioContainer.style.display='none';
             // 2) 선택된 컨테이너 보여주기
-            if(tabName === 'kwan-studio' && creativeOwner){
+            if (EMBED_PAGES[tabName]) {
+                embedContainer.style.display = 'block';
+                if (navBarWrapper) navBarWrapper.style.display = 'none';
+                if (addProjBtn) addProjBtn.style.display = 'none';
+                if (libraryHeaderAdmin) libraryHeaderAdmin.style.display = 'none';
+                if (btnAdminReference) btnAdminReference.style.display = 'none';
+                const ef = document.getElementById('embedFrame'), url = EMBED_PAGES[tabName]();
+                if (ef.dataset.page !== url) { ef.dataset.page = url; ef.src = url; ef.title = (document.querySelector(`a[href="#${tabName}"]`) || {}).textContent || ''; }
+                requestAnimationFrame(fitEmbed);
+            } else if(tabName === 'kwan-studio' && creativeOwner){
                 studioContainer.style.display='block';
                 if(navBarWrapper)navBarWrapper.style.display='none';
                 if(addProjBtn)addProjBtn.style.display='none';
@@ -1353,7 +1384,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 return;
             }
 
-            if (/^lecture\/(notes|editing|math)$/.test(hash) || ['archive', 'library', 'automation', 'pptauto', 'lecture/pptauto', 'lecture', 'reference', 'creative-six', 'skills', 'kwan-studio'].includes(hash)) {
+            if (/^lecture\/(notes|editing|math)$/.test(hash) || ['archive', 'library', 'automation', 'pptauto', 'lecture/pptauto', 'lecture', 'reference', 'creative-six', 'skills', 'kwan-studio', 'dashboard', 'agency-page', 'gv-report', 'trial-report', 'tutorial'].includes(hash)) {
                 switchMainTab(hash);
             }
         }
