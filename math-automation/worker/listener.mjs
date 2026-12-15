@@ -71,18 +71,24 @@ async function processHomework(){
   return false;
  }
  const q=job.question;
- let result={retry:true,detail:'교재 전사 서비스를 다시 연결합니다.'};
+ let result={retry:true,detail:'검수 Mac의 전사 서비스 인증을 확인해 주세요.'};
  const modelKey=await getSessionKey();
  if(modelKey){
-  result=await new Promise((resolve,reject)=>{
-   const proc=spawn(python,[path.join(dir,'homework.py'),'--worker-key'],{stdio:['pipe','pipe','inherit'],timeout:900000});
+  result=await new Promise(resolve=>{
+   const failed={retry:true,detail:'검수 프로그램에서 숙제 문항 처리를 마치지 못했습니다.'};
+   const proc=spawn(python,[path.join(dir,'homework.py'),'--worker-key'],{stdio:['pipe','pipe','inherit'],timeout:95000,killSignal:'SIGKILL'});
    let out='';proc.stdout.on('data',chunk=>out+=chunk);proc.stdin.on('error',()=>{});
-   proc.stdin.end(JSON.stringify(q)+'\n'+modelKey+'\n');proc.on('error',reject);
-   proc.on('close',code=>{try{resolve(code===0 ? JSON.parse(out) : result);}catch(e){reject(e);}});
+   proc.stdin.end(JSON.stringify(q)+'\n'+modelKey+'\n');proc.on('error',()=>resolve(failed));
+   proc.on('close',(code,signal)=>{
+    if(code===0){try{const parsed=JSON.parse(out);if(parsed?.content||parsed?.detail)return resolve(parsed);}catch{}}
+    log('Homework '+q.question_id+' worker exit '+code+' signal '+signal);
+    resolve(failed);
+   });
   });
  }
+ if(result.refresh_key)sessionKey=null;
  const saved=await homeworkRpc({p_action:result.content?'save':'error',p_claim:job.claim,p_id:q.question_id,p_content:result.content??null,p_detail:result.detail??null,p_retry:!!result.retry});
- log('Homework '+q.question_id+' '+(saved ? result.content?'ready':'review needed' : 'selection changed'));
+ log('Homework '+q.question_id+' '+(saved ? result.content?'ready':'not ready · '+result.detail : 'selection changed'));
  return true;
 }
 let busy=false,again=false,retryTimer;

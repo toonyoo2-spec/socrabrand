@@ -1,5 +1,5 @@
 import {bookQuestions,waitForLessonText} from './lesson-text.mjs?v=1';
-import {waitForHomeworkText} from './homework-text.mjs';
+import {waitForHomeworkText} from './homework-text.mjs?v=2';
 import {openConcept} from './concept-panel.mjs?v=8';
 import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=2';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
@@ -1724,6 +1724,7 @@ function preparedHomework(row,progress) {
   return waitForHomeworkText({
     readPicks:()=>homeworkRows(row),
     readQuestions:ids=>table('math_question_index',{...query(ids),select:'question_id,book,label,gothic_content'}),
+    requestRetry:staffCourse(row.course) ? ()=>rpc('math_request_homework_text',{p_course:row.course.id,p_lesson:row.lesson.lesson}) : null,
     readJobs:ids=>table('math_homework_transcriptions',{...query(ids),select:'question_id,state,detail'}),
     progress
   });

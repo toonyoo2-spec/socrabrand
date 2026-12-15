@@ -1,4 +1,5 @@
 """Transcribe selected lesson and homework questions using the review worker's existing source images and transcription model."""
+import hashlib
 import json
 import os
 import sys
@@ -31,24 +32,73 @@ def transcribe(question, inspect=None, *, seconds=75):
         signal.signal(signal.SIGALRM, previous)
 
 
+CACHE = Path(__file__).resolve().parent / 'book-sources'
+
+
+class SourceReadError(OSError):
+    pass
+
+
+def source_bytes(book, page):
+    name = f'page-{page:03}.webp'
+    group = 'rpm-projection-quality' if book in ('rpm-student', 'rpm-pro-student') else 'projection-question-layout'
+    paths = [CACHE / book / name, PRIMARY / group / book / 'projection-hq' / name]
+    if book == 'concept-m1':
+        paths.append(ROOT / 'ra-math-missing-sections-20261120/projection-hq' / name)
+    # The cache lives outside cloud-synced Documents. Verify against the deployed book edition.
+    try:
+        expected = json.loads((CACHE/'manifest.json').read_text())[book][str(page)]
+    except FileNotFoundError:
+        expected = None
+    except KeyError:
+        expected = None
+    for index, path in enumerate(paths):
+        if not index and not expected:
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            print(f'Book {book} p{page} source={index} errno={exc.errno}',file=sys.stderr)
+            continue
+        if data[:4]!=b'RIFF' or data[8:12]!=b'WEBP' or (expected and hashlib.md5(data).hexdigest()!=expected):
+            print(f'Book {book} p{page} source={index} validation failed',file=sys.stderr)
+            continue
+        return data
+    raise SourceReadError('교재 원본을 읽을 수 없습니다.')
+
+
+def failure(exc):
+    code = getattr(exc,'code',None)
+    print(f'Homework error {type(exc).__name__} status={code} errno={getattr(exc,"errno",None)}',file=sys.stderr)
+    if isinstance(exc, SourceReadError):
+        detail='교재 원본을 읽지 못했습니다. 원본 파일의 동기화 상태를 확인해 주세요.'
+    elif isinstance(exc,(TimeoutError,QuestionDeadline,TimeoutExpired)):
+        detail='교재 문항의 처리 시간이 초과됐습니다.'
+    elif isinstance(exc,urllib.error.HTTPError):
+        detail=f'전사 서비스 요청에 실패했습니다 (HTTP {code}).'
+    elif isinstance(exc,urllib.error.URLError):
+        detail='전사 서비스에 연결하지 못했습니다.'
+    elif isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError):
+        detail=str(exc)[:220]
+    elif '키체인' in str(exc):
+        detail='검수 Mac의 전사 서비스 인증을 확인해 주세요.'
+    else:
+        detail='검수 프로그램에서 문항 처리 중 오류가 발생했습니다.'
+    return {'retry':transient(exc) or code==401,'detail':detail,'refresh_key':code==401}
+
+
 def capture_source(question, inspect=None):
     from transcribe import capture
     book, page = question['preview_book'], question['page']
     if book not in BOOKS or not isinstance(page, int) or page < 1:
         raise ValueError('교재 원본 정보를 확인해 주세요.')
-    name = f'page-{page:03}.webp'
-    group = 'rpm-projection-quality' if book in ('rpm-student', 'rpm-pro-student') else 'projection-question-layout'
-    source = PRIMARY / group / book / 'projection-hq' / name
-    if not source.is_file() and book == 'concept-m1':
-        source = ROOT / 'ra-math-missing-sections-20261120/projection-hq' / name
-    if not source.is_file():
-        raise ValueError('교재 원본 페이지를 확인해 주세요.')
+    data = source_bytes(book,page)
     with tempfile.TemporaryDirectory() as tmp:
         prior = Path.cwd()
         try:
             os.chdir(tmp)
             Path('originals').mkdir()
-            (Path('originals') / f'{book}-{page}.webp').symlink_to(source)
+            (Path('originals') / f'{book}-{page}.webp').write_bytes(data)
             Path('submission.json').write_text('{"catalog":[]}')
             if inspect is None:
                 from review import inspect_images as inspect
@@ -106,5 +156,5 @@ if __name__ == '__main__':
         try:
             result = {'content': transcribe(json.loads(sys.stdin.buffer.readline()))}
         except Exception as exc:
-            result = {'retry': transient(exc), 'detail': str(exc)[:220] if isinstance(exc, ValueError) else '교재 전사 서비스 연결을 확인해 주세요.'}
+            result = failure(exc)
         print(json.dumps(result))
