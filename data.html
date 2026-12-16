@@ -452,6 +452,84 @@ form.add button,.btn{border-radius:8px}
 .ilhome{padding:11px 14px;margin-bottom:14px;border:1px solid var(--border-color,#dce3dc);background:var(--surface,#fff);border-radius:9px;font-size:.82rem;color:#516458}
 .ilhome b{color:#154b34}.ilhome a{margin-left:auto}
 @media(max-width:900px){.ilitem summary{grid-template-columns:12px minmax(0,1fr);gap:4px 8px}.ilnums,.ilstate{grid-column:2;text-align:left}.ilstate small{display:inline;margin-left:6px}.ilmetrics div{flex-basis:50%;padding:5px 10px}.ilmetrics div:nth-child(3){border:0}.iltools input{width:100%}.ilhome a{margin:0}}
+/* Socra Brandteam · dashboard workspace */
+:root{--bg:#f6f7f4;--surface:#fff;--surface-2:#eff3ef;--border-color:#dce3dc;--grid:#e4eae4;--accent:#006b40;--muted:#5b6c61;--text-primary:#23372b;--text-secondary:#596b60;--sh:none}
+body{background:var(--bg);color:var(--text-primary)}
+main#app.shellmode{width:100%;max-width:none;padding:24px 32px 48px}
+.shell,.mainc{display:block;min-height:0;max-width:none;width:100%;padding:0}
+.shellmode header.top{margin:0 0 20px;align-items:center;padding:0;border:0}
+.shellmode header.top h1{font:700 28px/1.4 var(--font);letter-spacing:-.035em;color:#141414}
+.shellmode header.top .meta{font-size:13px;display:flex;align-items:center;gap:10px}
+.shellmode header.top .meta:before,.wk-up:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.shellmode .psub{font-size:14px;line-height:1.7;margin:8px 0 0;color:var(--text-secondary)}
+.shellmode nav.tabs{display:flex;flex-direction:row;gap:5px;align-items:center;flex-wrap:wrap;overflow:visible;margin:0 0 24px;padding:0 0 14px;border-bottom:1px solid var(--border-color)}
+.shellmode nav.tabs button,.wkbar button,.wkbar select,.wklegacy summary{color:var(--text-secondary);font:550 14px/1.4 var(--font);cursor:pointer;min-height:42px;width:auto;white-space:nowrap;border:1px solid transparent;border-radius:7px;padding:9px 14px;background:transparent}
+.shellmode nav.tabs button[aria-selected=true],.shellmode nav.tabs button:hover{background:#e7f2ea;color:var(--accent);font-weight:700;box-shadow:none;border:1px solid transparent}
+.shellmode nav.tabs button:first-child{margin-left:0}
+.shellmode :is(button,select,input,summary,a):focus-visible{outline:2px solid #00794a;outline-offset:2px}
+.shellmode .box,.ilhome,.wkblock,.wkhead,.weeklink{border-radius:10px;box-shadow:none;border:1px solid var(--border-color);background:white}
+.shellmode :is(.kpi,.ik) span,.shellmode .ik .n{font-size:13px}
+.shellmode .bh h2,.shellmode .card h3{font-size:17px;letter-spacing:-.025em}
+.ilhome{font-size:14px;padding:13px 16px}
+.shellmode .tablewrap{max-width:100%;overflow:auto}
+.shellmode .kpi b,.shellmode .ik b{font-size:25px}
+.shellmode .chips button[aria-pressed=true]{color:#006b40;background:#e7f2ea;border-color:#b2d5bc}
+.weeklink{display:flex;align-items:center;gap:22px;margin:0 0 14px;cursor:pointer;text-align:left;width:100%;padding:17px 19px;font:inherit;color:inherit}
+.weeklink:hover{border-color:#86ae96}.weeklink strong{font-size:16px;letter-spacing:-.018em}
+.wk-up{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:650}
+.wk-action{margin-left:auto;white-space:nowrap;color:var(--accent);font-size:13px;font-weight:650}
+.wkbar,.wknav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wkbar{margin-bottom:15px;color:var(--text-secondary);gap:14px;font-size:13px}
+.wkbar button,.wkbar select,.wklegacy summary{border-color:var(--border-color);background:#fff;color:var(--text-primary)}
+.wkbar button:hover:not(:disabled),.wklegacy summary:hover{border-color:#95b5a2;color:var(--accent)}
+.wkbar button:disabled{color:#9ba99f;cursor:default}
+.wkbar .wknav button{font-size:21px;padding:4px 13px;line-height:26px}
+.wkbar .wk-print{margin-left:auto}
+.wkbody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.7;font-size:15px;font-variant-numeric:tabular-nums}
+.wkhead,.wkblock{padding:22px 24px}
+.wkhead h2{font-size:clamp(22px,2.1vw,30px);line-height:1.35;letter-spacing:-.04em;margin:9px 0 8px}
+.wkbody p{margin:0;max-width:90ch;color:#364d3e}.wkbody .wk-warn{color:#925306;margin-top:8px}
+.wkbody h3{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:19px;letter-spacing:-.025em;margin:0 0 16px;line-height:1.45}
+.wkbody small,.wkbody .wkcap{display:block;color:var(--text-secondary);font-size:13px;font-weight:450;line-height:1.6;letter-spacing:0}
+.wkbody .wkcap{margin-top:12px}
+.wkmetrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f4f7f4;border-radius:8px;padding:13px 0}
+.wkmetrics div{padding:0 18px;display:grid;gap:1px}.wkmetrics div+div{border-left:1px solid var(--border-color)}
+.wkmetrics span{font-size:13px;color:var(--text-secondary)}
+.wkmetrics strong{font-size:26px;line-height:1.3;letter-spacing:-.03em}
+.wkraw summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:650;margin-top:12px}
+.wkraw table{width:100%;font-size:14px;margin-top:10px}
+.wkgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}.wkgrid>*{min-width:0}
+.wkbars>div{display:grid;align-items:center;gap:12px;grid-template-columns:132px minmax(30px,1fr) 64px 35px;margin-bottom:9px;font-size:14px}
+.wkbars i{height:9px;background:#edf3ee;border-radius:2px}.wkbars b{display:block;height:100%;background:#07754b;border-radius:2px}.wkbars :is(strong,small){text-align:right}
+.wkplan,.wkdecide>div{display:grid;grid-template-columns:minmax(130px, .55fr) 1.2fr 1.85fr;gap:16px;padding:14px 0;border-top:1px solid var(--grid);align-items:baseline}
+.wkdecide>div{grid-template-columns:130px 1fr}.wkplan b,.wkdecide b{color:var(--accent)}.wkplan small{margin-top:4px}
+.wkplan:last-child,.wkdecide>div:last-child{padding-bottom:0}
+.wksource p{font-size:14px}.wklegacy{margin-top:18px}.wklegacy summary{margin-bottom:14px}
+@media(max-width:1023px){
+ main#app.shellmode{padding:20px}.wkgrid{grid-template-columns:minmax(0,1fr)}.shellmode nav.tabs button{padding:8px 11px}
+ .wkmetrics div{padding:0 12px}.weeklink{flex-wrap:wrap;gap:8px 14px}.shellmode header.top{align-items:flex-start}
+}
+@media(max-width:700px){
+ main#app.shellmode{padding:18px 16px 36px}.shellmode nav.tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;gap:3px;padding:3px 2px 10px;margin:0 -2px 16px;scrollbar-width:thin}
+ .shellmode nav.tabs button{flex:none;min-height:40px;padding:7px 11px}
+ .shellmode header.top h1{font-size:26px}.shellmode header.top .meta{font-size:12px;margin-top:6px}
+ .wkbody{font-size:14px;gap:12px}.wkhead,.wkblock{padding:16px}.wkbar{gap:8px}
+ .wkplan,.wkdecide>div{grid-template-columns:1fr;gap:7px}.wkplan>div:first-child{display:flex;gap:12px;align-items:baseline}
+ .wkmetrics{grid-template-columns:repeat(3,1fr);row-gap:12px}.wkmetrics div:nth-child(4){border:0}.wkmetrics strong{font-size:20px}.wkmetrics div{padding:0 8px}
+ .wkbars>div{grid-template-columns:minmax(85px,100px) minmax(10px,1fr) 53px 28px;gap:6px;font-size:12px}
+ .wknav{display:grid;width:100%;grid-template-columns:38px minmax(0,1fr) 38px}.wkbar select{min-width:0;width:100%;font-size:13px;padding:7px}
+ .wkbar button{font-size:13px}.wkgrid{gap:12px}.weeklink{padding:14px}.weeklink strong{width:100%;order:3}
+ .wkbody h3{font-size:17px}.wk-up{font-size:12px}.ilhome{font-size:13px}
+}
+@media print{
+ @page{margin:13mm}
+ .shellmode header.top,.shellmode nav.tabs,.wkbar,.wklegacy,body.print-old #weekly{display:none!important}
+ body.print-old .wklegacy{display:block!important}body.print-old .wklegacy summary{display:none}
+ main#app.shellmode{padding:0}.wkbody,.wkgrid{display:block}.wkblock,.wkhead{border:none;padding:10px 0;break-inside:avoid}
+ .wkbody{font-size:12px}.wkhead h2{font-size:20px}.wkplan,.wkdecide>div{padding:6px 0}
+ .wkbody .tablewrap{overflow:visible}.wkraw table{min-width:0;font-size:11px}.wkbody .wkraw td{white-space:normal}
+ .wkbody *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
 </style>
 <script>/* 12/15: 메인 사이트 메뉴 안에 떠 있을 때(iframe) 자기 '메인' 링크는 숨기고, 다른 메뉴로 가는 링크는 바깥 화면을 바꾼다 */
 (function(){if(window.top===window)return;var d=document.documentElement;d.classList.add('in-frame');
@@ -671,24 +749,112 @@ function renderIgLearning(el) {
   filter.onchange=()=>{if(kind==="reel"&&filter.value)el.querySelector('[data-kind="card"]').click();limit=4;draw()};input.oninput=()=>{limit=4;draw()};more.onclick=()=>{limit+=10;draw()};draw();
 }
 
-const NAV_ALL = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
+const NAV_ALL = [["운영", [["home","한눈에"],["brief","주간 성과·기획"],["insta","인스타 대시보드"],["bench","성공 공식"],["brand","브랜드 검색"],["comp","경쟁사"],["learn","관찰 기록"],["proj","프로젝트 기록"]]]];
 // 12/9 KWAN: 소유자가 아닌 열람 계정(RA팀)은 RLS로 읽을 수 있는 인스타 대시보드·성공 공식만 보여 준다
 const OWNER = (await qSafe("agency_owners?select=user_id&limit=1")).length > 0;
 const VIEW_ONLY = ["insta", "bench"];
 const NAV = OWNER ? NAV_ALL : NAV_ALL.map(([g, items]) => [g, items.filter(([k]) => VIEW_ONLY.includes(k))]).filter(([, items]) => items.length);
-const SUB = { brief: "주간 미팅용 요약. 바꾸는 것, 반응별 글, 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 카드뉴스 카테고리 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+const SUB = { brief: "지난주 성과와 다음 주 편성을 발행 주차별로 확인하세요.", home: "오늘 처리할 업무와 인스타그램 성과를 한곳에서 확인하세요.", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 카드뉴스 카테고리 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+/* 보관본은 저장 시점 자료만 사용한다. 아직 없는 주차는 합성하지 않는다. */
+let issues=[], issueError=false;
+if(OWNER){
+  try {
+    for(let start=0;;start+=100){
+      const page=await q("ig_weekly_archive?select=issue_week,captured_at,completed_at,snapshot,editorial&order=issue_week.desc&limit=100&offset="+start);
+      issues.push(...page); if(page.length<100)break;
+    }
+  } catch { issueError=true; }
+}
+const weekRange=(a,b=shiftDate(a,6))=>a.replaceAll("-",".")+" – "+(b.slice(0,4)===a.slice(0,4)?b.slice(5):b).replaceAll("-",".");
+const weeklyLead=entry=>{
+  if(entry.editorial)return entry.editorial.headline;
+  const s=entry.snapshot;
+  if(!s.fresh||!s.batch.length)return "수집 상태를 확인한 뒤 성과를 판단합니다";
+  const well=s.categories.filter(c=>c.usable>=3&&c.median!=null).sort((a,b)=>b.median-a.median);
+  return well.length?well[0].name+"의 저장률을 다음 편에서 다시 확인합니다":"카테고리별 7일차 반응을 더 확인합니다";
+};
+const weeklyLink=()=>{
+  const z=issues[0];if(!OWNER)return "";
+  return `<button type="button" data-go="brief" class="weeklink"><span class="wk-up">주간 성과·기획 ${z?calendarLabel(z.issue_week)+" 주":""}</span><strong>${z?esc(weeklyLead(z)):issueError?"주간 기록을 불러오지 못했습니다":"첫 주간 기록 대기"}</strong><span class="wk-action">보고서 보기 →</span></button>`;
+};
+function weeklyArchive(host){
+  if(!issues.length){
+    host.innerHTML=issueError?'<div class="box" role="alert">주간 기록을 불러오지 못했습니다. <button type="button" class="tb">다시 불러오기</button></div>':'<p class="box">수요일 첫 보고서를 기다리고 있습니다.</p>';
+    host.querySelector("button")?.addEventListener("click",()=>location.reload());return;
+  }
+  const weeklyTotals=(rs,key)=>rs.length&&rs.every(p=>Number.isFinite(p[key]))?rs.reduce((n,p)=>n+p[key],0):null;
+  let pos=0;
+  host.innerHTML=`<div class="wkbar">
+  <div class="wknav"><button type="button" class="wk-prev" aria-label="이전 보고서">‹</button>
+  <select aria-label="주간 보고서 선택">${issues.map((z,i)=>`<option value="${i}">${weekRange(z.issue_week)}${i===0?" · 최신":""}</option>`).join("")}</select>
+  <button type="button" class="wk-next" aria-label="다음 보고서">›</button></div>
+  <span>누적 ${fmt(issues.length)}주</span><button type="button" class="wk-print">인쇄 · PDF 저장</button></div>
+  <article class="wkbody" aria-live="polite"></article>`;
+  const sel=host.querySelector("select"),prev=host.querySelector(".wk-prev"),next=host.querySelector(".wk-next");
+  function show(i){
+    if(!issues[i])return;
+    pos=i;sel.value=String(i);prev.disabled=i===issues.length-1;next.disabled=i===0;
+    const z=issues[i],s=z.snapshot,e=z.editorial,b=s.batch,c=s.categories;
+    const prior=issues.find(x=>x.issue_week===shiftDate(z.issue_week,-7))?.snapshot;
+    const sumOf=k=>weeklyTotals(b,k);
+    const cells=[["게시물",b.length,"편"],["도달 합계",sumOf("reach"),""],["저장",sumOf("saves"),""],["공유",sumOf("shares"),""],["팔로우",sumOf("follows"),""]];
+    const top=c.filter(x=>x.usable>=3&&x.median!=null).sort((a,b)=>b.median-a.median)[0];
+    const brief=!s.fresh?"자료가 오래됐거나 일부 지표를 확인하지 못했습니다. 증편 결정은 보류합니다.":top?`최근 8주 ${top.name}의 비교 가능 게시물 ${top.usable}편에서 저장률 중앙값이 ${fmt(top.median,2)}%였습니다. 다음 편은 기존 편성 안에서 같은 경과일의 반응을 확인합니다.`:"같은 카테고리에서 비교 가능한 카드가 3편 미만입니다. 기존 편성을 유지합니다.";
+    const goals=["mon","tue","wed","thu","fri"];
+    const act=sl=>e?.[goals[sl.ord-1]]||sl.focus;
+    const scale=Math.max(1,...c.map(x=>x.median||0));
+    const missing=["mon","wed"].filter(day=>!s.meetings.some(x=>x.day===day));
+    const weeklyRow=(x)=>`<tr><td>${calendarLabel(x.posted_date)}</td><td class="l">${esc(x.title)}<small>${esc(x.fmt==="reel"?"릴스":x.bucket||"미분류")}${x.flagged?" · 캠페인 표시":""}</small></td><td>${x.age}일${x.fallback?" · 직전값":""}</td>${["reach","saves","shares","follows"].map(key=>`<td>${fmt(x[key])}</td>`).join("")}</tr>`;
+    host.querySelector(".wkbody").innerHTML=`
+      <header class="wkhead">
+        <div class="wk-up">${weekRange(z.issue_week)}　 /　 ${e?"인하우스 주간 보고서":"자동 집계 · 기획 보완 대기"}</div>
+        <h2>${esc(weeklyLead(z))}</h2>
+        <p>${esc(e?.analysis||brief)}</p>
+        ${!s.fresh?'<p class="wk-warn">수집 지연 또는 미확인 지표가 있습니다. 누락분은 0으로 집계하지 않습니다.</p>':""}
+      </header>
+      <section class="wkblock">
+        <h3>지난주 게시물 성과 <small>${weekRange(s.from,s.to)} 게시분 · ${esc(s.asof)} 기준</small></h3>
+        <div class="wkmetrics">${cells.map(([l,v,u])=>`<div><span>${l}</span><strong>${fmt(v)}${v==null?"":u}</strong></div>`).join("")}</div>
+        <p class="wkcap">${b.length?`카드뉴스 ${b.filter(x=>x.fmt==="card").length}편 · 릴스 ${b.filter(x=>x.fmt==="reel").length}편. 게시물별 최근 누적치로, 도달에는 같은 사람이 여러 번 포함될 수 있습니다.`:"실측이 연결된 지난주 게시물이 없습니다."} 측정값이 빠진 합계는 —로 표시합니다.</p>
+        ${b.length?`<details class="wkraw"><summary>게시물별 근거 ${b.length}편</summary><div class="tablewrap flat"><table><thead><tr><th>게시일</th><th class="l">게시물</th><th>경과</th><th>도달</th><th>저장</th><th>공유</th><th>팔로우</th></tr></thead><tbody>${b.map(weeklyRow).join("")}</tbody></table></div></details>`:""}
+      </section>
+      <div class="wkgrid"><section class="wkblock">
+        <h3>카드뉴스 저장률 <small>최근 8주 · 게시 5~9일차 중앙값</small></h3>
+        <div class="wkbars">${c.map(x=>`<div><span>${esc(x.name)}</span><i><b style="width:${(x.median||0)*100/scale}%;opacity:${x.usable>=3?1:.45}"></b></i><strong>${x.median==null?"—":fmt(x.median,3)+"%"}</strong><small>${x.usable}편</small></div>`).join("")}</div>
+        <p class="wkcap">카테고리별 도달 대비 저장 비율입니다. 연한 막대는 3편 미만입니다. 광고 여부가 모두 확인된 자료는 아닙니다.</p>
+      </section><section class="wkblock"><h3>해석할 때 주의할 점</h3><p>${esc(e?.risk||"기간이 다르거나 표본이 부족한 시리즈는 기존 운영을 유지합니다.")}</p>
+      <p class="wkcap">누적 실측 ${fmt(s.total)}편 · 관찰 비교 ${fmt(s.observations)}쌍 · 적용 기준 ${fmt(s.active)}건</p>
+      ${prior?`<p class="wkcap">직전 보고 당시 누적 ${fmt(prior.total)}편 · 관찰 비교 ${fmt(prior.observations)}쌍 · 적용 기준 ${fmt(prior.active)}건</p>`:""}</section></div>
+      <section class="wkblock"><h3>다음 주 기획 <small>${weekRange(s.next)} · 기존 편성 우선</small></h3>
+      ${s.slots.map(sl=>{
+        const planned=s.planned.filter(p=>p.d===sl.d&&p.project===(sl.ord===2?"ig_reels":"ig_card"));
+        return `<div class="wkplan"><div><b>${esc(sl.day)}　${calendarLabel(sl.d)}</b><small>${esc(sl.name)}</small></div>
+        <div>${planned.map(v=>`<strong>${esc(v.title)}</strong><small>${esc(v.stage||"상태 확인 중")}</small>`).join("")||'<small>미확정 · 제안</small>'}</div><p>${esc(act(sl))}</p></div>`;
+      }).join("")}
+      ${s.planned.filter(p=>!s.slots.some(sl=>sl.d===p.d&&p.project===(sl.ord===2?"ig_reels":"ig_card"))).map(p=>`<p class="wkcap">별도 일정　${calendarLabel(p.d)} · ${esc(p.title)} · ${esc(p.stage)}</p>`).join("")}</section>
+      <section class="wkblock wkdecide"><h3>다음 판단</h3>
+      ${[["검증할 변화",e?.experiment||"기존 실험의 관찰부터 마치고, 비교 가능한 새 편성에서 변수 한 가지만 정합니다."],["판단 기준",e?.decision||"7일차 카드 저장률과 릴스 공유율이 있는 게시물끼리 확인합니다."],["브랜드팀",e?.brand||"원본과 사실 근거, 보류·승인 상태를 확인합니다."],["마케팅팀",e?.marketing||"측정 시점과 누락 지표를 확인합니다."]].map(([k,v])=>`<div><b>${k}</b><p>${esc(v)}</p></div>`).join("")}
+      </section>
+      <section class="wkblock wksource"><h3>연결한 에이전시 기록</h3>
+        ${s.meetings.map(m=>`<p>${calendarLabel(m.d)}　${esc(m.title)}</p>`).join("")}
+        ${missing.map(day=>`<p>${day==="mon"?"월요일 성과 분석":"수요일 다음 주 기획"} 기록 미확인</p>`).join("")}
+        ${s.running.map(r=>`<p>기존 실험 #${fmt(r.id)}　${esc(r.title)} · ${r.status==="running"?"진행":"선정"}</p>`).join("")}
+        <p class="wkcap">보관 시각 ${igStamp(z.captured_at)} (한국 시간) · 보관 당시의 편성과 측정값입니다.</p>
+      </section>`;
+  }
+  sel.onchange=()=>show(+sel.value);prev.onclick=()=>show(pos+1);next.onclick=()=>show(pos-1);
+  host.querySelector(".wk-print").onclick=()=>{const t=host.querySelector(".wkraw");const open=t?.open;if(t)t.open=true;window.addEventListener("afterprint",()=>{if(t)t.open=open},{once:true});window.print()};
+  show(0);
+}
+
 app.classList.add("shellmode");
 app.innerHTML = `
 <div class="shell">
-  <aside class="side">
-    <a class="logo" href="/"><span class="lm">S</span><span><b>Socra Brand</b><small>Brand team console</small></span></a>
-    <nav class="tabs" role="tablist" aria-label="화면">
-      ${NAV.map(([g, items]) => `<div class="ng">${g}</div>` + items.map(([k, n]) => `<button role="tab" data-p="${k}" aria-selected="${k === "home"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${n}</span></button>`).join("")).join("")}
-    </nav>
-    <div class="sidefoot"><span class="dotlive"></span>인스타 수집 ${lastMeasured ? md(lastMeasured) : "—"}<a href="agency.html">에이전시 →</a></div>
-  </aside>
   <div class="mainc">
-    <header class="top"><div><h1 id="ptitle">한눈에</h1><p class="psub" id="psub">${SUB.home}</p></div><span class="meta">${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ".")} · <a href="/">메인으로</a></span></header>
+    <header class="top"><div><h1 id="ptitle">대시보드</h1><p class="psub" id="psub">${SUB.home}</p></div><span class="meta">${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ".")} <a href="/">메인으로</a></span></header>
+    <nav class="tabs" role="tablist" aria-label="대시보드">
+      ${NAV.map(([g, items]) => items.map(([k, n]) => `<button role="tab" data-p="${k}" aria-selected="${k === "home"}"><span>${n}</span></button>`).join("")).join("")}
+    </nav>
     <section class="panel on" id="p-home"></section>
     <section class="panel" id="p-proj"></section>
     <section class="panel" id="p-brand"></section>
@@ -702,14 +868,15 @@ app.innerHTML = `
 app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   app.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   app.querySelectorAll("section.panel").forEach(s => s.classList.toggle("on", s.id === "p-" + b.dataset.p));
-  app.querySelector("#ptitle").textContent = b.querySelector("span").textContent;
+  app.querySelector("#ptitle").textContent = b.dataset.p === "home" ? "대시보드" : b.querySelector("span").textContent;
   app.querySelector("#psub").textContent = SUB[b.dataset.p] || "";
-  history.replaceState(null, "", b.dataset.p === "home" ? location.pathname : "#" + b.dataset.p);
+  history.replaceState(null, "", location.pathname + location.search + (b.dataset.p === "home" ? "" : "#" + b.dataset.p));
+  if (b.closest("nav").scrollWidth>b.closest("nav").clientWidth) b.scrollIntoView({block:"nearest",inline:"nearest"});
+  if (window.frameElement?.closest(".dashboard-flow")) window.parent.scrollTo({top:0});
   window.scrollTo({ top: 0 });
 });
 // 늘 '한눈에'로 연다. 다른 탭은 주소 뒤 #insta 처럼 붙이면 바로 열린다
 { const t = location.hash.slice(1) || (OWNER ? "" : "insta"); if (t) (app.querySelector(`nav.tabs button[data-p="${CSS.escape(t)}"]`) || (!OWNER && app.querySelector('nav.tabs button[data-p="insta"]')))?.click(); }
-if (!OWNER) app.querySelector(".sidefoot a[href='agency.html']")?.remove();
 
 /* 브랜드 검색 */
 {
@@ -1008,7 +1175,7 @@ const dday = s => { if (!s) return ""; const n = Math.round((new Date(s) - new D
 const dlabel = s => s ? `${calendarLabel(s)} ${dow(s)}` : "";
 const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
 /* 이번 주 정리 (12/1): 주간 미팅용 한 장 — 결론 → 바꾸는 것 → 반응 묶음 → 화요일 릴스 → 편성 → 정할 것 */
-{
+if(OWNER){
   const P = app.querySelector("#p-brief");
   const pb = (playbooks || []).filter(p => p.project === "ig_card" && p.status === "현행").sort((a, b) => b.version_on.localeCompare(a.version_on) || b.id - a.id)[0] || {};
   const M = pb.meeting || {}, RL = pb.reels || {}, SR = pb.series || [];
@@ -1098,7 +1265,19 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
       <div class="bfoot"><span>숫자는 인스타 인사이트 수집일 ${lastMeasured ? calendarLabel(String(lastMeasured).slice(0, 10)) : "—"} · '올린 지 N일'은 3일이 안 된 글이라 숫자가 더 오를 수 있음</span><button type="button" class="btn" id="brief-print">인쇄 · PDF</button></div>
     </section>
   </div>`;
-  P.querySelector("#brief-print").onclick = () => window.print();
+  P.querySelector("#brief-print").onclick = () => {
+    document.body.classList.add("print-old");
+    window.addEventListener("afterprint",()=>document.body.classList.remove("print-old"),{once:true});
+    window.print();
+  };
+  const legacy=document.createElement("details");
+  legacy.className="wklegacy";
+  legacy.innerHTML="<summary>기존 회의 자료와 실시간 운영 지표</summary>";
+  legacy.append(...Array.from(P.childNodes));
+  const weeklyHost=document.createElement("div");
+  weeklyHost.id="weekly";
+  P.append(weeklyHost,legacy);
+  weeklyArchive(weeklyHost);
 }
 
 /* 성공 공식 (12/1): 브랜드 계정 벤치마크 — 계정 중앙값 대비 배수로 특징별 성과 비교 */
@@ -1273,6 +1452,7 @@ const toast = (() => { const el = document.createElement("div"); el.className = 
       <div class="kpi"><span>이번 주 마감</span><b>${weekN}</b></div>
       <div class="kpi meta2"><span>${dlabel(TODAY)}</span><small class="${stale ? "bk" : ""}">진행 상태 ${syncAt ? md(syncAt) + " " + hm(syncAt) : "—"}${stale ? " · 갱신 지연" : ""}</small><small>인스타 수집 ${lm ? calendarLabel(lm) : "—"}</small></div>
     </div>
+    ${weeklyLink()}
     <div class="ilhome"><b>인스타 자동학습</b><span>${igSummary}</span><span>${igStamp(igLast?.checked)} · ${igHealth}</span><a class="tb go-tab" data-go="insta" href="#insta">기록 보기 →</a></div>
     ${(igStale||igLast&&igLast.state!=="ok") ? `<div class="alert"><b>${igHealth}</b> · Mac 실행 상태와 Chrome의 브랜드 로그인, 게시물 인사이트를 확인해 주세요.</div>` : unposted.length ? `<div class="alert soft"><b>미수집</b> ${esc(unposted.join(", "))} · 다음 수집 때 반영</div>` : ""}
     <div class="cols">
