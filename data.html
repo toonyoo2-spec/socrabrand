@@ -436,7 +436,7 @@ form.add button,.btn{border-radius:8px}
 .ilmetrics div+div{border-left:1px solid #dbe4dc}
 .ilmetrics b{display:block;font-size:1.25rem;color:#194632}
 .iltools{justify-content:space-between;margin-bottom:8px}
-.iltools input{border:1px solid #d9e2db;border-radius:7px;font:inherit;font-size:.82rem;padding:7px 10px;max-width:100%}
+.iltools select,.iltools input{border:1px solid #d9e2db;border-radius:7px;font:inherit;font-size:.82rem;padding:7px 10px;max-width:100%}
 .ilitem,.illog{border-top:1px solid var(--grid,#e1e8e3);font-size:.83rem}
 .ilitem summary,.illog summary{padding:12px 0;cursor:pointer}
 .ilitem summary{display:grid;grid-template-columns:15px minmax(0,1fr) minmax(202px,auto) minmax(168px,auto);gap:12px;align-items:center;list-style:none}
@@ -647,28 +647,28 @@ function renderIgLearning(el) {
     const p=byId.get(String(x.id)), due=nextDay(x), pts=x.pts||[], last=pts.at(-1);
     const next=due ? `다음 측정 · ${due}일차 ${igStamp(Date.parse(x.exact_time)+due*864e5)} 이후` : "";
     const code=/^[\w-]{5,30}$/.test(x.code||"")?x.code:"";
-    return `<details class="ilitem"><summary><span class="iltitle"><small>${calendarLabel(x.d)} · ${format(x.fmt)} · ${esc(p?.bucket||"미분류")}</small><b>${esc(p?.title||code||"제목 미확인")}</b></span><span class="ilnums">도달 ${fmt(last?.[1])}　저장 ${fmt(last?.[2])}　공유 ${fmt(last?.[3])}</span><span class="ilstate">${stage(x)}<small>${next||("측정 "+pts.length+"회")}</small></span></summary>
+    return `<details class="ilitem"><summary><span class="iltitle"><small>${calendarLabel(x.d)} · ${format(x.fmt)} · ${esc(p?.bucket||"미분류")}${x.fmt==="card"&&p?.bucket&&!cardNames.includes(p.bucket)?" (이전)":""}</small><b>${esc(p?.title||code||"제목 미확인")}</b></span><span class="ilnums">도달 ${fmt(last?.[1])}　저장 ${fmt(last?.[2])}　공유 ${fmt(last?.[3])}</span><span class="ilstate">${stage(x)}<small>${next||("측정 "+pts.length+"회")}</small></span></summary>
     <div class="ilbody">${code?`<a href="https://www.instagram.com/realacademy_official/${x.fmt==="reel"?"reel":"p"}/${code}/" target="_blank" rel="noopener noreferrer">게시물 열기 ↗</a>`:"기존 수집 기록"}${x.comparison_id?` · 관찰 비교 #${fmt(x.comparison_id)} · 질문형 기준 ${x.result==null?"판정 대기":x.result>0?"상승":x.result<0?"하락":"동률"}`:""}
     ${x.exact_time?`<div class="ilsteps">${[1,3,7,14].map(n=>`<span class="${x.days_done?.includes(n)?"ok":""}">${n}일차 ${x.days_done?.includes(n)?"✓":Date.parse(x.exact_time)+(n+1)*864e5<Date.now()?"미측정":"대기"}</span>`).join("")}</div>`:""}
     ${pts.length?`<div class="tablewrap flat"><table><thead><tr><th>측정일</th><th>도달</th><th>저장</th><th>공유</th><th>조회</th><th>팔로우</th></tr></thead><tbody>${pts.map(row=>`<tr><td>${esc(row[0])}</td>${row.slice(1).map(v=>`<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"측정 대기"}</div></details>`;
   };
   el.innerHTML=`<header class="bh"><h2>수집과 학습 기록</h2><span class="sub">Instagram 웹 · ${igStamp(igLast?.checked)} ${igHealth}</span></header>
     <div class="ilmetrics">${[["실측 게시물",items.filter(x=>x.pts?.some(p=>p[1]>0)).length,"편"],["관찰 비교",comparisons,"쌍"],["사전 실험 연결",trials,"쌍"],["제작 기준 적용",active,"건"]].map(([k,v,u])=>`<div>${k}<b>${fmt(v)}${u}</b></div>`).join("")}</div>
-    <div class="iltools"><div class="chips sm">${[["all","전체"],["card","카드뉴스"],["reel","릴스"],["web","웹 수집"]].map(([k,t])=>`<button type="button" data-kind="${k}" aria-pressed="${k==="all"}">${t}</button>`).join("")}</div><input type="search" placeholder="제목 또는 시리즈 검색" aria-label="학습 기록 검색"></div>
+    <div class="iltools"><div class="chips sm">${[["all","전체"],["card","카드뉴스"],["reel","릴스"],["web","웹 수집"]].map(([k,t])=>`<button type="button" data-kind="${k}" aria-pressed="${k==="all"}">${t}</button>`).join("")}</div><input type="search" placeholder="제목 또는 카테고리 검색" aria-label="학습 기록 검색"><select aria-label="학습 기록 카테고리"><option value="">카테고리 전체</option>${CARD_SLOTS.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")}</select></div>
     <div id="ilrows"></div><button class="tb" type="button" id="ilmore">더 보기</button>
     <details class="illog"><summary>제작 기준 변경 이력 · ${fmt(editions.length)}건</summary><p>사전 실험 연결 대기 ${fmt(planned)}쌍 · 관찰 비교 판정 ${fmt(scored)}쌍. 같은 시리즈의 질문형과 서술형 첫 줄을 비교합니다. 카드뉴스는 7일차 저장률, 릴스는 공유율로 판단합니다. 서로 다른 세 주에 개선되고 하락이나 동률이 없으면 다음 초안에 반영합니다.</p>
     ${editions.map(v=>`<p>${igStamp(v.updated_at)} · ${esc(v.series)} / ${format(v.fmt)} · ${v.rule_code==="ig-caption-q"?"질문형 첫 줄":esc(v.rule_code)} v${fmt(v.edition)} · <b>${decision[v.mode]||"대기"}</b> · 상승 ${fmt(v.wins)} / 하락 ${fmt(v.losses)} / 동률 ${fmt(v.ties)}</p>`).join("")||"아직 변경된 기준이 없습니다."}</details>
     <details class="illog"><summary>최근 수집 실행 · ${fmt(checks.length)}회</summary><p>매일 오전 10시 15분과 저녁 8시 15분에 확인합니다. Mac과 Chrome의 브랜드 계정 로그인이 필요합니다.</p>${checks.map(c=>`<p>${igStamp(c.checked)} · ${scanName(c.state)} · 새 측정 ${fmt(c.n)}편</p>`).join("")}</details>`;
-  const input=el.querySelector("input"), more=el.querySelector("#ilmore");
+  const filter=el.querySelector("select"),input=el.querySelector("input"), more=el.querySelector("#ilmore");
   let kind="all",limit=4;
   function draw(){
     const term=input.value.trim().toLowerCase();
-    const matches=items.filter(x=>{const p=byId.get(String(x.id));return (kind==="all"||kind===x.fmt||(kind==="web"&&x.code))&&[p?.title,p?.bucket].join(" ").toLowerCase().includes(term);});
+    const matches=items.filter(x=>{const p=byId.get(String(x.id));return (!filter.value||x.fmt==="card"&&p?.bucket===filter.value)&&(kind==="all"||kind===x.fmt||(kind==="web"&&x.code))&&[p?.title,p?.bucket].join(" ").toLowerCase().includes(term);});
     el.querySelector("#ilrows").innerHTML=matches.slice(0,limit).map(card).join("")||'<p class="empty">해당 기록이 없습니다.</p>';
     more.hidden=matches.length<=limit;more.textContent=`더 보기 · ${matches.length-limit}편 남음`;
   }
-  el.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{kind=b.dataset.kind;limit=4;el.querySelectorAll("[data-kind]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()});
-  input.oninput=()=>{limit=4;draw()};more.onclick=()=>{limit+=10;draw()};draw();
+  el.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{kind=b.dataset.kind;if(kind==="reel")filter.value="";limit=4;el.querySelectorAll("[data-kind]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()});
+  filter.onchange=()=>{if(kind==="reel"&&filter.value)el.querySelector('[data-kind="card"]').click();limit=4;draw()};input.oninput=()=>{limit=4;draw()};more.onclick=()=>{limit+=10;draw()};draw();
 }
 
 const NAV_ALL = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기록"]]], ["인스타그램", [["brief", "이번 주 정리"], ["insta", "인스타 대시보드"], ["bench", "성공 공식"]]], ["브랜드", [["brand", "브랜드 검색"], ["comp", "경쟁사"], ["learn", "관찰 기록"]]]];
@@ -676,7 +676,7 @@ const NAV_ALL = [["운영", [["home", "한눈에"], ["proj", "프로젝트 기�
 const OWNER = (await qSafe("agency_owners?select=user_id&limit=1")).length > 0;
 const VIEW_ONLY = ["insta", "bench"];
 const NAV = OWNER ? NAV_ALL : NAV_ALL.map(([g, items]) => [g, items.filter(([k]) => VIEW_ONLY.includes(k))]).filter(([, items]) => items.length);
-const SUB = { brief: "주간 미팅용 요약. 바꾸는 것, 반응별 글, 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 시리즈 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
+const SUB = { brief: "주간 미팅용 요약. 바꾸는 것, 반응별 글, 화요일 릴스", home: "결정·내 차례·일정을 한 화면에", proj: "프로젝트별 변화 이력", insta: "성과 지표 · 운영 방향 · 카드뉴스 카테고리 · 실험", bench: "브랜드 계정 벤치마크 · 특징별 효과", brand: "네이버 검색 점유율 · 브랜드 연상", comp: "경쟁사 채널 관찰", learn: "에이전시가 쌓은 관찰과 학습" };
 app.classList.add("shellmode");
 app.innerHTML = `
 <div class="shell">
@@ -737,13 +737,22 @@ if (!OWNER) app.querySelector(".sidefoot a[href='agency.html']")?.remove();
 }
 
 /* 인스타 대시보드 v2 (12/1): 결정 순서 — 지표 → 운영 방향 → 시리즈 → 형식 → 실험 → 추이 → 게시물 */
-// 편성 칸(11/19~) + 이전 시리즈. 새 시리즈는 게시물 표에서 고르면 목록에 남는다.
-const BASE_TOPICS = ["REAL STEP", "REAL TALK · 에코 영어 (릴스)", "REAL PLAN", "이번 주말 뭐하지?", "이럴 땐 어떡하지?", "영어 어원", "학교·교육 정보", "자연·과학 왜?", "영어 퀴즈", "브랜드 광고"];
-const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).filter(Boolean)])];
+// 운영 편성에서 현재 카드 카테고리만 가져온다. 릴스와 과거 기록은 분리한다.
+const CARD_SLOTS = igStatus?.slots?.length ? igStatus.slots : [
+  {day:"월",name:"REAL STEP",label:"학년 노트"},{day:"수",name:"REAL PLAN",label:"신청 달력"},
+  {day:"목",name:"이번 주말 뭐하지?",label:"나들이 수첩"},{day:"금",name:"이럴 땐 어떡하지?",label:"냉장고 메모"}
+];
+const cardNames = CARD_SLOTS.map(x=>x.name);
+const currentWeek = p => (p.weekly||[]).map(x=>{
+  const slot = p.status==="현행" && CARD_SLOTS.find(c=>c.day===x.day);
+  return slot ? {...x,now:slot.name,next:slot.label,state:"운영 중"} : x;
+});
+const reelPost = p => ["reel","reels","clips","video"].includes(p.metrics?.type)||(!p.metrics?.type&&igStatus?.items.some(x=>x.id===p.id&&x.fmt==="reel"));
+
 {
   const P = app.querySelector("#p-insta");
   // 게시물 형식이 비어 있을 때는 원장에서 확인된 과거 릴스만 포함한다.
-  const isReel = r => ["reel", "reels", "clips", "video"].includes(r.m.type) || (!r.m.type && igStatus?.items.some(x=>x.id===r.id&&x.fmt==="reel"));
+  const isReel = reelPost;
   const FMT = r => isReel(r) ? "릴스" : "카드";
   const rows = posts.map(p => { const m = p.metrics || {}; return { ...p, m }; });
   rows.forEach(r => { r.f = FMT(r); });
@@ -785,13 +794,13 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
 
   P.innerHTML = `
   <div class="ihead"><div><h2>인스타그램</h2><p class="note">최근 4주 게시물을 그 전 4주와 비교. 작은 그래프는 최근 8주의 주별 흐름. 수집 ${lastMeasuredI ? md(lastMeasuredI) : "—"}. 최근 글은 숫자가 덜 쌓여 낮게 보일 수 있음.</p></div>
-    <nav class="ijump">${[["i-learn", "자동학습"], ["i-dir", "운영 방향"], ["i-series", "시리즈"], ["i-fmt", "형식"], ["i-exp", "실험"], ["i-trend", "추이"], ["i-posts", "게시물"]].map(([id, n]) => `<a href="#${id}" data-j="${id}">${n}</a>`).join("")}</nav></div>
+    <nav class="ijump">${[["i-learn", "자동학습"], ["i-dir", "운영 방향"], ["i-series", "카테고리"], ["i-fmt", "형식"], ["i-exp", "실험"], ["i-trend", "추이"], ["i-posts", "게시물"]].map(([id, n]) => `<a href="#${id}" data-j="${id}">${n}</a>`).join("")}</nav></div>
   <div class="ikpis" id="i-kpi"></div>
   <section class="box" id="i-learn"></section>
   <section class="box" id="i-dir"></section>
-  <section class="box" id="i-series"><header class="bh"><h2>시리즈 성적표</h2><span class="sub">도달 지수는 같은 형식(카드 또는 릴스) 평균을 1로 본 값. 3편이 안 되면 판단하지 않음.</span>
+  <section class="box" id="i-series"><header class="bh"><h2>카드뉴스 카테고리별 성과</h2><span class="sub">도달 지수는 같은 형식(카드 또는 릴스) 평균을 1로 본 값. 3편이 안 되면 판단하지 않음.</span>
     <div class="chips sm" id="ser-win"><button type="button" data-w="8" aria-pressed="true">최근 8주</button><button type="button" data-w="0" aria-pressed="false">전체</button></div></header>
-    <div class="tablewrap flat"><table class="sct"><thead><tr><th class="l">시리즈</th><th>운영</th><th>편수</th><th class="l" style="min-width:150px">도달 지수</th><th>1천 명당 공유</th><th>1천 명당 저장</th><th>1천 명당 팔로우</th><th>처음 보는 사람</th><th class="l">최근 편</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap flat"><table class="sct"><thead><tr><th class="l">카테고리</th><th>운영</th><th>편수</th><th class="l" style="min-width:150px">도달 지수</th><th>1천 명당 공유</th><th>1천 명당 저장</th><th>1천 명당 팔로우</th><th>처음 보는 사람</th><th class="l">최근 편</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="box" id="i-fmt"><header class="bh"><h2>형식 비교</h2><span class="sub">최근 8주. 카드는 저장을, 릴스는 처음 보는 사람을 봄</span></header><div class="fmx"></div></section>
   <section id="i-exp"><header class="bh" style="margin:24px 0 2px"><h2>실험</h2><span class="sub">시작 전에 무엇으로 판단할지 정하고, 끝나면 결과를 적음</span></header><div id="exp-list"></div></section>
@@ -803,7 +812,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   <section id="i-posts"><header class="bh" style="margin:24px 0 2px"><h2>게시물</h2><span class="sub">열 제목을 누르면 정렬. 지수는 같은 형식 평균을 1로 본 도달</span>
     <div class="chips sm" id="post-f"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="카드" aria-pressed="false">카드</button><button type="button" data-f="릴스" aria-pressed="false">릴스</button></div></header>
     <div class="tablewrap"><table id="post-t"><thead><tr>
-      <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">시리즈</th><th data-k="reach">도달</th><th data-k="idx">지수</th>
+      <th data-k="posted_date">날짜</th><th class="l" data-k="title">게시물</th><th data-k="bucket">카테고리</th><th data-k="reach">도달</th><th data-k="idx">지수</th>
       <th data-k="nonfollower_pct">처음 보는 사람</th><th data-k="sh1k">1천 명당 공유</th><th data-k="sv1k">1천 명당 저장</th><th data-k="follows">팔로우</th><th data-k="views">조회</th>
       <th data-k="likes">좋아요</th><th data-k="comments">댓글</th><th data-k="profile_visits">프로필 방문</th></tr></thead><tbody></tbody></table></div>
     <details class="wkd"><summary>주별 누적 표</summary><div class="tablewrap" tabindex="0"><table class="wkt"><thead><tr><th class="l">주간</th><th>게시물</th><th>조회</th><th>도달</th><th>처음 보는 사람 평균</th><th>공유</th><th>저장</th><th>팔로우</th><th>프로필 방문</th></tr></thead><tbody>
@@ -837,8 +846,8 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
     B.innerHTML = `<header class="bh"><h2>운영 방향</h2><span class="c">${md(p.version_on)}</span>${p.status !== "현행" ? `<span class="act a-end">이전 버전</span>` : ""}
       ${pbs.length > 1 ? `<select class="pst" id="pb-ver" aria-label="버전">${pbs.map(x => `<option value="${x.id}"${x.id === p.id ? " selected" : ""}>${md(x.version_on)} ${esc(x.status)}</option>`).join("")}</select>` : `<span class="sub">버전 1</span>`}</header>
       ${p.diagnosis ? `<p class="dg"><b>진단</b>${esc(p.diagnosis)}</p>` : ""}
-      <div class="tablewrap flat"><table class="wkp"><thead><tr><th class="l" style="min-width:44px">요일</th><th class="l">지금</th><th class="l">다음</th><th>상태</th></tr></thead><tbody>
-        ${(p.weekly || []).map(x => `<tr><td class="l"><b>${esc(x.day)}</b></td><td class="l mu">${esc(x.now)}</td><td class="l">${esc(x.next)}</td><td>${actTag(x.state)}</td></tr>`).join("")}
+      <div class="tablewrap flat"><table class="wkp"><thead><tr><th class="l" style="min-width:44px">요일</th><th class="l">현재 편성</th><th class="l">형식·계획</th><th>상태</th></tr></thead><tbody>
+        ${currentWeek(p).map(x => `<tr><td class="l"><b>${esc(x.day)}</b></td><td class="l mu">${esc(x.now)}</td><td class="l">${esc(x.next)}</td><td>${actTag(x.state)}</td></tr>`).join("")}
       </tbody></table></div>
       <div class="dirx">
         <details><summary>화요일 릴스 운영</summary><dl class="exkv">
@@ -854,22 +863,17 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
 
   /* 3. 시리즈 스코어카드 */
   let serWin = 8;
-  const ORDER = ["신규", "강화", "조정", "형식 이동", "유지", "종료"];
   function drawSeries() {
     const from = serWin ? shiftDate(today, -serWin * 7) : "0000";
-    const plan = Object.fromEntries((pbSel?.series || []).map(s => [s.name, s]));
-    const groups = {};
-    rows.filter(r => r.posted_date >= from).forEach(r => (groups[r.bucket || "미분류"] ||= []).push(r));
-    // 운영 방향에만 있고 아직 글이 없는 시리즈도 행으로 (신규 칸)
-    Object.keys(plan).forEach(n => { const alias = n.replace(/ \(릴스\)$/, ""); if (!groups[n] && !groups[alias]) groups[n] = []; });
-    const list = Object.entries(groups).map(([t, g]) => {
-      const pl = plan[t] || plan[t + " (릴스)"];
-      const fm = g.length ? (g.filter(r => r.f === "릴스").length > g.length / 2 ? "릴스" : "카드") : (/릴스/.test(t) ? "릴스" : "카드");
-      const idx = avg(g.map(r => r.idx).filter(v => v != null));
-      return { t, g, n: g.length, fm, idx, sh: per1k(g, "shares"), sv: per1k(g, "saves"), fo: per1k(g, "follows"), nf: avgOf(g, "nonfollower_pct"), last: [...g].sort((a, b) => b.posted_date.localeCompare(a.posted_date))[0], pl };
+    const current = rows.filter(r=>r.posted_date>=from && r.f==="카드" && cardNames.includes(r.bucket));
+    const mean = avgOf(current,"reach");
+    const list = CARD_SLOTS.map(({name:t,day,label})=>{
+      const g=current.filter(r=>r.bucket===t);
+      const v=avgOf(g,"reach");
+      const pl={act:"운영 중",why:day+"요일 · "+label};
+      return {t,g,pl,n:g.length,fm:"카드",idx:mean&&v!=null?v/mean:null,sh:per1k(g,"shares"),sv:per1k(g,"saves"),fo:per1k(g,"follows"),nf:avgOf(g,"nonfollower_pct"),last:[...g].sort((a,b)=>b.posted_date.localeCompare(a.posted_date))[0]};
     });
-    const base = { sh: per1k(rows.filter(r => r.posted_date >= from && r.f === "카드"), "shares"), sv: per1k(rows.filter(r => r.posted_date >= from && r.f === "카드"), "saves") };
-    list.sort((a, b) => { const oa = ORDER.indexOf(a.pl?.act), ob = ORDER.indexOf(b.pl?.act); return (oa < 0 ? 9 : oa) - (ob < 0 ? 9 : ob) || (b.idx ?? -1) - (a.idx ?? -1); });
+    const base={sh:per1k(current,"shares"),sv:per1k(current,"saves")};
     const mxI = Math.max(1.6, ...list.map(x => x.idx || 0));
     const hi = (v, b) => v != null && b && v >= b * 1.2 ? " class=\"hi\"" : "";
     P.querySelector("#i-series tbody").innerHTML = list.map(x => `<tr${x.pl?.act === "종료" ? ' class="ended"' : ""}>
@@ -879,7 +883,7 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
       <td class="l">${x.n < 3 ? `<span class="mu" style="font-size:.76rem">${x.n ? "판단 보류 · " + fmt(x.idx, 2) + "×" : "글 없음"}</span>` : `<div class="ixb"><span class="t"><i class="${x.idx >= 1.2 ? "hi" : x.idx <= 0.85 ? "lo" : ""}" style="width:${Math.min(100, x.idx / mxI * 100)}%"></i><em style="left:${1 / mxI * 100}%"></em></span><span>${fmt(x.idx, 2)}×</span></div>`}</td>
       <td${x.fm === "카드" ? hi(x.sh, base.sh) : ""}>${fmt(x.sh, 1)}</td><td${x.fm === "카드" ? hi(x.sv, base.sv) : ""}>${fmt(x.sv, 1)}</td><td>${fmt(x.fo, 2)}</td><td>${x.nf == null ? "—" : fmt(x.nf, 1) + "%"}</td>
       <td class="l last" title="${x.last ? esc(x.last.title) : ""}">${x.last ? calendarLabel(x.last.posted_date) + " " + esc(x.last.title) : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="l empty">시리즈를 고른 게시물 없음</td></tr>`;
-    P.querySelector("#i-series .sub").textContent = `도달 지수는 같은 형식 평균을 1로 본 값(세로선이 1). 굵은 숫자는 카드 평균의 1.2배 이상. 3편이 안 되면 판단하지 않음.`;
+    P.querySelector("#i-series .sub").textContent = `현행 ${CARD_SLOTS.length}개 카테고리 · ${current.length}편. 도달 지수는 해당 기간 네 카테고리 평균이 1입니다. 3편 미만은 판단을 보류합니다. 이전 분류와 릴스는 게시물에서 확인할 수 있습니다.`;
   }
   P.querySelectorAll("#ser-win button").forEach(b => b.onclick = () => { serWin = +b.dataset.w; P.querySelectorAll("#ser-win button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSeries(); });
   drawSeries();
@@ -906,7 +910,12 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   /* 6. 게시물 */
   const tb = P.querySelector("#post-t tbody"); let key = "posted_date", dir = -1, pf = "";
   const val = (r, k) => ["posted_date", "title", "bucket"].includes(k) ? r[k] : ["idx", "sh1k", "sv1k"].includes(k) ? r[k] : r.m[k];
-  const bucketSelect = r => `<select data-id="${r.id}" aria-label="시리즈"><option value="">미분류</option>${TOPICS(rows).map(t => `<option${t === r.bucket ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const bucketSelect = r => {
+    const choices=r.f==="릴스"?["REAL TALK"]:cardNames;
+    const old=r.bucket && !choices.includes(r.bucket);
+    if(!OWNER || old) return esc(r.bucket||"미분류")+(old?' <small class="mu">이전</small>':"");
+    return `<select data-id="${r.id}" aria-label="${r.f==="릴스"?"릴스 시리즈":"카드뉴스 카테고리"}">${!r.bucket?'<option disabled selected value="">미분류</option>':""}${choices.map(t=>`<option value="${esc(t)}"${r.bucket===t?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  };
   const draw = () => {
     const s = rows.filter(r => !pf || r.f === pf).sort((a, b) => { const x = val(a, key), y = val(b, key); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir; });
     tb.innerHTML = s.map(r => `<tr><td>${calendarLabel(r.posted_date)}</td><td class="l">${esc(r.title)}<span class="tag">${r.f}</span></td><td>${bucketSelect(r)}</td>
@@ -919,8 +928,9 @@ const TOPICS = list => [...new Set([...BASE_TOPICS, ...list.map(r => r.bucket).f
   tb.addEventListener("change", async e => {
     const sel = e.target.closest("select[data-id]"); if (!sel) return;
     const r = rows.find(x => String(x.id) === sel.dataset.id); if (!r) return;
-    const before = r.bucket; r.bucket = sel.value || null; sel.disabled = true;
-    try { await w(`agency_content_log?id=eq.${r.id}`, "PATCH", { bucket: r.bucket }, "return=minimal"); drawSeries(); }
+    if(!OWNER || !(r.f==="릴스"?["REAL TALK"]:cardNames).includes(sel.value)) return;
+    const before = r.bucket; r.bucket = sel.value; sel.disabled = true;
+    try { await w(`agency_content_log?id=eq.${r.id}`, "PATCH", { bucket: r.bucket }, "return=minimal"); const original=posts.find(p=>p.id===r.id); if(original) original.bucket=r.bucket; drawSeries();renderIgLearning(P.querySelector("#i-learn")); }
     catch (err) { r.bucket = before; sel.value = before || ""; alert("저장 실패 · " + err.message); }
     finally { sel.disabled = false; }
   });
@@ -1003,9 +1013,9 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
   const pb = (playbooks || []).filter(p => p.project === "ig_card" && p.status === "현행").sort((a, b) => b.version_on.localeCompare(a.version_on) || b.id - a.id)[0] || {};
   const M = pb.meeting || {}, RL = pb.reels || {}, SR = pb.series || [];
   const clean = t => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, "").replace(/\s+/g, " ").trim();
-  const isReel = m => ["reel", "clips", "video"].includes(m.type) || (!m.type && m.reach > 0 && m.views / m.reach < 1.5);
+  const isReel = reelPost;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  const R = posts.map(p => { const m = p.metrics || {}; const react = m.reach > 0 ? ((m.saves || 0) + (m.shares || 0)) / m.reach * 1000 : null; return { ...p, m, reel: isReel(m), react, fresh: p.posted_date > shiftDate(today, -3) }; }).filter(r => r.react != null);
+  const R = posts.map(p => { const m = p.metrics || {}; const react = m.reach > 0 ? ((m.saves || 0) + (m.shares || 0)) / m.reach * 1000 : null; return { ...p, m, reel: isReel(p), react, fresh: p.posted_date > shiftDate(today, -3) }; }).filter(r => r.react != null);
   const cards = R.filter(r => !r.reel), reels = R.filter(r => r.reel);
   const TIER = [["A", 10, "저장+공유 10 이상"], ["B", 5, "5~10"], ["C", -1, "5 미만"]];
   const tierOf = v => TIER.find(t => v >= t[1])[0];
@@ -1018,12 +1028,6 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
   const comp = l => Object.entries(l.reduce((o, r) => (o[r.bucket || "미분류"] = (o[r.bucket || "미분류"] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
   // 시리즈별 묶음 분포 — '바꾸는 것' 근거 숫자
   const sStat = name => { const l = cards.filter(r => r.bucket === name); if (!l.length) return null; const a = l.filter(r => r.t === "A").length, c = l.filter(r => r.t === "C").length; return { n: l.length, a, c, react: avg(l.map(r => r.react)) }; };
-  const COLS = [
-    ["stop", "그만", "종료", s => s.act === "종료"],
-    ["change", "바꿔서 계속", "조정 · 형식 이동", s => s.act === "조정" || s.act === "형식 이동"],
-    ["keep", "계속 키움", "강화", s => s.act === "강화"],
-    ["start", "새로 시작", "신규", s => s.act === "신규"]
-  ];
   const sItem = s => { const st = sStat(s.name); const when = s.start ? `${esc(s.start)} 시작` : s.end ? esc(s.end) : ""; return `<li><div class="skn"><b>${esc(s.name)}</b>${when ? `<span class="skw">${when}</span>` : ""}</div>
       ${st ? `<div class="skm">${st.n}편 · <span class="tA">잘 됨 ${st.a}</span> · <span class="tC">거의 없음 ${st.c}</span></div>` : ""}
       <p>${esc(s.why)}</p></li>`; };
@@ -1035,7 +1039,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
         <div class="bmix">${comp(list).map(([n, c]) => `<span>${esc(n)} ${c}</span>`).join("")}</div>${extra}</div>
       <ol class="bp">${list.sort((a, b) => b.react - a.react).map(postRow).join("")}</ol></div>`;
   const tierL = k => cards.filter(r => r.t === k);
-  const W = pb.weekly || [];
+  const W = currentWeek(pb);
   const EP = RL.episodes || [];
   const openAsk = (asks || []).filter(a => a.status === "열림" && /ig|insta|card|reel/i.test(a.project || ""));
   const first = cards.length ? cards.map(r => r.posted_date).sort()[0] : null;
@@ -1056,8 +1060,8 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
     </section>
 
     <section class="box">
-      <header class="bh"><h2>무엇을 바꾸나</h2><span class="sub">시리즈별 정리. 숫자는 지금까지 올린 카드의 반응 결과</span></header>
-      <div class="sk4">${COLS.map(([c, n, d, f]) => { const l = SR.filter(f); return `<div class="skc ${c}"><div class="skh"><b>${n}</b><span>${d} · ${l.length}</span></div><ul>${l.map(sItem).join("") || `<li class="none">없음</li>`}</ul></div>`; }).join("")}</div>
+      <header class="bh"><h2>이번 주 카드뉴스</h2><span class="sub">요일별 현행 카테고리와 누적 반응</span></header>
+      <div class="sk4">${CARD_SLOTS.map(slot=>`<div class="skc keep"><div class="skh"><b>${esc(slot.day)}요일</b><span>${esc(slot.label)}</span></div><ul>${sItem({name:slot.name,why:SR.find(s=>s.name===slot.name)?.why||""})}</ul></div>`).join("")}</div>
     </section>
 
     <section class="box">
@@ -1083,7 +1087,7 @@ const hm = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "2-digit", minut
     </section>
 
     <section class="box">
-      <header class="bh"><h2>새 주간 편성</h2><span class="sub">지금과 다음</span></header>
+      <header class="bh"><h2>새 주간 편성</h2><span class="sub">현행 카드 카테고리와 제작 형식</span></header>
       <div class="wkg">${W.map(w => `<div class="wd s-${esc(w.state)}"><div class="wdh"><b>${esc(w.day)}</b><span class="wst">${esc(w.state)}</span></div><div class="wnow">${w.now && w.now !== "—" ? esc(w.now) : "비어 있음"}</div><div class="wnext">${esc(w.next)}</div></div>`).join("")}</div>
     </section>
 
@@ -1253,8 +1257,8 @@ const toast = (() => { const el = document.createElement("div"); el.className = 
     const lastWk = igRows.filter(r => r.posted_date >= prevStart && r.posted_date < wkStart);
     const fol = metrics.filter(m => m.metric === "ig_followers").sort((a, b) => a.period.localeCompare(b.period));
     const folLast = fol.at(-1), folPrev = fol.at(-2);
-    const fourWk = igRows.filter(r => r.posted_date >= daysAgo(27) && !["reel", "clips", "video"].includes(r.m.type));
-    const byT = {}; fourWk.forEach(r => (byT[r.bucket || "미분류"] ||= []).push(r.m.reach));
+    const fourWk = igRows.filter(r => r.posted_date >= daysAgo(27) && !reelPost(r) && cardNames.includes(r.bucket));
+    const byT = Object.create(null); fourWk.forEach(r => (byT[r.bucket || "미분류"] ||= []).push(r.m.reach));
     const bestT = Object.entries(byT).filter(([, v]) => v.length >= 2).map(([t, v]) => [t, avg(v)]).sort((a, b) => b[1] - a[1])[0];
     const lm = lastMeasured ? String(lastMeasured).slice(0, 10) : null, gap = lm ? Math.round((new Date(TODAY) - new Date(lm)) / 864e5) : 99;
     const lastPost = posts.map(p => p.posted_date).sort().at(-1);
