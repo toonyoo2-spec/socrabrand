@@ -18,6 +18,16 @@ try {
      return inspectSlides(blob,keys);
    }
    const one=await make(['첫 질문','두 번째 질문','세 번째 질문']);
+   const unpacked=await window.JSZip.loadAsync(await one.blob.arrayBuffer());
+   for(const page of one.pages) {
+     const doc=new DOMParser().parseFromString(await unpacked.file(page.path).async('string'),'application/xml');
+     const panels=[...doc.getElementsByTagNameNS('*','cNvPr')].filter(n=>n.getAttribute('name')==='LX_answer_panel');
+     if(panels.length!==1) throw Error('정답칸 결과 확인 실패');
+     panels[0].parentNode.parentNode.remove();
+     unpacked.file(page.path,new XMLSerializer().serializeToString(doc));
+   }
+   const legacy=await inspectSlides(await unpacked.generateAsync({type:'blob'}),Object.keys(one.manifest));
+   if(compareSlides(one.manifest,legacy.manifest).changed.length)throw Error('기존 정답칸 때문에 수정본 전체 생성');
    const same=await make(['첫 질문','두 번째 질문','세 번째 질문']);
    const two=await make(['첫 질문','수정한 질문','세 번째 질문']);
    const three=await make(['첫 질문','수정한 질문','세 번째 질문'],'둘');

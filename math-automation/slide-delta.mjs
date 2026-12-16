@@ -50,6 +50,14 @@ export async function inspectSlides(blob, keys) {
       hashes.set(path,hash);return hash;
     }
     const doc=await xml(zip,path), dependencies=[];
+    // Existing decks were backfilled in place. Ignore only the generated
+    // off-canvas copy, retaining quiz answers in the original speaker notes.
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
+      for (const sp of elements(doc,'sp')) {
+        if (elements(sp,'cNvPr')[0]?.getAttribute('name')==='LX_answer_panel'
+            && Number(elements(sp,'off')[0]?.getAttribute('x'))<0) sp.remove();
+      }
+    }
     // PptxGenJS emits transient identifiers for Office fields. Their values and formatting matter.
     for (const field of elements(doc,'fld')) {
       field.removeAttribute('id');

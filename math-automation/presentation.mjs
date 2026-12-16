@@ -1,7 +1,8 @@
 import {bookQuestions} from './lesson-text.mjs?v=1';
 import {typeRuns,loadLessonFonts,KOREAN_FACE,NUMBER_SCALE} from './math-type.mjs?v=5';
 import {addGothicQuestion} from './gothic-question.mjs?v=12';
-import {fillTemplate} from './template-slides.mjs?v=5';
+import {fillTemplate} from './template-slides.mjs?v=6';
+import {addAnswerPanel,quizAnswer,resolveBookAnswers} from './answer-panel.mjs?v=1';
 import { closingRegion } from './closing-regions.mjs';
 import {quizPlan, quizWorkbook} from './quizn-export.mjs?v=2';
 import {addEchoScenes} from './intro.mjs?v=5';
@@ -345,9 +346,10 @@ async function assertSlidesFonts(bytes) {
 }
 
 export async function buildPresentation({
-  title, intro, templateBytes, topic, nextTopic, onSlideOrder, onPageKeys, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
+  title, intro, templateBytes, confirmMissing, topic, nextTopic, onSlideOrder, onPageKeys, picks, quizzes, appendix, homework=[], conceptFive=false, stageLabel = '퀴즈앤 ② · 교사부록', quizLabel = '퀴즈앤 ①',
 }, loadImage) {
-  const missing = bookQuestions(picks,appendix).filter(q => !q.gothic_content?.stem?.trim());
+  const books = bookQuestions(picks,appendix);
+  const missing = books.filter(q => !q.gothic_content?.stem?.trim());
   if (missing.length) {
     throw Error('교재 문항의 텍스트 전사가 필요합니다. '+missing.map(q=>bookSource(q,false)).join(', '));
   }
@@ -356,6 +358,7 @@ export async function buildPresentation({
     const labels = missingHomework.map(q => bookSource(q, false)).join(', ');
     throw Error('숙제 문항의 텍스트 전사가 필요합니다. ' + labels + ' · LX팀에서 해당 문항의 전사를 확인한 뒤 다시 반영해 주세요.');
   }
+  await resolveBookAnswers([...books,...homework],confirmMissing);
   await loadLessonFonts();
   const Pptx = await loadPptx();
   const deck = new Pptx();
@@ -370,6 +373,7 @@ export async function buildPresentation({
   for (const question of picks) {
     const slide = await frame(deck, question.section, bookSource(question,false)+(question.gothic_content?.tag && !question.label.includes(question.gothic_content.tag)?' · '+question.gothic_content.tag:''), 'lesson', question.book);
     await addGothicQuestion(slide, question, loadImage);
+    addAnswerPanel(slide,question.projection_answer);
     slide.addNotes('수업 문항 ' + question.slot + '번 · ' + question.book + ' ' + question.label);
   }
   for (const [i,{q,quiz}] of orderedQuizItems(quizzes,appendix).entries()) {
@@ -380,12 +384,14 @@ export async function buildPresentation({
       number+'번'+(source?' · '+source:''), !q || q.quizOne ? 'teacher' : 'appendix',undefined,conceptFive);
     if (q && (!quiz || quiz.book_quiz)) await addGothicQuestion(slide,q,loadImage);
     else await placeQuiz(slide,{kind:'choice',...quiz},conceptFive);
+    addAnswerPanel(slide,quiz ? quizAnswer(quiz) : q.projection_answer);
     if (q && quiz?.book_quiz) slide.addNotes('퀴즈 '+number+'번 · 정답 '+quiz.answer);
   }
   for (const q of homework) {
     const source = [bookSource(q, false), q.gothic_content.tag].filter(Boolean).join(' · ');
     const slide = await frame(deck, '숙제 풀이', source, 'lesson', q.book);
     await addGothicQuestion(slide, q, loadImage);
+    addAnswerPanel(slide,q.projection_answer);
   }
   const generated=await deck.write({outputType:'arraybuffer',compression:true});
   await assertSlidesFonts(generated);

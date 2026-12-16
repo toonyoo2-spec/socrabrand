@@ -28,6 +28,24 @@ try{
    ];
    const rejects=fn=>{try{fn();return false;}catch{return true;}};
    const xml=async(z,path)=>new DOMParser().parseFromString(await z.file(path).async('string'),'application/xml');
+   const {quizAnswer,resolveBookAnswers}=await import('../answer-panel.mjs');
+   if (quizAnswer({kind:'short',answer:'-(2)⁄(5)'})!=='-2/5' ||
+       quizAnswer({kind:'choice',answer:2,book_quiz:{mode:'single',originalAnswer:[3]}})!=='②' ||
+       quizAnswer({kind:'choice',answer:3,book_quiz:{mode:'pairs',originalAnswer:[1,4]}})!=='①, ④\n답 버튼 3')
+     throw Error('PPT 보기 기준 정답 변환 오류');
+   const unresolved=[{question_id:1},{question_id:1}];
+   let confirmations=0;
+   await resolveBookAnswers(unresolved,async()=>{confirmations++;return '0';});
+   if (confirmations!==1 || unresolved.some(q=>q.projection_answer!=='0')) throw Error('정답 중복 확인 오류');
+   const checkPanel=(doc,value)=>{
+     const parts=(node,name)=>[...node.getElementsByTagNameNS('*',name)];
+     const boxes=parts(doc,'sp').filter(s=>parts(s,'cNvPr')[0]?.getAttribute('name')==='LX_answer_panel');
+     if(boxes.length!==1)throw Error('정답칸 누락 또는 중복');
+     const box=boxes[0],transform=parts(box,'xfrm')[0];
+     const x=Number(parts(transform,'off')[0].getAttribute('x')),w=Number(parts(transform,'ext')[0].getAttribute('cx'));
+     if(!(w>0 && x+w<0) || !parts(box,'srgbClr').some(e=>e.getAttribute('val')==='D9EAD3') ||
+        parts(box,'t').map(t=>t.textContent).join('')!=='정답:'+value)throw Error('발표 화면 밖 정답칸 검증 실패');
+   };
    const hw = {book:'개념원리',label:'23p 7번',slot:1};
    const homeworkDeck = q => buildPresentation({title:'숙제',picks:[],quizzes:[],appendix:[],homework:[q]});
    let missing = '';
@@ -40,18 +58,23 @@ try{
      catch(error){caught=error.message.includes(sample.label)&&error.message.includes('전사');}
      if(!caught)throw Error('교재 문항 누락 차단 실패');
    }
-   const triangle = {...sample,gothic_content:{stem:'오른쪽 그림에서 삼각형의 한 변에 놓인 네 수의 합이 모두 같을 때',body:'[[그림1]]',figures:[[.25,.29,.8,.8]],choices:[],tables:[]}};
+   const triangle = {...sample,projection_answer:'12',gothic_content:{stem:'오른쪽 그림에서 삼각형의 한 변에 놓인 네 수의 합이 모두 같을 때',body:'[[그림1]]',figures:[[.25,.29,.8,.8]],choices:[],tables:[]}};
    const lesson=await buildPresentation({title:'수업',picks:[triangle],quizzes:[],appendix:[]},()=>blob);
    const lzip=await window.JSZip.loadAsync(await lesson.arrayBuffer());
    const ls=await xml(lzip,'ppt/slides/slide1.xml');
    if(!ls.documentElement.textContent.includes('삼각형')||ls.getElementsByTagNameNS('*','pic').length!==1)throw Error('지문 텍스트와 도형 분리 실패');
+   checkPanel(ls,'12');
    const diagram=ls.getElementsByTagNameNS('*','pic')[0];
    const left=Number(diagram.getElementsByTagNameNS('*','off')[0].getAttribute('x'))/914400;
    const width=Number(diagram.getElementsByTagNameNS('*','xfrm')[0].getElementsByTagNameNS('*','ext')[0].getAttribute('cx'))/914400;
    if(left<8 || width<3 || left+width>15.2)throw Error('지문과 그림 배치 또는 강사 영역 침범 '+left+' '+width);
-   const hwBlob = await homeworkDeck({...hw,gothic_content:{stem:'소인수의 합은?',choices:['24','50','84','117','270'],figures:[],tables:[]}});
+   const hwBlob = await homeworkDeck({...hw,projection_answer:'②',gothic_content:{stem:'소인수의 합은?',choices:['24','50','84','117','270'],figures:[],tables:[]}});
    const hwZip = await window.JSZip.loadAsync(await hwBlob.arrayBuffer());
    const hwSlide = await xml(hwZip,'ppt/slides/slide1.xml');
+   checkPanel(hwSlide,'②');
+   let missingAnswer=false;
+   try{await homeworkDeck({...hw,gothic_content:{stem:'답 미확인',choices:[]}});}catch(e){missingAnswer=e.message.includes('정답');}
+   if(!missingAnswer)throw Error('정답 미확인 문항 처리 오류');
    const hwText = [...hwSlide.getElementsByTagNameNS('*','t')].map(t => t.textContent).join('');
    if (!['소인수의 합은?','24','50','84','117','270'].every(t => hwText.includes(t)) || hwSlide.getElementsByTagNameNS('*','pic').length) throw Error('숙제 지문·보기 텍스트 출력 실패');
    const doc=await buildPresentation({title:'검증',picks:[],quizzes,appendix:[],conceptFive:true});
@@ -59,6 +82,7 @@ try{
    const slides=[];
    for(let i=1;i<=3;i++){
      const root=await xml(zip,'ppt/slides/slide'+i+'.xml');
+     checkPanel(root,['3개','②','O'][i-1]);
      const shapes=[...root.getElementsByTagNameNS('*','sp')];
      const bars=shapes.filter(s=>s.getElementsByTagNameNS('*','prstGeom')[0]?.getAttribute('prst')==='line');
      const txt=[...root.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('');

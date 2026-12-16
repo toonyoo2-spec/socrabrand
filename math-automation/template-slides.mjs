@@ -46,10 +46,18 @@ function scaleQuestionShape(node,ratio) {
     for(const a of attrs)if(child.hasAttribute(a))child.setAttribute(a,String(Math.round(Number(child.getAttribute(a))*ratio)));
   }
 }
+function isBlankAnswer(shape) {
+  if (shape.localName!=='sp' || !/^정답\s*[:：]?$/.test(textOf(shape))) return false;
+  const xfrm=first(shape,'xfrm');
+  return !!xfrm && Number(first(xfrm,'off')?.getAttribute('x'))+Number(first(xfrm,'ext')?.getAttribute('cx'))<=0;
+}
 async function placeContent(template, source, doc, file, number, ratio) {
   const sourceFile='ppt/slides/slide'+number+'.xml', content=await xml(source,sourceFile);
   const destTree=first(doc,'spTree');
   const old=Array.from(destTree.children).filter(n=>['sp','pic','graphicFrame','grpSp'].includes(n.localName));
+  for(const shape of old.filter(isBlankAnswer)) {
+    shape.remove();old.splice(old.indexOf(shape),1);
+  }
   if(old.length!==1 || old[0].localName!=='sp')throw Error('문항 자리의 원본 구성이 달라졌습니다.');
   old[0].remove();
   const relations=await xml(template,relPath(file));
@@ -280,7 +288,7 @@ export async function fillTemplate(bytes, generated, picks, extras, topic, nextT
   for(const id of parts(pres,'sldId')) {
     const ref=parts(rels,'Relationship').find(r=>r.getAttribute('Id')===id.getAttributeNS(REL,'id'));
     const file=target(main,ref.getAttribute('Target')), doc=await xml(template,file);
-    const shapes=parts(doc,'sp'), label=shapes.length===1?textOf(shapes[0]):'';
+    const shapes=parts(doc,'sp').filter(s=>!isBlankAnswer(s)), label=shapes.length===1?textOf(shapes[0]):'';
     const normal=label.match(/^(기본|예비)\s*문제\s*(\d+)$/);
     const quiz=label.match(/^(?:퀴즈앤|교사부록|RPM(?:\s*(?:Pro|빈출|고난도))?)\s*문제\s*(\d+)$/);
     let entry;

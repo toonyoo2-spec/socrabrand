@@ -2,12 +2,12 @@ import { requestWithTimeout } from './network.mjs?v=1';
 import {bookQuestions,waitForLessonText} from './lesson-text.mjs?v=1';
 import {waitForHomeworkText} from './homework-text.mjs?v=2';
 import {openConcept} from './concept-panel.mjs?v=9';
-import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=2';
+import {inspectSlides,compareSlides,extractSlides,chooseLegacyPages} from './slide-delta.mjs?v=3';
 import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=16';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
-import { buildPresentation, bookQuizPreview, quizExcel, writtenQuizText } from './presentation.mjs?v=41';
+import { buildPresentation, bookQuizPreview, quizExcel, writtenQuizText } from './presentation.mjs?v=42';
 import {mathFragment} from './authored-math.mjs?v=1';
 import { quizChanges, changedSlots, confirmSubmittedQuiz } from './quiz-versions.mjs?v=2';
 import { numericTimes } from './math-notation.mjs?v=1';
@@ -1731,7 +1731,7 @@ async function saveDestinations() {
 
 async function questionAssets(course, picks) {
   const ids=[...new Set(picks.map(p=>p.question_id).filter(id=>id!=null))];
-  const items=ids.length ? await table('math_question_index',{course_id:'eq.'+course.id,question_id:'in.('+ids.join(',')+')',select:'question_id,bundle_root_id,bundle_parts,book,section,page,label,preview_book,slide_crop,slide_prompt_crop,projection_asset,projection_layout,gothic_content'}) : [];
+  const items=ids.length ? await table('math_question_index',{course_id:'eq.'+course.id,question_id:'in.('+ids.join(',')+')',select:'question_id,bundle_root_id,bundle_parts,book,section,page,label,preview_book,slide_crop,slide_prompt_crop,projection_asset,projection_layout,gothic_content,projection_answer'}) : [];
   const withAsset=pick=>{
     const item=items.find(x=>x.question_id===pick.question_id);
     if (!item) throw Error('선택한 교재 문항을 찾을 수 없습니다.');
@@ -1777,6 +1777,34 @@ function preparedHomework(row,progress) {
   });
 }
 
+// Only for new textbook material without a checked solution. Keep the
+// confirmation local to this export so it cannot alter another teacher's key.
+function confirmProjectionAnswer(q) {
+  const dialog=document.createElement('dialog'), form=document.createElement('form');
+  const title=element('h3','왼쪽 정답칸 확인'), source=element('strong',q.book+' '+q.label);
+  const prompt=element('p',q.gothic_content.stem);
+  const label=element('label','아직 해설지와 연결되지 않은 문항입니다. 이번 PPT에 넣을 정답을 입력하세요.');
+  const input=document.createElement('textarea');
+  input.required=true;input.maxLength=160;input.rows=3;input.autofocus=true;
+  input.setAttribute('aria-label','PPT 정답');label.append(input);
+  const cancel=element('button','취소','secondary'), save=element('button','정답 넣기');
+  dialog.style.cssText='width:min(520px,94vw);max-height:90vh;overflow:auto';
+  form.style.cssText='display:grid;gap:14px';
+  cancel.type='button';save.type='submit';cancel.onclick=()=>dialog.close();
+  const actions=element('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px';
+  actions.append(cancel,save);form.append(title,source,prompt,label,actions);
+  dialog.append(form);document.body.append(dialog);
+  return new Promise((resolve,reject)=>{
+    form.onsubmit=e=>{e.preventDefault();if(input.value.trim())dialog.close('ok');};
+    dialog.onclose=()=>{
+      dialog.remove();
+      if(dialog.returnValue==='ok')resolve(input.value.trim());
+      else reject(new DOMException('취소','AbortError'));
+    };
+    dialog.showModal();
+  });
+}
+
 async function slideBlob(row, submission, selectedHomework,onPageKeys) {
   const {course,lesson} = row;
   const appendix = submission.stage_questions ?? [];
@@ -1788,7 +1816,7 @@ async function slideBlob(row, submission, selectedHomework,onPageKeys) {
   const next = (currentCourse()?.id===course.id ? state.lessons.find(l=>l.lesson===lesson.lesson+1) : null)
     ?? (template ? (await table('math_lessons',{course_id:'eq.'+course.id,lesson:'eq.'+(lesson.lesson+1),select:'topic',limit:1}))[0] : null);
   const templateBytes=template ? await (await request('/storage/v1/object/authenticated/math-ppt-templates/'+course.id+'/'+template+'-v1.pptx')).arrayBuffer() : null;
-  return buildPresentation({onPageKeys,title:deckTitle(row),intro:lessonIntro(course,lesson),templateBytes,topic:lesson.topic,nextTopic:next?.topic,picks:submission.selections.map(pick=>{
+  return buildPresentation({onPageKeys,confirmMissing:confirmProjectionAnswer,title:deckTitle(row),intro:lessonIntro(course,lesson),templateBytes,topic:lesson.topic,nextTopic:next?.topic,picks:submission.selections.map(pick=>{
       const item=withAsset(pick), bounds=approved?.[pick.question_id];
       return bounds ? {...item,projection_layout:{bounds}} : item;
     }),
