@@ -9,7 +9,7 @@ import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=16';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
 import { buildPresentation, bookQuizPreview, quizExcel, writtenQuizText } from './presentation.mjs?v=41';
 import {mathFragment} from './authored-math.mjs?v=1';
-import { quizChanges, changedSlots, comparison, confirmSubmittedQuiz } from './quiz-versions.mjs?v=1';
+import { quizChanges, changedSlots, confirmSubmittedQuiz } from './quiz-versions.mjs?v=2';
 import { numericTimes } from './math-notation.mjs?v=1';
 import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=20';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
@@ -731,9 +731,6 @@ async function loadLesson(requestedStage) {
     const restored = state.view.course === currentCourse().id && state.view.lesson === lesson.lesson;
     renderQuizSlots(restored ? state.view.quizSlot : 1);
     renderQuiz();
-    $('quiz-save').hidden = !state.composer;
-    for (const id of [...formulaInputs, 'quiz-kind', 'quiz-choice-answer']) $(id).disabled = !state.composer;
-    $('symbol-panel').hidden = !state.composer;
     const defaultStage = state.staff ? 'delivery' : 'catalog';
     showStage(requestedStage ?? (restored && state.view.stage ? state.view.stage : defaultStage), true);
   } catch (error) {
@@ -1241,20 +1238,31 @@ function quizFeedback(message, status = '') {
   region.dataset.state = status;
 }
 
-function renderQuiz() {
+function renderQuiz(showDraft=false) {
   const draft=state.quizzes.get(state.quizSlot);
   const submitted=state.submitted?.quizzes?.find(q=>q.slot===state.quizSlot);
   const change=writtenChanges().find(c=>c.slot===state.quizSlot);
-  const quiz=state.composer || !state.submitted?.quizzes?.length ? draft : submitted;
+  // Opening a slot always starts on the same version used by QuizN and PPT.
+  const reviewing=Boolean(change && !showDraft);
+  const canEdit=state.composer && !reviewing;
+  const quiz=reviewing ? submitted : draft;
   const basis=$('quiz-basis');
   basis.replaceChildren();
   if(change){
-    const hint=state.composer
-      ? '아래 입력란은 수정안입니다. 제출·발표자료에서 수정본을 제출해야 엑셀과 PPT에 반영됩니다.'
-      : '아래 문항은 제출본입니다. 선생님이 수정안을 다시 제출하기 전까지 엑셀과 PPT는 제출본을 사용합니다.';
-    basis.append(element('p',hint),comparison(change));
+    const label=reviewing ? '제출본 · 엑셀과 PPT' : '수정안 · 미제출';
+    const toggle=element('button',reviewing ? (state.composer ? '수정안 보기·편집' : '수정안 보기') : '제출본 보기');
+    toggle.type='button';
+    toggle.onclick=()=>{
+      if(state.busy || !confirmQuizChange()) return;
+      renderQuiz(reviewing);
+      renderSubmission();
+      basis.querySelector('button')?.focus();
+    };
+    basis.append(element('strong',label),toggle);
   }
-  $('quiz-clear').hidden = !quiz || !state.composer;
+  for (const id of [...formulaInputs,'quiz-kind','quiz-choice-answer']) $(id).disabled=!canEdit;
+  $('quiz-save').hidden=$('symbol-panel').hidden=!canEdit;
+  $('quiz-clear').hidden=!quiz || !canEdit;
   const choices = quiz?.choices?.split(/\r?\n/) ?? [];
   $('quiz-kind').value = quiz?.kind ?? 'short';
   $('quiz-answer').value = quiz?.kind === 'choice' ? '' : quiz?.answer ?? '';
@@ -1264,7 +1272,7 @@ function renderQuiz() {
   const extra = choices.slice(4).filter(Boolean);
   $('legacy-choices').textContent = extra.length ? '이전 추가 보기: ' + extra.join(' · ') : '';
   $('legacy-choices').hidden = !extra.length;
-  quizFeedback(change && state.composer ? '수정안이 아직 제출되지 않았습니다.' : submitted ? '엑셀과 PPT에 사용하는 제출본입니다.' : quiz ? '저장된 문항입니다.' : '', quiz ? 'success' : '');
+  quizFeedback(change && showDraft ? '저장한 수정안입니다. 수정본을 제출해야 새 엑셀과 PPT에 반영됩니다.' : submitted ? '엑셀과 PPT에 사용하는 제출본입니다.' : quiz ? '저장된 문항입니다.' : '', quiz ? 'success' : '');
   state.quizDirty = false;
   updateQuizPreview();
   teacherSymbols.reset();
@@ -1297,7 +1305,7 @@ function updateQuizPreview() {
 
 async function saveQuiz(event) {
   event.preventDefault();
-  if (state.busy || !state.composer) return;
+  if (state.busy || !state.composer || $('quiz-save').hidden) return;
   if(activeQuizMode()!=='teacher'){quizFeedback('이 회차의 교재 문항 선택 화면을 열어 주세요.','error');return;}
   const slot = state.quizSlot;
   const kind = $('quiz-kind').value;
@@ -1349,7 +1357,7 @@ async function saveQuiz(event) {
     state.quizzes.set(slot, rows[0]);
     state.edited = true;
     renderQuizSlots(slot);
-    renderQuiz();
+    renderQuiz(true);
     rememberView();
     quizFeedback(slot + (writtenChanges().some(c=>c.slot===slot) ? '번 수정안을 저장했습니다. 수정본 제출이 필요합니다.' : '번 문항을 저장했습니다.'), 'success');
   }, 'quiz-status');
@@ -1357,7 +1365,7 @@ async function saveQuiz(event) {
 
 async function clearQuiz() {
   const slot = state.quizSlot;
-  if (state.busy || !state.composer || !state.quizzes.has(slot)) return;
+  if (state.busy || !state.composer || $('quiz-clear').hidden || !state.quizzes.has(slot)) return;
   if (!window.confirm(slot + '번 퀴즈 문항을 비울까요?')) return;
   let cleared = false;
   quizFeedback('비우는 중…');
@@ -1370,7 +1378,7 @@ async function clearQuiz() {
     state.quizzes.delete(slot);
     state.edited = true;
     renderQuizSlots(slot);
-    renderQuiz();
+    renderQuiz(true);
     quizFeedback(slot + '번 문항을 비웠습니다.', 'success');
     cleared = true;
   }, 'quiz-status');
@@ -1469,6 +1477,21 @@ async function submit() {
   if ($('submit').disabled) return;
   $('submit-feedback').textContent = '';
   await withSaving(async () => {
+    if(lessonModes().includes('teacher') && state.submitted){
+      const changes=writtenChanges();
+      const title=currentCourse().instructor+' · '+className(currentCourse())+' '+currentLesson().lesson+'강';
+      if(changes.length && !await confirmSubmittedQuiz(title,changes,'resubmit')){
+        $('submit-feedback').textContent='수정본 제출을 취소했습니다.';
+        return;
+      }
+      const [latest,drafts]=await Promise.all([
+        table('math_submissions',{...context(),select:'id',order:'submitted_at.desc,id.desc',limit:1}),
+        table('math_teacher_quizzes',{...context(),select:'slot,kind,prompt,choices,answer'}),
+      ]);
+      if(latest[0]?.id!==state.submitted.id || quizChanges([...state.quizzes.values()],drafts).length){
+        throw new ApiError(409,'다른 화면에서 문항이나 제출본이 변경됐습니다. 새로고침 후 다시 확인해 주세요.');
+      }
+    }
     const rows = await table('math_submissions', { select: 'id,submitted_at,sync_status,selected_quiz_mode,selections,quizzes,stage_questions' }, 'POST', {
       course_id: currentCourse().id, lesson: currentLesson().lesson,
       ...(usesQuizN(currentCourse()) ? {selected_quiz_mode:currentLesson().quiz_mode} : {}),

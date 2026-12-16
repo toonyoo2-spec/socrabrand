@@ -51,17 +51,18 @@ export function comparison(change) {
   return pair;
 }
 
-export function confirmSubmittedQuiz(title,changes){
+export function confirmSubmittedQuiz(title,changes,action='download'){
+  const resubmit=action==='resubmit';
   const dialog=node('dialog',null,'quiz-versions');
   dialog.setAttribute('aria-label',title+' 퀴즈앤 제출본 확인');
-  const close=node('button','취소'), accept=node('button','제출본 엑셀 받기','button primary');
+  const close=node('button','취소'), accept=node('button',resubmit ? '수정안 포함해 제출' : '제출본 엑셀 받기','button primary');
   close.type=accept.type='button';
   const footer=node('footer');
   footer.append(close,accept);
   const content=node('div',null,'quiz-version-body');
-  content.append(node('h2',title+' 퀴즈앤'),node('p','엑셀에는 마지막 제출본이 들어갑니다. 아래 문항은 저장된 수정안과 내용이 다릅니다.'));
+  content.append(node('h2',title+' 퀴즈앤'),node('p',resubmit ? '아래 수정안도 함께 제출됩니다. 변경할 문제와 정답을 확인해 주세요.' : '엑셀에는 마지막 제출본이 들어갑니다. 아래 문항은 저장된 수정안과 내용이 다릅니다.'));
   for(const change of changes)content.append(node('h3',change.slot+'번 문항'),comparison(change));
-  content.append(node('p','수정안을 사용하려면 선생님이 수정본을 제출한 뒤 엑셀과 PPT를 다시 생성해 주세요.'));
+  if(!resubmit)content.append(node('p','수정안을 사용하려면 선생님이 수정본을 제출한 뒤 엑셀과 PPT를 다시 생성해 주세요.'));
   dialog.append(content,footer);
   document.body.append(dialog);
   return new Promise(resolve=>{

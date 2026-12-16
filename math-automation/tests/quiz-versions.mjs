@@ -21,12 +21,12 @@ try {
  const course={id:course_id,instructor:'한태인',track:'concept',quiz_modes:['teacher'],lesson_slots:8,required_lesson_slots:5};
  const lessonRow={course_id,lesson,quiz_mode:'teacher',topic:'유리수의 곱셈',unit:'유리수',section:'확인',live_date:'2027-01-07'};
  const source=process.env.QUIZ_SNAPSHOT?JSON.parse(readFileSync(process.env.QUIZ_SNAPSHOT)).find(x=>x.course_id===course_id&&x.lesson===lesson):{id:'initial',quizzes,edits:draft};
- for (const role of ['staff','teacher']){
+ for (const role of ['staff','teacher','editor']){
   const page=await browser.newPage();page.setDefaultTimeout(6000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('socra_admin_token','test-only'));
   const saved={...lessonRow,id:source.id,submitted_at:'2026-12-06T17:50:41Z',selected_quiz_mode:'teacher',selections:[],stage_questions:[],quizzes:source.quizzes};
-  const fixtures={profiles:[{role:'viewer'}],math_courses:[course],math_lessons:[lessonRow],math_course_members:[{course_id,team_role:role}],
+  const fixtures={math_selections:quizzes.map(q=>({slot:q.slot,question_id:q.slot,course_id,lesson})),profiles:[{role:role==='editor'?'editor':'viewer'}],math_courses:[course],math_lessons:[lessonRow],math_course_members:[{course_id,team_role:role}],
    math_submissions:[saved],math_teacher_quizzes:source.edits.map(q=>({...q,course_id,lesson})),math_transfer_versions:[saved]};
   await page.route('**/*.supabase.co/**',route=>{
    if(route.request().method()!=='GET'){errors.push('unexpected write');return route.abort();}
@@ -35,7 +35,7 @@ try {
   });
   await page.goto((process.env.MATH_TEST_BASE||'http://127.0.0.1:8879')+'/math-automation/');
   const board=page.locator('#progress-tracks');
-  if(role==='staff'){
+  if(role!=='teacher'){
     const download=board.getByRole('button',{name:'개념탄탄 10강 퀴즈앤 엑셀 받기'});
     await board.getByText('퀴즈 3번 수정안 미제출').waitFor();
     await download.click();
@@ -60,11 +60,34 @@ try {
   await page.locator('[data-stage="quiz-one"]').click();
   await page.locator('#quiz-slots [data-slot="3"]').click();
   const prompt=page.locator('#quiz-prompt');
-  assert.equal(await prompt.inputValue(),(role==='teacher'?source.edits:source.quizzes).find(q=>q.slot===3).prompt);
+  const original=source.quizzes.find(q=>q.slot===3);
+  assert.equal(await prompt.inputValue(),original.prompt);
+  assert.equal(await page.locator('#quiz-answer').inputValue(),original.answer);
+  assert.ok(await prompt.isDisabled());
+  const basis=page.locator('#quiz-basis');
+  await basis.getByRole('button',{name:/수정안 보기/}).click();
+  assert.equal(await prompt.inputValue(),source.edits.find(q=>q.slot===3).prompt);
   assert.equal(await prompt.isDisabled(),role==='staff');
-  assert.equal(await page.locator('#quiz-basis section').count(),2);
+  await basis.getByRole('button',{name:'제출본 보기'}).click();
+  assert.equal(await prompt.inputValue(),original.prompt);
+  if(role==='teacher'){
+    await page.locator('[data-stage="delivery"]').click();
+    await page.locator('#submit').click();
+    const confirm=page.locator('dialog.quiz-versions[open]');
+    await confirm.getByText('수정안 포함해 제출').waitFor();
+    await confirm.getByText('취소').click();
+    await page.locator('#submit-feedback').getByText('수정본 제출을 취소했습니다.').waitFor();
+    await page.locator('#submit').click();
+    const other=fixtures.math_teacher_quizzes[0];
+    const prior=other.prompt;
+    other.prompt='동시 수정';
+    await confirm.getByText('수정안 포함해 제출').click();
+    await page.locator('#submit-feedback').getByText(/다른 화면에서 문항이나 제출본/).waitFor();
+    other.prompt=prior;
+    await page.locator('[data-stage="quiz-one"]').click();
+  }
   await page.locator('#quiz-slots [data-slot="2"]').click();
-  assert.equal(await page.locator('#quiz-basis section').count(),0);
+  assert.equal(await basis.locator('button').count(),0);
   await page.locator('#quiz-slots [data-slot="5"]').click();
   await page.locator('#quiz-excel-note').getByText(/PPT의 05번/).waitFor();
   if(role==='teacher'){
