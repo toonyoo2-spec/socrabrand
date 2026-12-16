@@ -202,10 +202,10 @@ td.n{white-space:nowrap;font-weight:700;color:var(--rt)}
 
   <!-- 실행 -->
   <section data-p="run" hidden>
-    <h2 style="margin-top:0">정할 것</h2>
+    <h2 style="margin-top:0">정한 것</h2>
+    <p style="margin:0;font-size:14px"><b>"평균은 이 정도, 우리 아이는 지금 이 정도"</b> → <span style="color:var(--rt);font-weight:700">웹에 접어 두기</span> (12/16). 알림톡에는 넣지 않음. 이번 주 0일 아이와 중등 이상에게는 안 보임.</p>
+    <h2>정할 것</h2>
     <ol class="q">
-      <li><b>"평균은 이 정도, 우리 아이는 지금 이 정도" 위치</b>
-        <div class="opt"><span>알림톡</span><span class="r">웹에 접어 두기 (초안)</span><span>빼기</span></div></li>
       <li><b>4주+ 쉰 아이 (8주 쉼 2,636명)</b>
         <div class="opt"><span class="r">A 월 1회 기록 안내 (추천)</span><span>B 세일즈팀 연락 목록</span><span>C 미발송</span></div></li>
       <li><b>리포트 중심</b>
@@ -279,7 +279,7 @@ const draw=i=>{const x=X[i];
  const wk=`<div class="wc"><h4>최근 4주</h4><div class="wk">${x.wk.map((v,j)=>`<div><b>${v}일</b><span style="height:${v/mx*60+2}px"></span>${j===3?'이번 주':(3-j)+'주 전'}</div>`).join('')}</div>${x.mainN?`<div class="why" style="margin-top:8px">최근 4주 동안 가장 자주 한 활동은 ${ye(x.main)}. 모두 ${x.mainN}일 했어요.</div>`:''}</div>`;
  const out=x.monthly?'':`<div class="wc"><h4>이번 주 결과물</h4>${x.outs.length?x.outs.map(([a,b])=>`<div class="out"><i>${a}</i>${b}</div>`).join(''):'<div class="empty">이번 주에 남은 글·리포트가 없어요.</div>'}</div>`;
  const rec=`<div class="wc"><h4>${x.monthly?'다음에 할 때':'다음 주 추천'}</h4><div class="rec">${x.monthly?'익숙한 '+x.main+(((x.main.charCodeAt(x.main.length-1)-0xAC00)%28)?'을':'를')+' 추천해요.':x.rec}</div>${x.why?`<div class="why">${x.why}</div>`:''}</div>`;
- const peer=x.peer?`<details class="peer"><summary>같은 시기 친구들 (정할 것 1)</summary><p style="margin:8px 0 0">${x.peer}</p><p class="why">쉰 주를 뺀 값이에요.</p></details>`:'';
+ const peer=x.peer?`<details class="peer"><summary>같은 시기 친구들</summary><p style="margin:8px 0 0">${x.peer}</p><p class="why">쉰 주를 뺀 값이에요.</p></details>`:'';
  $('exWeb').innerHTML=cal+wk+out+rec+peer;
 };
 $('exSeg').innerHTML=X.map((x,i)=>`<button type="button" data-i="${i}">${x.k}</button>`).join('');
