@@ -395,6 +395,10 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
 </style>
     <link rel="stylesheet" href="brand-tone.css?v=20261015-1">
 <link rel="stylesheet" href="/sidebar-toggle.css?v=20261016-2"><script type="module" src="/sidebar-toggle.mjs?v=20261016-2"></script><link rel="stylesheet" href="/page-consistency.css?v=20261016-1"><script type="module" src="/archive-page-layout.mjs?v=20261016-1"></script>
+<style>
+#appContainer.top-navigation>main#embedContainer.dashboard-flow{padding:0!important;min-width:0;align-self:start;background:var(--bg,#f6f7f4)}
+#embedContainer.dashboard-flow #embedFrame{display:block;background:#f6f7f4!important}
+</style>
 </head>
 <body>
     <!-- 1. 로그인 스크린 -->
@@ -1150,15 +1154,34 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         let reportSub = '';
         /* 메뉴 안에 띄우는 페이지들: 해시 → 주소 */
         const EMBED_PAGES = {
-            'dashboard': () => creativeOwner ? 'data.html?v=989dc863' : 'data.html?v=989dc863#insta',
+            'dashboard': () => creativeOwner ? 'data.html?v=9c12bec0' : 'data.html?v=9c12bec0#insta',
             'agency-page': () => 'agency.html',
             // 12/16: GV 리포트·체험 리포트는 '리포트' 한 메뉴 안의 하위 탭으로 연다
             'report': () => 'report/?gv=' + (canSeeTab('gv-report') ? '1' : '0') + '#' + reportSub,
             'tutorial': () => 'tutorial-tabs/'
         };
+        let dashboardSizer, observedDashboard;
+        document.getElementById('embedFrame')?.addEventListener('load',fitEmbed);
         function fitEmbed() {
             const c = document.getElementById('embedContainer'), f = document.getElementById('embedFrame');
             if (!c || c.style.display === 'none') return;
+            if (c.classList.contains('dashboard-flow')) {
+                const doc = f.contentDocument;
+                const content = doc?.location.pathname.endsWith('/data.html') && doc.querySelector('main#app');
+                if (content) {
+                    if (content !== observedDashboard) {
+                        dashboardSizer?.disconnect();
+                        observedDashboard = content;
+                        dashboardSizer = new ResizeObserver(() => requestAnimationFrame(fitEmbed));
+                        dashboardSizer.observe(content);
+                    }
+                    const height = Math.max(420, Math.ceil(content.getBoundingClientRect().height)+1)+'px';
+                    if (f.style.height !== height) f.style.height = height;
+                    return;
+                }
+            }
+            dashboardSizer?.disconnect();
+            observedDashboard = null;
             const top = c.getBoundingClientRect().top + window.scrollY;
             f.style.height = Math.max(480, window.innerHeight - top) + 'px';
         }
@@ -1226,7 +1249,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             if(tabName!=='kwan-studio')disposeKwanStudio();
             currentMainTab = tabName;
             // Brand-team polish is disabled for LX routes.
-            document.getElementById('appContainer').classList.toggle('brand-tone', ['archive', 'library', 'reference', 'automation'].includes(tabName));
+            document.getElementById('appContainer').classList.toggle('brand-tone', ['archive', 'library', 'reference', 'automation', 'dashboard'].includes(tabName));
             const tabs = document.querySelectorAll('.main-menu-tab');
             tabs.forEach(tab => tab.classList.remove('active'));
             const activeTab = document.querySelector(`a[href="#${tabName}"]`);
@@ -1248,6 +1271,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             if (automationContainer) automationContainer.style.display = 'none';
             if (lectureContainer) lectureContainer.style.display = 'none';
             const embedContainer = document.getElementById('embedContainer');
+            embedContainer?.classList.toggle('dashboard-flow',tabName==='dashboard');
             if (embedContainer) embedContainer.style.display = 'none';
             const officeContainer=document.getElementById('creativeOfficeContainer');
             if(officeContainer)officeContainer.style.display='none';
