@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex, nofollow">
+<title>유료 학부모 주간 리포트 디벨롭</title>
+<meta name="claude:search" content="리얼 아카데미 유료 학부모 주간 리포트 디벨롭 v3. 상태별 발송 대상, 알림톡과 웹 상세 화면 예시, 칸 채우는 규칙과 근거 그래프, 실험·개발 항목, 정할 것을 탭으로 나눈 흰 배경 기획 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ra:#00D37A;--rt:#007B4F;--go:#00B86B;--stop:#C8402C;--g1:#E6E8EA;--g2:#B8BEC4;--g3:#6B7480;--ink:#1B1F24;--soft:#F3FBF7;--kk:#FEE500;--kbg:#B2C7D9}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:15px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:20px 20px 80px}
+[hidden]{display:none!important}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.hd h1{font-size:22px;margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--rt);border:1px solid var(--ra);border-radius:4px;padding:1px 7px}
+.sub{color:var(--g3);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 22px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:3;border-bottom:1px solid var(--g1)}
+.tabs button,.seg button{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--g1);background:#fff;color:var(--g3);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ra);border-color:var(--ra);color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{min-height:36px;font-size:13px;padding:0 12px;border-radius:8px}
+.seg button[aria-pressed=true]{border-color:var(--ra);color:var(--rt);background:var(--soft)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ra);outline-offset:2px}
+.lead{font-size:19px;font-weight:700;line-height:1.45;margin:0;padding:18px 20px;border-left:5px solid var(--ra);background:var(--soft)}
+.lead small{display:block;font-size:14px;font-weight:500;color:var(--g3);margin-top:6px}
+h2{font-size:17px;margin:34px 0 12px}
+h3{font-size:15px;margin:0 0 4px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--g1);border-radius:10px;padding:16px}
+.note{font-size:12px;color:var(--g3);margin-top:10px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 58px;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.bar{height:18px;background:var(--g1);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%}
+.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.sbar{display:flex;height:36px;border-radius:5px;overflow:hidden;margin:10px 0 12px}
+.sbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+.st b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.st .k{font-size:13px;font-weight:700;margin:6px 0 2px}
+.st .w{font-size:12.5px;color:var(--g3)}
+.st{border-top:4px solid var(--c)}
+.cmp{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);border:1px solid var(--g1);border-radius:10px;overflow:hidden;font-size:14px}
+.cmp div{padding:10px 14px;border-bottom:1px solid var(--g1)}
+.cmp .h{font-size:12.5px;font-weight:700;color:var(--g3);background:#FAFBFB}
+.cmp .k{font-weight:700}.cmp .n{color:var(--rt);font-weight:600}
+.cmp div:nth-last-child(-n+3){border-bottom:0}
+@media(max-width:600px){.cmp{grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);font-size:13px}.cmp div{padding:9px 8px}}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:24px;justify-content:center}
+@media(max-width:760px){.phones{grid-template-columns:minmax(0,340px)}}
+.ph{border:8px solid #1B1F24;border-radius:30px;overflow:hidden;background:#fff;min-height:560px;display:flex;flex-direction:column}
+.ph .bar0{font-size:12px;font-weight:700;padding:10px 14px;border-bottom:1px solid var(--g1);display:flex;justify-content:space-between}
+.cap{text-align:center;font-size:12.5px;color:var(--g3);margin-top:8px}
+.kchat{background:var(--kbg);flex:1;padding:14px 12px}
+.kname{font-size:12px;color:#334;margin:0 0 4px 46px}
+.kwrap{display:flex;gap:8px;align-items:flex-start}
+.kav{width:38px;height:38px;border-radius:14px;background:var(--ra);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.kb{background:#fff;border-radius:4px 14px 14px 14px;overflow:hidden;width:100%;max-width:260px;font-size:13.5px}
+.kb .kt{background:var(--kk);font-size:12px;font-weight:700;padding:8px 12px}
+.kb .kc{padding:12px}
+.kb .kc b{display:block;margin-bottom:8px;line-height:1.4}
+.kl{margin:7px 0;line-height:1.45}
+.kl em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--rt)}
+.kbtn{margin:4px 12px 12px;border:1px solid var(--g1);border-radius:6px;text-align:center;padding:8px;font-size:12.5px;background:#F7F8F9}
+.web{padding:14px;flex:1;background:#F7F8F9}
+.wc{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+.wc h4{margin:0 0 8px;font-size:13px;color:var(--g3)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11.5px;color:var(--g3)}
+.cal i{display:block;margin:4px auto 0;width:26px;height:26px;border-radius:50%;background:var(--g1)}
+.cal i.on{background:var(--go)}
+.wk{display:flex;align-items:flex-end;gap:10px;height:84px;padding:0 6px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--g3)}
+.wk span{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--g2)}
+.wk div:last-child span{background:var(--go)}
+.wk b{font-size:12px;color:var(--ink)}
+.out{display:flex;gap:8px;align-items:center;border:1px solid var(--g1);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:6px}
+.out i{font-style:normal;font-size:11px;font-weight:700;color:var(--rt);border:1px solid var(--ra);border-radius:4px;padding:0 5px;flex:none}
+.rec{font-weight:700;line-height:1.45}
+.why{font-size:12px;color:var(--g3);margin-top:4px}
+details.peer{background:#fff;border-radius:12px;padding:12px 14px;font-size:12.5px}
+details.peer summary{cursor:pointer;font-weight:700;color:var(--g3);min-height:28px}
+.empty{color:var(--g3);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--g1);vertical-align:top}
+th{color:var(--g3);font-weight:600;font-size:12.5px;white-space:nowrap}
+td.n{white-space:nowrap;font-weight:700;color:var(--rt)}
+.ladder{counter-reset:s;list-style:none;padding:0;margin:0}
+.ladder li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--g1);font-size:13.5px}
+.ladder li::before{counter-increment:s;content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--rt);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ladder q{quotes:none;color:var(--g3);font-size:12.5px;display:block}
+.q{padding-left:20px}.q li{margin:12px 0}
+.opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opt span{font-size:13px;border:1px solid var(--g1);border-radius:6px;padding:3px 9px}
+.opt .r{border-color:var(--ra);color:var(--rt);font-weight:700}
+.src{font-size:12px;color:var(--g3);line-height:1.6}
+@media(max-width:600px){.tstack thead{display:none}.tstack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--g1)}.tstack td{border:0;padding:3px 0 3px 7em;text-indent:0}.tstack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--g3);font-size:12px}}
+.gate{max-width:420px;margin:80px auto;text-align:center}
+.gate a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ra);color:#fff;font-weight:700;text-decoration:none;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <h1 style="font-size:20px">로그인이 필요해요</h1>
+  <p class="sub">사이트 계정으로 로그인한 뒤 리포트 탭에서 열어 주세요.</p>
+  <a href="/#report">사이트로 가기</a>
+</div>
+<main id="app" hidden>
+  <div class="hd">
+    <h1>유료 학부모 주간 리포트</h1>
+    <span class="tag">디벨롭 v3</span><span class="tag">미완성 예시</span>
+    <span class="sub">2026-12-16 · 유료 학생 7,125명 · 기록 10/19~12/13</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="디벨롭 보기">
+    <button role="tab" data-v="sum">한눈에</button>
+    <button role="tab" data-v="ex">예시</button>
+    <button role="tab" data-v="rule">규칙·근거</button>
+    <button role="tab" data-v="run">실행·정할 것</button>
+  </div>
+
+  <!-- 한눈에 -->
+  <section data-p="sum">
+    <p class="lead">매주 월 08:00, 한 주 학습 기록 알림톡 1건
+      <small>이번 주 · 잘한 점 · 다음 주 추천 · 이번 주 이야기 / 4주+ 쉰 아이는 월 1회 기록 안내</small></p>
+
+    <h2>누가 무엇을 받나</h2>
+    <div class="sub">최근 4주(11/16~12/13) 유료 학생×주 27,803건</div>
+    <div class="sbar" id="stState"></div>
+    <div class="g4" id="stCards"></div>
+
+    <h2>지금 → 디벨롭</h2>
+    <div class="cmp">
+      <div class="h"></div><div class="h">지금</div><div class="h">디벨롭</div>
+      <div class="k">주기</div><div>매일 08:00, 활동한 날만</div><div class="n">매주 월 08:00 (월요일 데일리 대체)</div>
+      <div class="k">내용</div><div>활동별 횟수</div><div class="n">잘한 점 1 · 다음 주 추천 1</div>
+      <div class="k">기준</div><div>없음</div><div class="n">아이 자신의 지난 4주</div>
+      <div class="k">쉰 아이</div><div>발송 없음</div><div class="n">월 1회 기록 안내</div>
+      <div class="k">웹</div><div>활동별 리포트 목록</div><div class="n">맨 위 "이번 주" 카드</div>
+    </div>
+
+    <h2>왜 주간, 왜 "하루 더"</h2>
+    <div class="g2">
+      <div class="card">
+        <h3>이번 주 공부한 날 → 다음 주 쉰 비율</h3>
+        <div class="sub">유료 학생 × 이어진 두 주, 8주</div>
+        <div id="chNext"></div>
+        <div class="note">기준: 0일 25,394건 · 1일 4,389건 · 2일 4,023건 · 3~4일 7,030건 · 5일+ 6,633건. 상관관계.</div>
+      </div>
+      <div class="card">
+        <h3>잘한 점을 찾을 수 있는 아이</h3>
+        <div class="sub">최근 4주 활동 4,075명, 자기 직전 4주 대비</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin:10px 0 4px"><b style="font-size:40px;color:var(--rt);line-height:1">83%</b><span class="sub">하나라도 해당 (3,382명)</span></div>
+        <div id="chGood"></div>
+        <div class="note">해당 없는 17%는 대부분 4주 활동일이 적은 아이 → "한 것 그대로"로 씀.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 예시 -->
+  <section data-p="ex" hidden>
+    <div class="seg" role="group" aria-label="예시 아이" id="exSeg"></div>
+    <div class="phones">
+      <div><div class="ph"><div class="bar0"><span>알림톡</span><span>월 08:00</span></div><div class="kchat"><p class="kname">리얼 아카데미</p><div class="kwrap"><div class="kav">RA</div><div class="kb" id="exMsg"></div></div></div></div><div class="cap">알림톡</div></div>
+      <div><div class="ph"><div class="bar0"><span id="exWebT">이번 주 학습 기록</span><span>웹</span></div><div class="web" id="exWeb"></div></div><div class="cap">버튼을 누르면 (보호자 리포트 맨 위)</div></div>
+    </div>
+    <p class="note" style="text-align:center">가상 이름 · 미완성 예시. 요일·제목은 실제 기록 종류에 맞춰 만든 값.</p>
+  </section>
+
+  <!-- 규칙·근거 -->
+  <section data-p="rule" hidden>
+    <div class="g2">
+      <div>
+        <h2 style="margin-top:0">잘한 점: 위에서부터 첫 번째 1개</h2>
+        <ol class="ladder" id="ladder"></ol>
+        <p class="note">지난주와 같은 종류는 건너뜀. 이번 주 0일이면 칸 없음.</p>
+      </div>
+      <div>
+        <h2 style="margin-top:0">다음 주 추천: 1개</h2>
+        <table id="recT"></table>
+        <h2>쓰지 않음</h2>
+        <p style="margin:0;font-size:13.5px">순위·백분위·"평균 이하" · 실력 향상 약속 · 쉰 이유·밀린 분량 · 선생님이 쓴 것처럼 보이는 문장</p>
+      </div>
+    </div>
+    <h2>근거</h2>
+    <div class="g2">
+      <div class="card"><h3>공부한 주의 활동일 (중앙값)</h3><div class="sub">유료 이용 기간별, 쉰 주 제외</div><div id="chTen"></div>
+        <div class="note">학생×주 2,595 · 3,784 · 9,244 · 12,180건. 학년대 차이는 작아 비교 기준은 이용 기간.</div></div>
+      <div class="card"><h3>주력 활동</h3><div class="sub">최근 4주 활동 4,083명, 가장 많은 날 한 활동</div><div id="chMain"></div>
+        <div class="note">주력 활동이 활동일의 85~95% → 추천은 주력 활동으로.</div></div>
+      <div class="card"><h3>주력별 잘한 점 후보 있음</h3><div class="sub">활동 4,075명</div><div id="chGoodMain"></div></div>
+      <div class="card"><h3>수업 1회 시간 (중앙값)</h3><div class="sub">최근 4주 완료 수업</div><div id="chTime"></div>
+        <div class="note">GV 마스터는 GV에서 모은 문장을 복습 → GV를 안 해 본 아이에게는 권하지 않음.</div></div>
+    </div>
+  </section>
+
+  <!-- 실행 -->
+  <section data-p="run" hidden>
+    <h2 style="margin-top:0">정할 것</h2>
+    <ol class="q">
+      <li><b>"평균은 이 정도, 우리 아이는 지금 이 정도" 위치</b>
+        <div class="opt"><span>알림톡</span><span class="r">웹에 접어 두기 (초안)</span><span>빼기</span></div></li>
+      <li><b>4주+ 쉰 아이 (8주 쉼 2,636명)</b>
+        <div class="opt"><span class="r">A 월 1회 기록 안내 (추천)</span><span>B 세일즈팀 연락 목록</span><span>C 미발송</span></div></li>
+      <li><b>리포트 중심</b>
+        <div class="opt"><span class="r">A 습관 관리 (추천)</span><span>B 아이가 쓴 글 맨 위</span><span>C 부모가 할 한 가지</span></div></li>
+    </ol>
+    <h2>보낸 뒤 확인</h2>
+    <table class="tstack">
+      <thead><tr><th>무엇</th><th>방법</th><th>지금 기준선</th></tr></thead>
+      <tbody id="expT"></tbody>
+    </table>
+    <h2>개발 필요</h2>
+    <table class="tstack">
+      <thead><tr><th>무엇</th><th>어디</th></tr></thead>
+      <tbody id="devT"></tbody>
+    </table>
+    <h2>근거·한계</h2>
+    <p class="src">데이터: Redash 통합 DB(서비스 DB 복제본), 2026-12-15 조회, 완료 기록을 KST 날짜로 집계. 코드: 데일리 학습 리포트(k6/tasks.py), GV 마스터 생성(k6/review_lesson/services.py), 다이어리 한글 제목(k6/diary/models.py), 보호자 리포트 화면(aimed-web dolphin child-report). 논의: Codex 3회, KWAN Agency 검수 1회.<br>
+    한계: 스피킹 메이트·영상관 쉐도잉 미집계(이것만 하는 아이는 0일로 보임). 수치는 상관관계. 12월 8주만 봄. 해지율 중단 기준 0.5%p는 근거 없는 제안값. 알림톡 문구는 카카오 심사에서 바뀔 수 있음. 실력 변화는 재지 않음.</p>
+  </section>
+</main>
+
+<script>
+{
+const GATE=true;
+const ok=(()=>{if(!GATE)return true;try{return !!(localStorage.getItem('socra_admin_token')||localStorage.getItem('socra_refresh_token'))}catch(e){return false}})();
+document.getElementById(ok?'app':'gate').hidden=false;
+if(ok){
+const C={go:'#00B86B',stop:'#C8402C',g2:'#B8BEC4',g3:'#6B7480',lg:'#7FD9AE',lr:'#E39A8E'};
+const $=id=>document.getElementById(id);
+const rows=(id,d,w=96)=>{$(id).innerHTML=d.map(([k,p,c,v])=>`<div class="row" style="grid-template-columns:${w}px minmax(0,1fr) 58px"><span>${k}</span><div class="bar"><span style="width:${p}%;background:${c}"></span></div><span class="v">${v}</span></div>`).join('')};
+
+/* 한눈에 */
+const S=[['①',29,C.go,'이번 주 3일+','주간 리포트'],['②',17,C.lg,'이번 주 1~2일','주간 리포트 + 하루 더'],['③',16,C.g2,'이번 주 0일, 4주 안에 활동','주간 리포트 (잘한 점 없음)'],['④',38,C.stop,'4주+ 0일','월 1회 기록 안내']];
+$('stState').innerHTML=S.map(([n,p,c])=>`<div style="width:${p}%;background:${c}">${n} ${p}%</div>`).join('');
+$('stCards').innerHTML=S.map(([n,p,c,k,w])=>`<div class="card st" style="--c:${c}"><b>${n} ${p}%</b><div class="k">${k}</div><div class="w">${w}</div></div>`).join('');
+rows('chNext',[['0일',90,C.stop,'90%'],['1일',35,C.stop,'35%'],['2일',17,C.g2,'17%'],['3~4일',7,C.go,'7%'],['5일 이상',1,C.go,'1%']]);
+rows('chGood',[['4주 연속 활동',59,C.go,'59%'],['활동일 늘어남',36,C.g2,'36%'],['GV 완료 늘어남',35,C.g2,'35%'],['다이어리 늘어남',26,C.g2,'26%'],['타자 최고 갱신',25,C.g2,'25%']],110);
+
+/* 규칙·근거 */
+const L=[['지난주 추천 실천','지난주에 추천한 {활동}을 이번 주에 했어요.'],['주력 활동이 늘어남','이번 주에는 {활동}을 {n}일 했어요. (최근 4주 최다일 때만) 최근 4주 중 가장 많아요.'],['글 완성','영어 글을 {n}편 완성했어요.'],['기록 갱신','타자 속도가 개인 최고 기록을 넘었어요. (정확도 90%+)'],['꾸준함','{k}주째 매주 영어 공부를 했어요.'],['한 것 그대로','이번 주에는 {활동}을 했어요.']];
+$('ladder').innerHTML=L.map(([k,q])=>`<li><div><b>${k}</b><q>${q}</q></div></li>`).join('');
+const R=[['② 1~2일','하루 더 할 수 있다면 {주력 활동}을 추천해요.'],['① 라이팅 주력, GV 마스터 0회','이번 주에 쓴 문장으로 GV 마스터는 어떨까요? (보통 7분)'],['① 그 밖','다음 주에도 {주력 활동}을 추천해요.'],['③ 0일','여유가 생기면 지난번에 하던 {주력 활동}은 어떨까요?'],['지난주 추천 안 함','같은 추천 반복 안 함 → 익숙한 {주력 활동}']];
+$('recT').innerHTML='<tr><th>상황</th><th>문구</th></tr>'+R.map(([a,b])=>`<tr><td style="white-space:nowrap">${a}</td><td>${b}</td></tr>`).join('');
+rows('chTen',[['3개월 미만',57,C.go,'주 4일'],['3~6개월',43,C.g2,'주 3일'],['6~12개월',43,C.g2,'주 3일'],['12개월+',43,C.g2,'주 3일']]);
+rows('chMain',[['단어·타자',37,C.g3,'37%'],['라이팅(GV)',33,C.g3,'33%'],['다이어리',13,C.g3,'13%'],['라이브',11,C.g3,'11%'],['게임·말하기',5,C.g3,'5%']]);
+rows('chGoodMain',[['단어·타자',87,C.g3,'87%'],['다이어리',86,C.g3,'86%'],['라이팅(GV)',80,C.g3,'80%'],['라이브',78,C.g3,'78%'],['게임·말하기',71,C.g3,'71%']]);
+rows('chTime',[['GV 라이팅',27/39*100,C.g3,'27분'],['GV 마스터',7/39*100,C.go,'7분']]);
+
+/* 실행 */
+const E=[['주 1~2일 아이를 다음 주로 잇나','받는 집 / 안 받는 집 무작위, 4주','다음 주 0일: 1일 35% · 2일 17%'],['GV 권유 A·B·C','라이팅 주력 아님 + 4주 GV 0회 + 3일+ 아이를 셋으로','GV 첫 완료율 + 전체 활동일. 전체가 줄면 중단'],['월 1회 기록 안내','오래 쉰 집 미발송 / 월 1회','8주 0일 → 다음 4주 복귀 13%'],['해지·불만','4~8주 해지율, 수신 거부, CX 접수','받는 집 +0.5%p면 중단 (시작 전 확정)'],['열람','리포트 화면 열람 이벤트','이미 구글 태그로 남음']];
+$('expT').innerHTML=E.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const D=[['주간 집계 (요일·주력·4주 주평균)','k6/tasks.py _make_learning_histories 주 단위 재사용'],['지난주 추천·칭찬 저장','새 저장 구조 (학생·주·추천·칭찬 종류)'],['월요일 데일리 대체','send_daily_study_report 월요일 분기'],['알림톡 템플릿 2종 (주간·월 1회)','QMS·카카오 등록, 정보성 심사'],['웹 "이번 주" 카드','aimed-web dolphin child-report 상단'],['스피킹 메이트·쉐도잉 포함','리얼클래스 조회 연결']];
+$('devT').innerHTML=D.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* 예시 */
+const X=[
+ {k:'① 하린 · 다이어리',n:'하린이',t:'이번 주 영어 학습 기록',week:'월·화·목·토에 공부했어요 (4일)',good:'이번 주에는 다이어리를 4일 썼어요. 최근 4주 중 가장 많아요.',rec:'다음 주에도 다이어리를 이어 가면 어떨까요?',story:"하린이가 '눈 오는 날'이라는 제목으로 일기를 썼어요.",days:[1,1,0,1,0,1,0],wk:[3,2,3,4],main:'다이어리',mainN:9,outs:[['다이어리','눈 오는 날'],['다이어리','겨울 방학 계획'],['GV 수업 노트','My Favorite Food']],why:'최근 4주 동안 다이어리를 가장 자주 했어요.',peer:'유료 3~6개월 친구들은 공부한 주에 보통 주 3일 해요.'},
+ {k:'② 도윤 · 타자',n:'도윤이',t:'이번 주 영어 학습 기록',week:'수요일에 공부했어요 (1일)',good:'타자 속도가 개인 최고 기록을 넘었어요.',rec:'다음 주에 하루 더 할 수 있다면 타자 연습을 추천해요.',story:'',days:[0,0,1,0,0,0,0],wk:[3,2,2,1],main:'타자 연습',mainN:6,outs:[],why:'주 1일인 주 다음에는 쉬는 경우가 많아, 익숙한 활동으로 하루만 더 권해요.',peer:'유료 6~12개월 친구들은 공부한 주에 보통 주 3일 해요.'},
+ {k:'① 서아 · 라이팅',n:'서아',t:'이번 주 영어 학습 기록',week:'월~금에 공부했어요 (5일)',good:'지난주에 추천한 GV 마스터를 이번 주에 했어요.',rec:'다음 주에도 GV 라이팅을 추천해요.',story:"서아가 이번 주에 쓴 글의 주제는 '내가 좋아하는 계절'이에요.",days:[1,1,1,1,1,0,0],wk:[4,5,4,5],main:'GV 라이팅',mainN:12,outs:[['GV 수업 노트','My Favorite Season'],['GV 마스터','복습 문장 7개'],['GV 수업 노트','A Day at the Zoo']],why:'최근 4주 동안 GV 라이팅을 가장 자주 했어요.',peer:'유료 3개월 미만 친구들은 공부한 주에 보통 주 4일 해요.'},
+ {k:'③ 지호 · 라이브',n:'지호',t:'이번 주 영어 학습 기록',week:'완료한 학습 기록이 없어요.',good:'',rec:'여유가 생기면 지난번에 하던 라이브 수업은 어떨까요?',story:'',days:[0,0,0,0,0,0,0],wk:[2,1,0,0],main:'라이브',mainN:3,outs:[],why:'최근 4주 동안 라이브를 가장 자주 했어요.',peer:''},
+ {k:'④ 4주+ 쉼 · 월 1회',n:'민준이',t:'최근 4주 학습 기록',week:'',good:'',rec:'',story:'',monthly:'최근 4주 동안 완료한 학습 기록이 없어요.<br>마지막으로 한 활동은 단어 학습이에요.<br>다음에 공부할 때는 익숙한 단어 학습을 추천해요.',days:[0,0,0,0,0,0,0],wk:[0,0,0,0],main:'단어 학습',mainN:0,outs:[],why:'',peer:''}];
+const DW=['월','화','수','목','금','토','일'];
+const ye=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?'이에요':'예요')};
+const kl=(k,v)=>v?`<div class="kl"><em>${k}</em>${v}</div>`:'';
+const draw=i=>{const x=X[i];
+ [...$('exSeg').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('exMsg').innerHTML=`<div class="kt">알림톡 도착</div><div class="kc"><b>[리얼 아카데미] ${x.n}의 ${x.t}</b>${x.monthly?`<div class="kl">${x.monthly}</div>`:kl('이번 주',x.week)+kl('잘한 점',x.good)+kl('다음 주 추천',x.rec)+kl('이번 주 이야기',x.story)}</div><div class="kbtn">${x.monthly?'학습 기록 보기':'이번 주 학습 기록 보기'}</div>`;
+ $('exWebT').textContent=x.monthly?'최근 4주 학습 기록':'이번 주 학습 기록';
+ const mx=Math.max(5,...x.wk);
+ const cal=x.monthly?'':`<div class="wc"><h4>이번 주</h4><div class="cal">${DW.map((d,j)=>`<div>${d}<i class="${x.days[j]?'on':''}"></i></div>`).join('')}</div></div>`;
+ const wk=`<div class="wc"><h4>최근 4주</h4><div class="wk">${x.wk.map((v,j)=>`<div><b>${v}일</b><span style="height:${v/mx*60+2}px"></span>${j===3?'이번 주':(3-j)+'주 전'}</div>`).join('')}</div>${x.mainN?`<div class="why" style="margin-top:8px">최근 4주 동안 가장 자주 한 활동은 ${ye(x.main)}. 모두 ${x.mainN}일 했어요.</div>`:''}</div>`;
+ const out=x.monthly?'':`<div class="wc"><h4>이번 주 결과물</h4>${x.outs.length?x.outs.map(([a,b])=>`<div class="out"><i>${a}</i>${b}</div>`).join(''):'<div class="empty">이번 주에 남은 글·리포트가 없어요.</div>'}</div>`;
+ const rec=`<div class="wc"><h4>${x.monthly?'다음에 할 때':'다음 주 추천'}</h4><div class="rec">${x.monthly?'익숙한 '+x.main+(((x.main.charCodeAt(x.main.length-1)-0xAC00)%28)?'을':'를')+' 추천해요.':x.rec}</div>${x.why?`<div class="why">${x.why}</div>`:''}</div>`;
+ const peer=x.peer?`<details class="peer"><summary>같은 시기 친구들 (정할 것 1)</summary><p style="margin:8px 0 0">${x.peer}</p><p class="why">쉰 주를 뺀 값이에요.</p></details>`:'';
+ $('exWeb').innerHTML=cal+wk+out+rec+peer;
+};
+$('exSeg').innerHTML=X.map((x,i)=>`<button type="button" data-i="${i}">${x.k}</button>`).join('');
+$('exSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)draw(+b.dataset.i)});
+draw(0);
+
+/* 탭 */
+const tb=[...document.querySelectorAll('.tabs button')];
+const go=v=>{tb.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('section[data-p]').forEach(s=>s.hidden=s.dataset.p!==v)};
+tb.forEach(b=>b.addEventListener('click',()=>{go(b.dataset.v);scrollTo(0,0)}));
+go('sum');
+}
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('table.tstack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').querySelector('thead tr');c.dataset.l=h?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>

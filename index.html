@@ -435,8 +435,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 <a href="#library" class="main-menu-tab" id="libraryTab">자료실</a>
                 <a href="#automation" class="main-menu-tab" id="automationTab">자동화</a>
                 <a href="#reference" class="main-menu-tab" id="referenceTab">참고자료</a>
-                <a href="#gv-report" class="main-menu-tab" id="gvReportTab" style="display:none">GV 리포트</a>
-                <a href="#trial-report" class="main-menu-tab" id="trialReportTab">체험 리포트</a>
+                <a href="#report" class="main-menu-tab" id="reportTab">리포트</a>
                 <a href="#tutorial" class="main-menu-tab" id="tutorialTab" style="display:none">튜토리얼</a>
                 <div class="lx-menu-group">
                         <a href="#lecture" class="main-menu-tab" id="lectureTab" aria-expanded="false" aria-controls="lxSubmenu">LX팀 <span class="lx-chevron" aria-hidden="true">⌄</span></a>
@@ -1132,7 +1131,6 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             // LX-only accounts cannot enter brand-team pages.
             document.getElementById('referenceTab').style.display = canSeeTab('reference') ? 'inline-block' : 'none';
             document.getElementById('automationTab').style.display = canSeeTab('automation') ? 'inline-block' : 'none';
-            document.getElementById('gvReportTab').style.display = canSeeTab('gv-report') ? 'inline-block' : 'none';
             document.getElementById('tutorialTab').style.display = canSeeTab('tutorial') ? 'inline-block' : 'none';
             const lxMenuGroup = document.querySelector('.lx-menu-group');
             if (lxMenuGroup) lxMenuGroup.style.display = canSeeTab('lecture') || canSeeTab('lecture/math') ? '' : 'none';
@@ -1149,12 +1147,13 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 if (btnAdminReference) btnAdminReference.style.display = 'none';
             }
         }
+        let reportSub = '';
         /* 메뉴 안에 띄우는 페이지들: 해시 → 주소 */
         const EMBED_PAGES = {
             'dashboard': () => creativeOwner ? 'data.html' : 'data.html#insta',
             'agency-page': () => 'agency.html',
-            'gv-report': () => 'gv-report/',
-            'trial-report': () => '/trial-report/',
+            // 12/16: GV 리포트·체험 리포트는 '리포트' 한 메뉴 안의 하위 탭으로 연다
+            'report': () => 'report/?gv=' + (canSeeTab('gv-report') ? '1' : '0') + '#' + reportSub,
             'tutorial': () => 'tutorial-tabs/'
         };
         function fitEmbed() {
@@ -1167,7 +1166,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
         function canSeeTab(tabName) {
             if (tabName === 'dashboard') return creativeOwner === true || visibleTabs.includes('insta');
             if (tabName === 'agency-page') return creativeOwner === true;
-            if (tabName === 'trial-report') return true;
+            if (tabName === 'trial-report' || tabName === 'report') return true;
             if(tabName === 'kwan-studio') return creativeOwner === true;
             if(tabName === 'skills') return false;
             if(tabName === 'creative-six' || tabName === 'agency') return creativeOwner === true;
@@ -1202,6 +1201,11 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
             return 'reference';
         }
         function switchMainTab(tabName) {
+            if (tabName === 'gv-report' || tabName === 'trial-report') {
+                reportSub = tabName === 'gv-report' && canSeeTab('gv-report') ? 'gv' : 'trial';
+                tabName = 'report';
+                history.replaceState(null, '', '#report');
+            }
             if (tabName === 'agency') {
                 tabName = 'creative-six';
                 history.replaceState(null, '', '#creative-six');
@@ -1384,7 +1388,7 @@ footer { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spa
                 return;
             }
 
-            if (/^lecture\/(notes|editing|math)$/.test(hash) || ['archive', 'library', 'automation', 'pptauto', 'lecture/pptauto', 'lecture', 'reference', 'creative-six', 'skills', 'kwan-studio', 'dashboard', 'agency-page', 'gv-report', 'trial-report', 'tutorial'].includes(hash)) {
+            if (/^lecture\/(notes|editing|math)$/.test(hash) || ['archive', 'library', 'automation', 'pptauto', 'lecture/pptauto', 'lecture', 'reference', 'creative-six', 'skills', 'kwan-studio', 'dashboard', 'agency-page', 'gv-report', 'trial-report', 'report', 'tutorial'].includes(hash)) {
                 switchMainTab(hash);
             }
         }
