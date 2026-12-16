@@ -29,6 +29,7 @@ jobs:
           node math-automation/tests/lesson-text.mjs
           python3 math-automation/tests/worker-text.py
           node math-automation/tests/dashboard.mjs
+          node math-automation/tests/quiz-versions.mjs
           node math-automation/tests/connections.mjs
           node math-automation/tests/worker-queue.mjs
           node math-automation/tests/ppt-versions.mjs

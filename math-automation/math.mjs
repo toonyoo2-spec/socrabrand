@@ -7,8 +7,9 @@ import {submissionTemplate,slotLimits} from './lesson-template.mjs?v=3';
 import { lessonIntro } from './intro.mjs?v=5';
 import { syncSubmissionToSheet, sheetDestination } from './sheet-sync.mjs?v=16';
 import {quizPlan,numberButtons} from './quizn-export.mjs?v=2';
-import { buildPresentation, bookQuizPreview, quizExcel } from './presentation.mjs?v=40';
+import { buildPresentation, bookQuizPreview, quizExcel, writtenQuizText } from './presentation.mjs?v=41';
 import {mathFragment} from './authored-math.mjs?v=1';
+import { quizChanges, changedSlots, comparison, confirmSubmittedQuiz } from './quiz-versions.mjs?v=1';
 import { numericTimes } from './math-notation.mjs?v=1';
 import { prepareGoogleDrive, connectStaffGoogle, folderDestination, openDestinationFolder, highestDriveVersion, saveSlidesToStaffDrive } from './google-drive.mjs?v=20';
 import { supabaseUrl, publishableKey } from './public-config.mjs';
@@ -240,7 +241,7 @@ async function submissionHistory(filter) {
   const latest = new Map();
   for (let offset = 0; ; offset += 500) {
     const records = await table('math_submissions', {
-      course_id:filter, select:'course_id,lesson,id,selected_quiz_mode,submitted_at,math_submission_reviews(status,detail)',
+      course_id:filter, select:'course_id,lesson,id,selected_quiz_mode,submitted_at,quizzes,math_submission_reviews(status,detail)',
       order:'submitted_at.desc,id.desc', limit:500, offset,
     });
     for (const record of records) {
@@ -311,7 +312,7 @@ async function loadProgress() {
     const [lessons, picks, quizzes, extras, submissions, receipts, plans] = await Promise.all([
       progressRows('math_lessons', filter, 'course_id,lesson,live_date,topic,quiz_mode'),
       progressRows('math_selections', filter, 'course_id,lesson,slot'),
-      progressRows('math_teacher_quizzes', filter, 'course_id,lesson,slot'),
+      progressRows('math_teacher_quizzes', filter, 'course_id,lesson,slot,kind,prompt,choices,answer'),
       progressRows(resourceSelections, filter, 'course_id,lesson,slot,stage_mode'),
       submissionHistory(filter),
       state.staff ? progressRows('math_transfer_state', filter, 'course_id,lesson,channel,completed_id,completed_at,result_url,claim_until') : [],
@@ -326,6 +327,7 @@ async function loadProgress() {
         const matches = item => item.course_id === course.id && item.lesson === lesson.lesson;
         const submission = submissions.get(course.id + '/' + lesson.lesson);
         const row = transferRow(course, lesson, submission, receipts, plans);
+        row.quizChanges=quizChanges(submission?.quizzes,quizzes.filter(matches));
         row.lessonProgress = lessonPickProgress(course, picks.filter(matches).map(item => item.slot), lesson.quiz_mode);
         row.quizCounts = lessonModes(lesson,course).map(mode => ({
           title: quizModes[mode].number ? '퀴즈앤 ' + quizModes[mode].number : '문제 출제',
@@ -516,6 +518,7 @@ function renderStaffProgress() {
     for (const quiz of row.quizCounts) counts.append(element('span',quiz.title+' '+quiz.count+'/'+quiz.total));
     const status = tr.insertCell();
     renderTeacherStatus(status, row.submission, row.lessonProgress.basic || row.lessonProgress.reserve || row.quizCounts.some(q=>q.count));
+    if(row.quizChanges?.length) status.append(element('span','퀴즈 '+changedSlots(row.quizChanges)+' 수정안 미제출','quiz-draft-flag'));
     for (const channel of Object.keys(channels)) {
       const cell = transferCell(row,channel,updatePlan);
       cell.dataset.channel = channels[channel];
@@ -679,7 +682,7 @@ async function loadLesson(requestedStage) {
     const [picks, quizzes, submissions, stagePicks, materials] = await Promise.all([
       table('math_selections', { ...filter, select: 'slot,question_id' }),
       modes.includes('teacher') ? table('math_teacher_quizzes', { ...filter, select: 'slot,kind,prompt,answer,choices' }) : [],
-      table('math_submissions', { ...filter, select: 'id,submitted_at,sync_status,selected_quiz_mode,selections,quizzes,stage_questions,math_submission_reviews(status,detail)', order: 'submitted_at.desc', limit: 1 }),
+      table('math_submissions', { ...filter, select: 'id,submitted_at,sync_status,selected_quiz_mode,selections,quizzes,stage_questions,math_submission_reviews(status,detail)', order: 'submitted_at.desc,id.desc', limit: 1 }),
       resourceModes.length ? table(resourceSelections, { ...filter, select: 'stage_mode,slot,question_id,quiz_override,custom_quiz' }) : [],
       state.staff ? table('math_course_materials', { course_id: filter.course_id, select: 'label,url', order: 'label' }) : [],
     ]);
@@ -1199,6 +1202,9 @@ async function savePick(slot, value, select, mode, canUndo = true) {
   if (select.isConnected) select.value = picks.get(slot) ?? '';
 }
 
+function writtenChanges(){
+  return quizChanges(state.submitted?.quizzes,[...state.quizzes.values()]);
+}
 function renderQuizSlots(slot) {
   state.quizSlot = Number.isInteger(slot) && slot >= 1 && slot <= quizSeconds.length ? slot : 1;
   $('quiz-slots').replaceChildren(...quizSeconds.map((seconds, index) => {
@@ -1212,7 +1218,8 @@ function renderQuizSlots(slot) {
     const label = document.createElement('span');
     label.textContent = '문항 ' + number + ' · ' + duration;
     const status = document.createElement('small');
-    status.textContent = saved ? '완료' : '미저장';
+    const changed=writtenChanges().some(c=>c.slot===number);
+    status.textContent = changed ? '수정안 미제출' : saved ? (state.submitted ? '제출됨' : '저장됨') : '미저장';
     status.classList.toggle('saved', saved);
     button.append(label, status);
     button.addEventListener('click', () => {
@@ -1235,7 +1242,18 @@ function quizFeedback(message, status = '') {
 }
 
 function renderQuiz() {
-  const quiz = state.quizzes.get(state.quizSlot);
+  const draft=state.quizzes.get(state.quizSlot);
+  const submitted=state.submitted?.quizzes?.find(q=>q.slot===state.quizSlot);
+  const change=writtenChanges().find(c=>c.slot===state.quizSlot);
+  const quiz=state.composer || !state.submitted?.quizzes?.length ? draft : submitted;
+  const basis=$('quiz-basis');
+  basis.replaceChildren();
+  if(change){
+    const hint=state.composer
+      ? '아래 입력란은 수정안입니다. 제출·발표자료에서 수정본을 제출해야 엑셀과 PPT에 반영됩니다.'
+      : '아래 문항은 제출본입니다. 선생님이 수정안을 다시 제출하기 전까지 엑셀과 PPT는 제출본을 사용합니다.';
+    basis.append(element('p',hint),comparison(change));
+  }
   $('quiz-clear').hidden = !quiz || !state.composer;
   const choices = quiz?.choices?.split(/\r?\n/) ?? [];
   $('quiz-kind').value = quiz?.kind ?? 'short';
@@ -1246,7 +1264,7 @@ function renderQuiz() {
   const extra = choices.slice(4).filter(Boolean);
   $('legacy-choices').textContent = extra.length ? '이전 추가 보기: ' + extra.join(' · ') : '';
   $('legacy-choices').hidden = !extra.length;
-  quizFeedback(quiz ? '저장된 문항입니다.' : '', quiz ? 'success' : '');
+  quizFeedback(change && state.composer ? '수정안이 아직 제출되지 않았습니다.' : submitted ? '엑셀과 PPT에 사용하는 제출본입니다.' : quiz ? '저장된 문항입니다.' : '', quiz ? 'success' : '');
   state.quizDirty = false;
   updateQuizPreview();
   teacherSymbols.reset();
@@ -1265,6 +1283,9 @@ function updateQuizPreview() {
   $('quiz-preview-empty').hidden = Boolean(text) || hasChoices;
   $('quiz-preview').hidden = !text;
   $('quiz-preview').replaceChildren(mathFragment(text));
+  const note=$('quiz-excel-note');
+  note.hidden=!text || Boolean(writtenQuizText(numericTimes(text)));
+  note.textContent=note.hidden ? '' : '엑셀용 문구가 140자를 넘어 엑셀에는 “PPT의 '+String(state.quizSlot).padStart(2,'0')+'번 퀴즈를 보고 답하세요.”가 들어갑니다. 문제 전문은 PPT에 표시됩니다.';
   list.hidden = !hasChoices;
   list.replaceChildren(...choices.map(choice => {
     const li = document.createElement('li');
@@ -1330,7 +1351,7 @@ async function saveQuiz(event) {
     renderQuizSlots(slot);
     renderQuiz();
     rememberView();
-    quizFeedback(slot + '번 문항을 저장했습니다.', 'success');
+    quizFeedback(slot + (writtenChanges().some(c=>c.slot===slot) ? '번 수정안을 저장했습니다. 수정본 제출이 필요합니다.' : '번 문항을 저장했습니다.'), 'success');
   }, 'quiz-status');
 }
 
@@ -1384,10 +1405,7 @@ function changedSubmission(mode) {
   if (saved.selections.length !== [...state.picks.keys()].filter(slot => slot <= slotLimits(currentCourse(),mode ?? currentLesson()?.quiz_mode)[1]).length ||
       saved.selections.some(p => state.picks.get(p.slot) !== p.question_id)) return true;
   if (!mode || mode === 'teacher') {
-    if (saved.quizzes.length !== state.quizzes.size || saved.quizzes.some(q => {
-      const draft = state.quizzes.get(q.slot);
-      return !draft || ['kind','prompt','answer','choices'].some(key => draft[key] !== q[key]);
-    })) return true;
+    if (saved.quizzes.length !== state.quizzes.size || writtenChanges().length) return true;
   }
   const resources = mode ? [mode] : lessonModes();
   const count = resources.reduce((sum,m) => sum + (state.stagePicks.get(m)?.size ?? 0), 0);
@@ -1436,6 +1454,8 @@ function renderSubmission() {
       : missing.unsaved ? '입력한 퀴즈를 저장해 주세요.'
         : missing.conversion ? missing.title + '에서 문항을 다시 선택해 주세요.'
         : missing.title + ' 문항을 모두 채워 주세요.';
+  } else if (writtenChanges().length) {
+    $('submit-status').textContent='퀴즈앤 '+changedSlots(writtenChanges())+' 수정안이 아직 제출되지 않았습니다. 수정본을 제출해야 새 엑셀과 PPT에 반영됩니다.';
   } else if (state.submitted && !state.edited) {
     const submitted = new Date(state.submitted.submitted_at).toLocaleString('ko-KR');
     $('submit-status').textContent = '제출 완료 · ' + submitted + (reviewLabel(state.submitted) ? ' · '+reviewLabel(state.submitted) : '') + (state.submitted.sync_status === 'synced' ? ' · Google 반영 완료' : ' · Google 연결 대기');
@@ -1456,6 +1476,10 @@ async function submit() {
     if (!rows[0]) throw new ApiError(403, '이 회차를 제출할 권한이 없습니다.');
     state.submitted = {...rows[0],math_submission_reviews:{status:'queued'}};
     state.edited = false;
+    if (lessonModes().includes('teacher')) {
+      renderQuizSlots(state.quizSlot);
+      renderQuiz();
+    }
     if (state.stage === 'delivery' && $('all-progress').open) void loadProgress();
     state.exportReceipt = null;
     $('ppt-result').hidden = true;
@@ -1837,19 +1861,38 @@ async function downloadLessonPpt() {
   finally {button.disabled=!state.submitted;}
 }
 
+async function latestQuizSubmission(row) {
+  const query={course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson};
+  const [latest]=await table('math_submissions',{...query,select:'id,quizzes,stage_questions,submitted_at',order:'submitted_at.desc,id.desc',limit:1});
+  if (!latest) throw Error('제출본을 찾지 못했습니다.');
+  if(latest.id!==row.submission.id) throw Error('새 제출본이 있습니다. 새로고침 후 최신 문항을 확인해 주세요.');
+  if (latest.quizzes?.length) {
+    const drafts=await table('math_teacher_quizzes',{...query,select:'slot,kind,prompt,choices,answer'});
+    const changes=quizChanges(latest.quizzes,drafts);
+    if(changes.length){
+      const title=row.course.instructor+' · '+className(row.course)+' '+row.lesson.lesson+'강';
+      if(!await confirmSubmittedQuiz(title,changes))throw new DOMException('취소','AbortError');
+    }
+  }
+  return latest;
+}
+
 async function downloadQuizExcel(row,button,notice) {
   if (button.disabled || !row.submission) return;
   button.disabled = true;
   notice.textContent = '제출한 퀴즈로 등록용 엑셀을 만드는 중입니다.';
   try {
-    const [saved] = await table('math_submissions',{course_id:'eq.'+row.course.id,id:'eq.'+row.submission.id,select:'id,quizzes,stage_questions'});
-    if (!saved) throw Error('제출본을 찾지 못했습니다.');
+    const saved=await latestQuizSubmission(row);
     const picks = saved.stage_questions ?? [];
     const {withAsset,loadPage} = await questionAssets(row.course,picks);
     const workbook = await quizExcel(saved.quizzes ?? [], picks.map(p=>stageImage(p,row.lesson,withAsset)), loadPage, (q,canvas,number)=>confirmQuizKey(row.submission.id,q,canvas,number));
-    const filename=[row.course.instructor,className(row.course),row.lesson.lesson+'강','퀴즈앤'].join('_')+'.xlsx';
+    // A teacher can resubmit while LX compares versions or enters a missing key.
+    const [current]=await table('math_submissions',{course_id:'eq.'+row.course.id,lesson:'eq.'+row.lesson.lesson,select:'id',order:'submitted_at.desc,id.desc',limit:1});
+    if(current?.id!==saved.id) throw Error('준비 중에 제출본이 변경됐습니다. 새로고침 후 다시 받아 주세요.');
+    const filename=[row.course.instructor,className(row.course),row.lesson.lesson+'강','퀴즈앤','제출본'].join('_')+'.xlsx';
     downloadFile(workbook,filename);
-    notice.textContent=filename+' 다운로드를 시작했습니다.';
+    const long=(saved.quizzes??[]).filter(q=>!writtenQuizText(q.prompt));
+    notice.textContent=filename+' 다운로드를 시작했습니다.'+(long.length?' '+changedSlots(long)+'은 길이 제한으로 엑셀에 PPT 참조 안내가 들어갑니다.':'');
   } catch (error) { notice.textContent = error.name==='AbortError' ? '다운로드를 취소했습니다.' : '등록 자료를 받지 못했습니다. '+error.message; }
   finally { button.disabled = false; }
 }

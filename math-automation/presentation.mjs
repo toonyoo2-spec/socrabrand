@@ -474,6 +474,11 @@ function orderedQuizItems(written, questions) {
   return items;
 }
 
+export function writtenQuizText(prompt) {
+  const text=linearMath(prompt?.trim()??'');
+  return text.length<=140 ? text : '';
+}
+
 export async function quizExcel(written, questions, loadPage, reviewMissing) {
   const items=orderedQuizItems(written,questions);
   if (!items.length || items.length>100) throw Error('제출된 퀴즈 문항 수를 확인해 주세요.');
@@ -494,8 +499,8 @@ export async function quizExcel(written, questions, loadPage, reviewMissing) {
         if (!reviewMissing) throw Error('제출본에 정답이 없습니다.');
         plan=(await reviewMissing(q,await paperQuizImage(q,loadPage),number)).plan;
       }
-      const prompt=quiz && !quiz.book_quiz ? linearMath(quiz.prompt?.trim()??'') : '';
-      const question=five ? number+'번 · PPT의 다섯 보기 중 정답 번호를 입력하세요.' : number+'번 · '+(prompt && prompt.length<=140 ? prompt : 'PPT의 '+number+'번 퀴즈를 보고 답하세요.');
+      const prompt=quiz && !quiz.book_quiz ? writtenQuizText(quiz.prompt) : '';
+      const question=five ? number+'번 · PPT의 다섯 보기 중 정답 번호를 입력하세요.' : number+'번 · '+(prompt ? prompt : 'PPT의 '+number+'번 퀴즈를 보고 답하세요.');
       const seconds=!q ? [30,30,60,60,120][slot-1] : slot===(['rpm_pro','practice'].includes(q.stage_mode) ? 2 : 3) ? 180 : 120;
       entries.push({plan,question,seconds:seconds ?? '제한없음'});
     } catch(error) {
