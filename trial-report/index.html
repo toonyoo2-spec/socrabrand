@@ -1156,8 +1156,70 @@ html:has(.cb-modal[open]){overflow:hidden}
 #rpt .kk-card .old{color:#5d6b64}
 #rpt .kk-card .oldtag{display:block;font-size:.7rem;font-weight:700;color:#7a8781;margin-bottom:2px}
 #rpt .kk-card .btns{display:grid;gap:5px;padding:6px 12px 12px}
-#rpt .kk-card .btns span{display:block;text-align:center;border-radius:6px;background:#f3f4f5;border:1px solid #e2e5e7;padding:7px;font-size:.8rem;font-weight:600}
-#rpt .kk-card .btns span.first{background:#fff6b8;border-color:#f0de6c}
+#rpt .kk-card .btns button{display:block;width:100%;text-align:center;border-radius:6px;background:#f3f4f5;border:1px solid #e2e5e7;padding:7px;font:inherit;font-size:.8rem;font-weight:600;color:#1d2a24;cursor:pointer}
+#rpt .kk-card .btns button.first{background:#fff6b8;border-color:#f0de6c}
+#rpt .kk-card .btns button.live{box-shadow:0 0 0 2px #00b86b inset}
+#rpt .kk-card .btns button em{font-style:normal;font-size:.68rem;font-weight:700;color:#007a4d;margin-left:4px}
+#rpt .toast{position:sticky;bottom:14px;margin:0 16px;padding:9px 12px;border-radius:10px;background:#1c2830;color:#fff;font-size:.8rem;text-align:center}
+#rpt .toast[hidden]{display:none}
+#rpt.sc-on,#rpt.sc-on #v12-screen{background:#fff!important}
+#rpt .sc{background:#fff;min-height:100%;padding-bottom:28px;color:#14241e}
+#rpt .sc-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #e6ece9;font-size:.95rem}
+#rpt .sc-back{border:0;background:none;font-size:1.6rem;line-height:1;padding:0 6px 2px;cursor:pointer;color:#14241e}
+#rpt .lbl{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#e5f8ee;color:#00704a;margin:12px 16px 0}
+#rpt .lbl-old{background:#eef1f0;color:#55635d}
+#rpt .sc-new{margin:0 0 6px;padding:2px 0 14px;border:1.5px dashed #26b97a;border-width:0 0 1.5px;background:#f6fcf9}
+#rpt .sum{margin:8px 16px 10px;font-size:1.05rem;font-weight:700}
+#rpt .sum em{font-style:normal;color:#00995c}
+#rpt .strip{display:flex;gap:6px;list-style:none;margin:0 16px 12px;padding:0}
+#rpt .strip li{flex:1;text-align:center;font-size:.72rem;color:#6b7a74}
+#rpt .strip i{display:block;height:26px;border-radius:7px;background:#e8eeeb;margin-bottom:3px}
+#rpt .strip li.on i{background:#00c271}
+#rpt .strip li.on{color:#14241e;font-weight:700}
+#rpt .cnt{display:flex;gap:8px;list-style:none;margin:0 16px;padding:0}
+#rpt .cnt li{flex:1;background:#fff;border:1px solid #dfe9e3;border-radius:10px;padding:8px 6px;text-align:center;font-size:.72rem;color:#55635d}
+#rpt .cnt b{display:block;font-size:1rem;color:#14241e}
+#rpt .desc{margin:6px 16px 10px;font-size:.92rem}
+#rpt .tabs{display:flex;gap:16px;overflow-x:auto;border-bottom:1px solid #e1e7e4;padding:0 16px;scrollbar-width:none}
+#rpt .tabs button{flex:none;border:0;background:none;padding:8px 0;font:inherit;font-size:.85rem;color:#7a8781;border-bottom:2px solid transparent;cursor:pointer}
+#rpt .tabs button[aria-selected=true]{color:#14241e;font-weight:700;border-color:#14241e}
+#rpt .cards{display:grid;gap:8px;padding:12px 16px}
+#rpt .card{border:1px solid #e1e7e4;border-radius:12px;padding:11px 13px}
+#rpt .tag{display:inline-block;font-size:.68rem;font-weight:700;border:1px solid;border-radius:6px;padding:1px 6px;margin-right:4px}
+#rpt .t-gv{color:#00995c;background:#e8faf1}
+#rpt .t-di{color:#2f6fd6;background:#eaf2ff}
+#rpt .t-lv{color:#b88700;background:#fff7d9}
+#rpt .t-lvl{color:#6a4fd0;background:#f1edff}
+#rpt .card .dt{margin:6px 0 0;font-size:.74rem;color:#7a8781}
+#rpt .card .tt{margin:1px 0 6px;font-size:.92rem;font-weight:700}
+#rpt .card .go{font-size:.76rem;color:#55635d}
+#rpt .empty{margin:28px 16px;text-align:center;font-weight:700;color:#6b7a74;font-size:.88rem}
+#rpt .cta{display:grid;gap:8px;padding:8px 16px 0}
+#rpt .cta button{border-radius:12px;padding:13px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+#rpt .cta .primary{border:0;background:#00c271;color:#fff}
+#rpt .cta .ghost{border:1px solid #d5ded9;background:#fff;color:#14241e}
+#rpt .intro{margin:14px 16px 6px;font-size:.92rem;line-height:1.55}
+#rpt .fld{margin:14px 16px 0}
+#rpt .fl{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px}
+#rpt .fl small{font-weight:400;color:#7a8781;margin-left:4px}
+#rpt .pre{border:1px solid #e1e7e4;border-radius:10px;padding:10px 12px;background:#f7f9f8;font-size:.9rem}
+#rpt .pre small{display:block;font-size:.7rem;color:#7a8781;margin-top:2px}
+#rpt .chips{display:flex;flex-wrap:wrap;gap:6px}
+#rpt .chips button{border:1px solid #d5ded9;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:.8rem;color:#33423c;cursor:pointer}
+#rpt .chips button[aria-pressed=true]{background:#e5f8ee;border-color:#00b86b;color:#00704a;font-weight:700}
+#rpt .agree{display:flex;gap:8px;align-items:flex-start;margin:16px 16px 0;font-size:.78rem;line-height:1.5;color:#33423c}
+#rpt .agree input{margin-top:3px;accent-color:#00b86b}
+#rpt .er{margin:6px 0 0;color:#d53b3b;font-size:.76rem}
+#rpt .agree+.er{margin:4px 16px 0}
+#rpt .mock{margin:10px 16px 0;font-size:.7rem;color:#8b9792;text-align:center}
+#rpt .done{padding:30px 16px 0;text-align:center}
+#rpt .done .ok{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:#00c271;color:#fff;font-size:1.6rem;line-height:52px;font-weight:800}
+#rpt .done h3{margin:0 0 4px;font-size:1.08rem}
+#rpt .done p{margin:0;font-size:.88rem;color:#55635d}
+#rpt .done dl{margin:18px 0 6px;padding:12px 14px;border-radius:12px;background:#f5f8f7;text-align:left;font-size:.84rem}
+#rpt .done dt{color:#7a8781;font-size:.74rem}
+#rpt .done dd{margin:0 0 8px;font-weight:600}
+#rpt .done .cta{padding:10px 0 0}
 #rpt .kk-time{font-size:.66rem;color:#4b5a66;white-space:nowrap}
 #rpt .kk-none{margin:40px 8px;padding:18px 16px;border-radius:14px;background:rgba(255,255,255,.75);text-align:center;color:#33424b;font-size:.86rem;line-height:1.6}
 #rpt .kk-none b{display:block;font-size:.95rem;margin-bottom:4px;color:#1c2830}
@@ -1194,9 +1256,9 @@ function report(day){
  var lv=d==='all3'?'대치 라이브 수업에 '+(four?1:2)+'번 출석했어요. 최근 수업: '+cn('tt'):'대치 라이브는 아직이에요. 리얼 아카데미 선생님과 저녁에 하는 실시간 수업이에요.';
  var gr=S.grade==='lo'?'그 밖에 GV 스피킹에 '+(four?2:4)+'일 들어갔고, 타자연습을 '+(four?1:3)+'번 했어요.':'그 밖에 타자연습을 '+(four?2:4)+'번 했어요.';
  var good,rec,n;
- if(four){n='화·수요일에 공부했어요 (2일)';good=d==='all3'?'지난번 추천한 대치 라이브 학습을 했어요.':'영어 글을 '+(d==='gv'?1:2)+'편 완성했어요.';
+ if(four){n=d==='gv'?'화요일에 공부했어요 (1일)':'화·수요일에 공부했어요 (2일)';good=d==='all3'?'지난번 추천한 대치 라이브 학습을 했어요.':'영어 글을 '+(d==='gv'?1:2)+'편 완성했어요.';
   rec=d==='all3'?'오늘 '+c('tt')+' 다음 수업을 추천해요.':'오늘 '+c('tt')+FIRST;}
- else{var N={gv:3,gvd:4,all3:5}[d];n=N+'일 공부했어요';good=d==='all3'?'영어 글을 5편 완성했어요.':N+'일 동안 공부했어요.';
+ else{var N={gv:3,gvd:4,all3:4}[d];n=N+'일 공부했어요';good=d==='all3'?'영어 글을 5편 완성했어요.':N+'일 동안 공부했어요.';
   rec=d==='all3'?'1월 12일 화요일 '+c('tt')+' 다음 수업을 추천해요.':'오늘 '+c('mw')+FIRST;}
  var t=(four?'[리얼 아카데미] '+NAME+'의 체험 중간 기록\n\n■ 지금까지  ':'[리얼 아카데미] '+NAME+'의 체험 7일 기록\n\n■ 체험 동안  ')+n+'\n  '+gv+'\n  '+di+'\n  '+lv+'\n  '+gr+'\n\n■ 잘한 점  '+good+'\n■ '+NAME+'의 이야기  '+story+'\n■ 오늘 추천  '+rec+'\n\n';
  t+=four?'체험은 '+END+'까지예요.':'체험은 '+END+'까지, 3일 남았어요.\n체험 뒤 이어서 공부하는 방법은 상담으로 안내해 드려요.\n편한 시간을 남겨 주시면 그 시간에 연락드릴게요.';
@@ -1211,7 +1273,7 @@ function build(){
  if(day===4||day===7){
   var ex7=day===7?'7일차(1월 10일)가 일요일이라 다음 월요일에 보냅니다. 상담 신청을 맨 앞에 둡니다(체험생 결제 121건 중 84%가 평일 10:00 ~ 19:00). '+pin(3)+pin(4)+pin(5)+pin(6):'이날은 데일리 알림톡을 보내지 않습니다. '+pin(3);
   var head='<b>'+day+'일차 아침 8시 · 전원</b>. ';
-  if(st==='studied'){o.text=report(day);o.btns=day===4?['학습 기록 자세히 보기']:['상담 신청','이용권 보기','체험 기록 전체 보기'];
+  if(st==='studied'){o.text=report(day);o.btns=day===4?['학습 기록 자세히 보기']:['상담 신청','체험 기록 전체 보기'];
    o.ex=head+'학습 기록이 있는 아이'+(day===4?'(개편 전 기록 471명, 59%)':'')+'. 세 칸은 한 일이 없으면 "아직이에요" 문장으로 바뀝니다. '+ex7;return o;}
   var rec=day===4?'오늘 '+c('tt')+FIRST:'오늘 '+c('mw')+FIRST;
   if(day===4){
@@ -1228,19 +1290,85 @@ function build(){
 }
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function body(t){var i=t.indexOf('\n');return '<b>'+esc(i<0?t:t.slice(0,i))+'</b>'+esc(i<0?'':t.slice(i))}
+/* 버튼이 여는 화면: 상담 신청, 체험 기록 (시안) */
+var LINK={'상담 신청':'consult','체험 기록 전체 보기':'record','학습 기록 자세히 보기':'record'};
+var V={view:'chat',tab:'total',times:[],topics:[],agree:false,err:{},done:false};
+var TIMES=['언제든지','오전 (10시~12시)','오후 (12시~15시)','저녁 (15시~18시)'];
+var TOPICS=['수업 방식','학년에 맞는 수업','가격과 기간','체험 기록 이야기'];
+function records(){
+ var day=S.day,d=S.done[day]||'gvd',st=S.state[day],L=[];
+ if(st!=='studied')return L;
+ L.push(['gv','1월 5일','내가 좋아하는 운동']);
+ if(day===7){L.push(['gv','1월 7일','우리 가족 소개']);L.push(['gv','1월 9일','나의 주말']);}
+ if(d!=='gv'){L.push(['diary','1월 6일','방과 후에 한 일']);if(day===7)L.push(['diary','1월 9일','주말에 하고 싶은 일']);}
+ if(d==='all3'){L.push(['live','1월 5일',cn('tt')]);if(day===7)L.push(['live','1월 7일',cn('tt')]);}
+ var order={'1월 9일':9,'1월 7일':7,'1월 6일':6,'1월 5일':5};
+ return L.sort(function(a,b){return order[b[1]]-order[a[1]]});
+}
+var TAG={gv:['GV 라이팅','t-gv'],diary:['다이어리','t-di'],live:['라이브','t-lv']};
+function recordView(){
+ var day=S.day,L=records(),days={},cnt={gv:0,diary:0,live:0};
+ L.forEach(function(r){days[r[1]]=1;cnt[r[0]]++});
+ var strip=[['1월 4일','월'],['1월 5일','화'],['1월 6일','수'],['1월 7일','목'],['1월 8일','금'],['1월 9일','토'],['1월 10일','일']].slice(0,day===4?3:7);
+ var n=Object.keys(days).length;
+ var h='<div class="sc"><div class="sc-top"><button type="button" class="sc-back" data-go="chat" aria-label="카카오톡으로 돌아가기">‹</button><b>'+NAME+' 학생의 학습 리포트</b></div>';
+ h+='<div class="sc-new"><small class="lbl">체험 기간에만 위에 더하는 부분</small><p class="sum">체험 '+(day===4?'3일':'7일')+' 동안 <em>'+n+'일</em> 공부했어요</p><ol class="strip">'+strip.map(function(x){return '<li class="'+(days[x[0]]?'on':'')+'"><i></i><span>'+x[1]+'</span></li>'}).join('')+'</ol>';
+ h+='<ul class="cnt"><li><b>'+cnt.gv+'개</b>GV 라이팅</li><li><b>'+cnt.diary+'편</b>다이어리</li><li><b>'+cnt.live+'번</b>대치 라이브</li></ul></div>';
+ h+='<small class="lbl lbl-old">지금 있는 자녀 리포트 화면</small><p class="desc">지금까지 <b>'+L.length+'개</b>의 아웃풋을 완성했어요.</p>';
+ var tabs=[['total','전체'],['gv','GV 라이팅'],['live','라이브'],['diary','다이어리'],['socra','소크라']];
+ h+='<nav class="tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(V.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</nav>';
+ var F=L.filter(function(r){return V.tab==='total'||V.tab===r[0]});
+ h+=F.length?'<div class="cards">'+F.map(function(r){return '<div class="card"><span class="tag '+TAG[r[0]][1]+'">'+TAG[r[0]][0]+'</span>'+(r[0]==='gv'?'<span class="tag t-lvl">LV 1</span>':'')+'<p class="dt">'+r[1]+'</p><p class="tt">'+esc(r[2])+'</p><span class="go">'+(r[0]==='live'?'학습내용 보기':'리포트 보러가기')+' ›</span></div>'}).join('')+'</div>':'<p class="empty">자녀가 학습을 완료하면 리포트가 생성돼요!</p>';
+ if(day===7)h+='<div class="cta"><button type="button" class="primary" data-go="consult">상담 신청</button></div>';
+ return h+'</div>';
+}
+function consultView(){
+ if(V.done){
+  var t=V.times.indexOf('언제든지')>=0?'언제든지':V.times.join(', ');
+  return '<div class="sc"><div class="sc-top"><button type="button" class="sc-back" data-go="chat" aria-label="카카오톡으로 돌아가기">‹</button><b>체험 상담 신청</b></div><div class="done"><div class="ok">✓</div><h3>상담 신청이 접수됐어요</h3><p>고르신 시간에 연락드릴게요.</p><dl><dt>상담 시간</dt><dd>'+esc(t)+'</dd>'+(V.topics.length?'<dt>궁금한 점</dt><dd>'+esc(V.topics.join(', '))+'</dd>':'')+'</dl><p class="mock">시안이라 실제로 신청되지 않아요.</p><div class="cta"><button type="button" class="primary" data-go="record">체험 기록 보기</button><button type="button" class="ghost" data-go="chat">카카오톡으로 돌아가기</button></div></div></div>';
+ }
+ var gr=S.grade==='lo'?'저학년(초2 이하)':'고학년(초3 이상)';
+ var h='<div class="sc"><div class="sc-top"><button type="button" class="sc-back" data-go="chat" aria-label="카카오톡으로 돌아가기">‹</button><b>체험 상담 신청</b></div>';
+ h+='<p class="intro">체험 뒤 이어서 공부하는 방법을 상담으로 안내해 드려요.</p>';
+ h+='<div class="fld"><span class="fl">아이 정보</span><div class="pre">'+NAME+' · '+gr+'<small>체험 신청 때 남긴 정보로 채웠어요</small></div></div>';
+ h+='<div class="fld"><span class="fl">연락받을 번호</span><div class="pre">010-****-5678<small>예시 번호</small></div></div>';
+ h+='<div class="fld"><span class="fl">상담 시간 <small>여러 개 고를 수 있어요</small></span><div class="chips">'+TIMES.map(function(x){return '<button type="button" data-time="'+x+'" aria-pressed="'+(V.times.indexOf(x)>=0)+'">'+x+'</button>'}).join('')+'</div>'+(V.err.time?'<p class="er">희망하시는 상담 시간을 선택해 주세요.</p>':'')+'</div>';
+ h+='<div class="fld"><span class="fl">궁금한 점 <small>선택</small></span><div class="chips">'+TOPICS.map(function(x){return '<button type="button" data-topic="'+x+'" aria-pressed="'+(V.topics.indexOf(x)>=0)+'">'+x+'</button>'}).join('')+'</div></div>';
+ h+='<label class="agree"><input type="checkbox" id="v12-agree"'+(V.agree?' checked':'')+'> <span>(필수) 개인정보 수집 및 이용, 광고성 정보 수신(SMS, 전화, 카카오톡) 등에 관하여 확인 및 동의합니다.</span></label>'+(V.err.agree?'<p class="er">이 항목에 동의가 필요해요.</p>':'');
+ h+='<div class="cta"><button type="button" class="primary" data-submit="1">상담 신청하기</button></div><p class="mock">시안이라 실제로 신청되지 않아요.</p></div>';
+ return h;
+}
+function toast(msg){var t=document.getElementById('v12-toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},2200)}
 function render(){
- var o=build(),h='<div class="kk-top"><i>RA</i>리얼아카데미</div><div class="kk-body"><span class="kk-date">'+o.date+'</span>';
+ var el=document.getElementById('v12-screen'),o=build();
+ document.getElementById('v12-explain').innerHTML=o.ex;
+ if(V.view==='record'){el.innerHTML=recordView()+'<p class="toast" id="v12-toast" hidden></p>';}
+ else if(V.view==='consult'){el.innerHTML=consultView()+'<p class="toast" id="v12-toast" hidden></p>';}
+ else{
+ var h='<div class="kk-top"><i>RA</i>리얼아카데미</div><div class="kk-body"><span class="kk-date">'+o.date+'</span>';
  if(o.none){h+='<div class="kk-none"><b>이날은 알림톡이 가지 않아요</b>전날 학습 기록이 없으면 데일리 알림톡이 나가지 않습니다. 개편안에서도 사이 날 새 알림은 만들지 않습니다.</div>';}
  else{h+='<div class="kk-msg"><div class="kk-card"><div class="hd">알림톡 도착</div><div class="bd">';
   if(o.daily){h+='<span class="old"><small class="oldtag">지금 데일리 알림톡의 학습 정보 부분</small>'+esc(o.daily.info)+'</span><span class="new"><small>체험생에게만 더하는 줄</small>■ 오늘 추천  '+esc(o.daily.rec)+'</span>';}
   else h+=body(o.text);
-  h+='</div><div class="btns">'+o.btns.map(function(b,i){return '<span'+(i===0&&o.btns.length>1?' class="first"':'')+'>'+esc(b)+'</span>'}).join('')+'</div></div><span class="kk-time">'+o.time+'</span></div>';}
- h+='</div>';
- document.getElementById('v12-screen').innerHTML=h;
- document.getElementById('v12-explain').innerHTML=o.ex;
+  h+='</div><div class="btns">'+o.btns.map(function(b,i){var go=LINK[b]&&!(b==='학습 기록 자세히 보기'&&S.state[S.day]!=='studied');return '<button type="button" class="'+(i===0&&o.btns.length>1?'first ':'')+(go?'live':'')+'" '+(go?'data-go="'+LINK[b]+'"':'data-todo="1"')+'>'+esc(b)+(go?' <em>눌러 보기</em>':'')+'</button>'}).join('')+'</div></div><span class="kk-time">'+o.time+'</span></div>';}
+ h+='</div><p class="toast" id="v12-toast" hidden></p>';el.innerHTML=h;}
+ document.getElementById('rpt').classList.toggle('sc-on',V.view!=='chat');
  var sc=document.querySelector('.ra-scroll');if(sc)sc.scrollTop=0;
 }
-function group(el,items,cur,on){el.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.type='button';b.textContent=it[1];b.setAttribute('aria-pressed',it[0]===cur?'true':'false');b.onclick=function(){on(it[0]);sync()};el.appendChild(b)})}
+document.getElementById('v12-screen').addEventListener('click',function(e){
+ var b=e.target.closest('button,input');if(!b)return;
+ if(b.id==='v12-agree'){V.agree=b.checked;if(V.agree)V.err.agree=false;return;}
+ if(b.dataset.go){var g=b.dataset.go;if(g==='consult'&&V.view!=='consult'){V.done=false;V.err={};}V.view=g;if(g==='record')V.tab='total';render();return;}
+ if(b.dataset.todo){toast('이 버튼이 여는 화면은 아직 시안이 없어요.');return;}
+ if(b.dataset.tab){V.tab=b.dataset.tab;render();return;}
+ if(b.dataset.time){var x=b.dataset.time,i=V.times.indexOf(x);
+  if(x==='언제든지')V.times=i>=0?[]:TIMES.slice();
+  else{if(i>=0)V.times.splice(i,1);else V.times.push(x);V.times=V.times.filter(function(y){return y!=='언제든지'});if(V.times.length===3)V.times=TIMES.slice();}
+  V.err.time=false;render();return;}
+ if(b.dataset.topic){var y=b.dataset.topic,j=V.topics.indexOf(y);if(j>=0)V.topics.splice(j,1);else V.topics.push(y);render();return;}
+ if(b.dataset.submit){V.err={time:!V.times.length,agree:!V.agree};if(!V.err.time&&!V.err.agree)V.done=true;render();return;}
+});
+function group(el,items,cur,on){el.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.type='button';b.textContent=it[1];b.setAttribute('aria-pressed',it[0]===cur?'true':'false');b.onclick=function(){on(it[0]);V.view='chat';sync()};el.appendChild(b)})}
 function sync(){
  var day=S.day,st=S.state[day];
  group(document.getElementById('v12-state'),STATES[day],st,function(v){S.state[S.day]=v});
@@ -1250,7 +1378,7 @@ function sync(){
  gRow.hidden=!showG;if(showG)group(document.getElementById('v12-grade'),GRADE,S.grade,function(v){S.grade=v});
  render();
 }
-[].forEach.call(document.querySelectorAll('input[name=rday]'),function(r){r.addEventListener('change',function(){if(r.checked){S.day=+r.value;sync()}})});
+[].forEach.call(document.querySelectorAll('input[name=rday]'),function(r){r.addEventListener('change',function(){if(r.checked){S.day=+r.value;V.view='chat';sync()}})});
 sync();
 })();
 </script></main></body></html>
