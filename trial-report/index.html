@@ -1266,7 +1266,7 @@ html:has(.cb-modal[open]){overflow:hidden}
 #rpt .v12-log+.v12-rec{margin-top:1.2rem}
 #rpt .v12-live{border-top:1px solid var(--line,#dfe9e3);padding-top:1.3rem;margin-top:1.3rem}
 #rpt .v12-live .acthead{justify-content:space-between}
-#rpt .v12-live .lvtag{font-size:.78rem;font-weight:700;color:#8a6510;background:#fff3cf;border-radius:999px;padding:.22rem .6rem;white-space:nowrap}
+#rpt .v12-live .lvtag{display:inline-block;font-size:.74rem;font-weight:700;color:#8a6510;background:#ffe9a8;border-radius:999px;padding:.16rem .55rem;margin:0 0 .4rem;white-space:nowrap}
 #rpt .lvtable{margin:.8rem 0 .7rem;border-radius:14px;background:#fffaf0;padding:.85rem .95rem .4rem}
 #rpt .lvhead b{display:block;font-size:.98rem;color:#5c4512;letter-spacing:-.02em}
 #rpt .lvhead span{display:block;font-size:.84rem;color:#6e5f3a;margin:.15rem 0 .45rem;line-height:1.45}
@@ -1429,9 +1429,9 @@ var LVL={lo:{lv:'Starter · Beginner',who:'저학년',time:'저녁 5시',desc:'�
  hi:{lv:'Intermediate',who:'고학년',time:'저녁 6시',desc:'기본 문장을 활용해 자기 생각을 표현하는 단계예요.',rows:[['월·수','Intermediate','장면 속 글쓰기'],['화·목','Intermediate','심화 패턴']]}};
 function liveGuide(num){
  var g=LVL[S.grade];
- return '<section class="activity walk v12-live"><div class="acthead"><h3>'+(num?'<span aria-hidden="true" class="ordinal">'+num+'</span>':'')+'대치 라이브</h3><span class="lvtag">'+g.who+' 추천 반</span></div>'
+ return '<section class="activity walk v12-live"><div class="acthead"><h3>'+(num?'<span aria-hidden="true" class="ordinal">'+num+'</span>':'')+'대치 라이브</h3><a aria-label="대치 라이브 영상으로 보기" class="watch" href="https://youtu.be/Yg3_V_uXaEg" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="ico ln" viewBox="0 0 24 24"><use href="#rpt-glyph-0"></use></svg>영상 보기</a></div>'
  +'<p class="purpose">리얼 아카데미 선생님과 저녁에 하는 실시간 수업이에요. 20분 이상 참여하면 출석으로 인정돼요.</p>'
- +'<div class="lvtable"><div class="lvhead"><b>'+g.lv+'</b><span>'+g.desc+'</span></div>'+g.rows.map(function(r){return '<div class="lvrow"><span class="d">'+r[0]+'</span><span class="t">'+g.time+'</span><b>'+r[2]+'</b><small>'+r[1]+'</small></div>'}).join('')+'</div>'
+ +'<div class="lvtable"><div class="lvhead"><span class="lvtag">'+g.who+' 추천 반</span><b>'+g.lv+'</b><span>'+g.desc+'</span></div>'+g.rows.map(function(r){return '<div class="lvrow"><span class="d">'+r[0]+'</span><span class="t">'+g.time+'</span><b>'+r[2]+'</b><small>'+r[1]+'</small></div>'}).join('')+'</div>'
  +'<div class="home-key"><div class="home-row"><i aria-hidden="true" class="key-img lv"><svg class="ico ln" viewBox="0 0 24 24"><use href="#rpt-glyph-0"></use></svg></i><span><span class="loc">태블릿 홈 화면</span><span class="path"><span>대치 라이브</span><span>입장하기</span></span></span></div></div>'
  +'<p class="send-diary">수업 시간이 되면 홈 화면 <b>대치 라이브</b> 카드에서 <b>입장하기</b>를 눌러요. 처음 두 번은 들어가기 전에 카메라 안내가 나와요.</p></section>';
 }
